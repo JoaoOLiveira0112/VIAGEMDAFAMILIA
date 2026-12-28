@@ -3,32 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viagem Família 2027</title>
+  <title>Passeio Chic</title>
   <style>
     :root {
       --bg: #070b12;
       --panel: #0e1522;
       --panel-2: #141f33;
-      --line: #20304b;
+      --line: #243552;
       --text: #e8effa;
-      --muted: #8fa1bd;
+      --muted: #93a7c6;
       --accent: #00d395;
       --accent-2: #38bdf8;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --label-saldo: #38bdf8;
+      --label-mensal: #f59e0b;
+      --label-meta: #a855f7;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     html[data-theme="light"] {
-      --bg: #f3f6fb;
+      --bg: #f1f5f9;
       --panel: #ffffff;
-      --panel-2: #eef3fa;
-      --line: #d4deec;
+      --panel-2: #e2e8f0;
+      --line: #cbd5e1;
       --text: #0f172a;
-      --muted: #52627a;
+      --muted: #475569;
       --accent: #059669;
       --accent-2: #0284c7;
       --warn: #d97706;
       --danger: #dc2626;
+      --label-saldo: #0284c7;
+      --label-mensal: #d97706;
+      --label-meta: #7e22ce;
     }
     * { box-sizing: border-box; }
     body {
@@ -38,26 +44,55 @@
       color: var(--text);
       min-height: 100vh;
     }
-    .app { max-width: 560px; margin: 0 auto; padding: 14px 14px 56px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--panel); border: 1px solid var(--line);
-      padding: 10px 12px; border-radius: 14px; margin-bottom: 14px;
+    .app { max-width: 580px; margin: 0 auto; padding: 14px 14px 56px; }
+
+    /* Brand */
+    .brand-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding: 0 4px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: .4px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 16px; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+    /* Abas em estilo pasta/contorno contínuo */
+    .folder-tabs {
+      display: flex; align-items: flex-end; gap: 4px;
+      margin-bottom: 0; position: relative; z-index: 5; padding-left: 2px;
+    }
+    .folder-tab {
+      background: transparent; color: var(--muted);
+      border: 1px solid transparent; border-bottom: none;
+      padding: 10px 14px; border-radius: 12px 12px 0 0;
+      cursor: pointer; font-size: 13px; font-weight: 700;
+      transition: all .2s;
+    }
+    .folder-tab.active {
+      background: var(--panel); color: var(--text);
+      border-color: var(--line);
+      padding-bottom: 11px; margin-bottom: -1px;
+    }
+    .folder-body {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0 16px 16px 16px;
+      padding: 16px;
+      position: relative; z-index: 1;
+    }
+
     button {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
     }
-    button.active, button.primary { background: var(--accent); color: #05140e; border-color: transparent; }
-    button.ghost { background: transparent; color: var(--muted); padding: 6px 8px; font-size: 12px; border-color: transparent; }
+    button.primary { background: var(--accent); color: #05140e; border-color: transparent; }
+    button.ghost { background: transparent; color: var(--muted); padding: 6px 8px; font-size: 13px; border-color: transparent; }
     button.danger { border-color: rgba(239,68,68,.45); color: var(--danger); background: transparent; }
+
     .card {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .member-row {
@@ -72,32 +107,84 @@
       font-weight: 800; font-size: 14px; flex-shrink: 0; border: 2px solid var(--line);
     }
     .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-    .kpi-val { font-family: var(--mono); font-size: 26px; font-weight: 800; margin-top: 4px; }
-    .meta-hero {
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+
+    /* KPIs em 3 partes na aba individual */
+    .kpi-grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
     }
-    .meta-pct-big {
-      font-family: var(--mono); font-size: 38px; font-weight: 900; line-height: 1;
-      color: var(--accent-2);
+    .kpi-cell {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 8px; text-align: center;
     }
+    .kpi-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; }
+    .lbl-saldo { color: var(--label-saldo); }
+    .lbl-mensal { color: var(--label-mensal); }
+    .lbl-meta { color: var(--label-meta); }
+    .kpi-num { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 5px; }
+
+    /* Carro sem contorno/fundo, porcentagem dentro */
     .car-stage {
-      width: 100%; padding: 8px 0 4px; display: flex; justify-content: center; align-items: center;
+      width: 100%; padding: 6px 0 4px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; position: relative;
+      background: transparent; border: none;
     }
+    .over-badge {
+      display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18); border: 1px solid #a855f7;
+      color: #c084fc; font-size: 11px; font-weight: 800; letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    /* Countdown */
     .countdown-big {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
     }
     .cd-box {
-      background: var(--panel-2); border-radius: 14px; padding: 14px 8px; text-align: center;
+      background: var(--panel-2); border-radius: 12px; padding: 12px 6px; text-align: center;
+      border: 1px solid var(--line);
     }
     .cd-num {
-      font-family: var(--mono); font-size: 34px; font-weight: 900; line-height: 1.05; color: var(--accent);
+      font-family: var(--mono); font-size: 32px; font-weight: 900; line-height: 1.05; color: var(--accent);
     }
     .cd-lbl {
-      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 4px;
+      font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 4px;
     }
-    /* Ranking sem contorno, barra invisível e mais grossa com brilho/faísca na ponta */
-    .rank-wrap { margin-top: 14px; }
+
+    /* Barra estilo Call of Duty (tática, chanfrada, segmentada) */
+    .cod-track {
+      position: relative; width: 100%; height: 22px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      overflow: hidden;
+    }
+    html[data-theme="light"] .cod-track {
+      background: #cbd5e1; border-color: #94a3b8;
+    }
+    .cod-fill {
+      position: relative; height: 100%; min-width: 0%;
+      transition: width .5s cubic-bezier(.22,1,.36,1);
+      background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(255,255,255,0.14) 0px,
+        rgba(255,255,255,0.14) 6px,
+        transparent 6px,
+        transparent 14px
+      );
+    }
+    .cod-ticks {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(10% - 1px),
+        rgba(7, 11, 18, 0.55) calc(10% - 1px),
+        rgba(7, 11, 18, 0.55) 10%
+      );
+    }
+
+    /* Faísca animada na ponta de cada barra */
+    .rank-wrap { margin-top: 12px; }
     .rank-row {
       display: flex; align-items: center; gap: 10px; padding: 10px 0;
     }
@@ -106,28 +193,33 @@
       display: flex; justify-content: space-between; align-items: baseline;
       font-size: 13px; margin-bottom: 6px;
     }
-    .rank-track {
-      position: relative; width: 100%; height: 18px; border-radius: 999px;
-      background: rgba(143, 161, 189, 0.12); overflow: visible;
+    .spark-track {
+      position: relative; width: 100%; height: 18px;
+      background: rgba(143, 161, 189, 0.12);
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      overflow: visible;
     }
-    .rank-fill {
-      position: relative; height: 100%; border-radius: 999px; min-width: 0%;
+    .spark-fill {
+      position: relative; height: 100%; min-width: 0%;
       transition: width .45s ease;
     }
-    .rank-fill.has-progress::after {
-      content: "";
-      position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
-      width: 14px; height: 14px; border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 8px 3px #fff, 0 0 18px 6px var(--spark-color, #38bdf8);
-      animation: sparkPulse 1.1s infinite alternate ease-in-out;
+    .spark-emitter {
+      position: absolute; right: -2px; top: 50%; width: 2px; height: 2px; pointer-events: none;
     }
-    @keyframes sparkPulse {
-      from { transform: translateY(-50%) scale(0.85); opacity: 0.8; }
-      to   { transform: translateY(-50%) scale(1.25); opacity: 1; }
+    .spark-p {
+      position: absolute; left: 0; top: 0; width: 4px; height: 4px;
+      border-radius: 50%; background: #fff;
+      box-shadow: 0 0 6px var(--sp-c, #facc15), 0 0 10px #fff;
+      animation: sparkFly 0.65s infinite ease-out;
     }
-    .bar-bg { width: 100%; height: 14px; background: rgba(143,161,189,.14); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+    .spark-p.p2 { animation-delay: 0.15s; animation-duration: 0.55s; }
+    .spark-p.p3 { animation-delay: 0.3s; animation-duration: 0.7s; }
+    .spark-p.p4 { animation-delay: 0.45s; animation-duration: 0.5s; }
+    @keyframes sparkFly {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx, 14px), var(--dy, -12px)) scale(0.1); opacity: 0; }
+    }
+
     input, select {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
       padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 6px;
@@ -146,6 +238,7 @@
     }
     .pill.ok { color: var(--accent); border-color: rgba(0,211,149,.4); }
     .pill.rev { color: var(--warn); border-color: rgba(245,158,11,.4); }
+    .pill.over { color: #c084fc; border-color: rgba(168,85,247,.5); }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
       align-items: center; justify-content: center; padding: 14px; z-index: 50;
@@ -164,24 +257,28 @@
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .list-item {
       border-bottom: 1px solid var(--line); padding: 9px 0;
-      display: flex; justify-content: space-between; gap: 8px; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
     }
+    .chart-wrap {
+      display: flex; flex-direction: column; align-items: center; margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; margin-top: 10px; font-size: 11px; color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="brand"><span class="dot"></span><span>VIAGEM</span></div>
-      <div class="tabs" id="navTabs" style="display:none;">
-        <button data-tab="meta" class="active">Minha Meta</button>
-        <button data-tab="geral">Visão Geral</button>
-        <button data-tab="admin" id="adminTab" class="hidden">Admin</button>
-        <button class="ghost" id="cfgBtn" title="Configurações">⚙</button>
-      </div>
-    </header>
+    <div class="brand-bar">
+      <div class="brand"><span class="dot"></span><span>PASSEIO CHIC</span></div>
+      <button class="ghost" id="cfgBtn" title="Configurações" style="display:none;">⚙</button>
+    </div>
 
     <!-- TELA INICIAL -->
-    <section id="authView" class="card">
+    <section id="authView" class="folder-body" style="border-radius:16px;">
       <div class="pill">QUEM É VOCÊ?</div>
       <p style="color:var(--muted); font-size:13px; margin:8px 0 12px;">
         Selecione seu nome na lista. PIN inicial: 4 dígitos do nascimento (DDMM).
@@ -194,175 +291,177 @@
       </div>
     </section>
 
-    <!-- ABA 1: MINHA META -->
-    <section id="metaView" class="hidden">
-      <div class="card">
-        <div class="meta-hero">
-          <div>
-            <div class="kpi-label">Meu Saldo</div>
-            <div class="kpi-val" id="myBalance" style="color:var(--accent);">R$ 0,00</div>
-            <div style="margin-top:8px;">
-              <div class="kpi-label">Valor mensal</div>
-              <div style="font-family:var(--mono); font-size:16px; font-weight:700;" id="myMonthly">R$ 0,00</div>
+    <!-- ABAS COM CONTORNO CONTÍNUO -->
+    <div id="mainShell" class="hidden">
+      <nav class="folder-tabs" id="navTabs">
+        <button class="folder-tab active" data-tab="meta">Minha Meta</button>
+        <button class="folder-tab" data-tab="geral">Visão Geral</button>
+        <button class="folder-tab hidden" data-tab="admin" id="adminTab">Admin</button>
+      </nav>
+
+      <div class="folder-body">
+        <!-- ABA 1: MINHA META -->
+        <section id="metaView">
+          <div class="kpi-grid-3">
+            <div class="kpi-cell">
+              <div class="kpi-label lbl-saldo">Saldo</div>
+              <div class="kpi-num" id="myBalance">R$ 0,00</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label lbl-mensal">Valor Mensal</div>
+              <div class="kpi-num" id="myMonthly">R$ 0,00</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label lbl-meta">Meta</div>
+              <div class="kpi-num" id="myGoalText">R$ 0,00</div>
             </div>
           </div>
-          <div style="text-align:right;">
-            <div class="meta-pct-big" id="myPctBig">0%</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;" id="myGoalText">Meta: R$ 0,00</div>
-          </div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="row" style="justify-content:space-between; margin-bottom:4px;">
-          <span class="kpi-label">Progresso do carro</span>
-          <span class="pill ok" id="carPctLabel">0%</span>
-        </div>
-        <div class="car-stage">
-          <svg id="carProgressSvg" viewBox="0 0 360 228" width="100%" style="max-width:340px; height:auto;" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="carFillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#00d395" />
-              </linearGradient>
-              <clipPath id="carClipRect">
-                <rect id="carFillRect" x="0" y="0" width="0" height="228" />
-              </clipPath>
-              <!-- Silhueta fiel fixa do carro + bagageiro + prancha -->
-              <clipPath id="carSilhouette">
-                <!-- Corpo do carro -->
-                <path d="M 20 198 C 12 184, 10 162, 24 148 C 34 139, 48 135, 58 133 C 72 114, 98 112, 138 112 L 198 112 C 226 112, 248 122, 260 144 C 290 147, 326 154, 340 168 C 348 176, 350 188, 344 198 L 20 198 Z" />
-                <!-- Rodas -->
-                <circle cx="94" cy="198" r="27" />
-                <circle cx="294" cy="198" r="27" />
-                <!-- Prancha -->
-                <path d="M 24 114 Q 170 120 318 96 Q 240 122 36 121 Z" />
-                <path d="M 46 119 C 42 128, 34 134, 28 134 C 34 136, 48 131, 56 120 Z" />
-                <!-- Mala esquerda -->
-                <rect x="74" y="66" width="90" height="46" rx="8" />
-                <!-- Bola -->
-                <circle cx="155" cy="44" r="21" />
-                <!-- Mala direita -->
-                <rect x="184" y="38" width="58" height="72" rx="8" />
-                <!-- Rádio -->
-                <rect x="156" y="86" width="46" height="28" rx="5" />
-              </clipPath>
-            </defs>
+          <div class="car-stage">
+            <svg id="carProgressSvg" viewBox="0 0 360 228" width="100%" style="max-width:340px; height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <clipPath id="carClipRect">
+                  <rect id="carFillRect" x="0" y="0" width="0" height="228" />
+                </clipPath>
+                <clipPath id="carSilhouette">
+                  <path d="M 20 198 C 12 184, 10 162, 24 148 C 34 139, 48 135, 58 133 C 72 114, 98 112, 138 112 L 198 112 C 226 112, 248 122, 260 144 C 290 147, 326 154, 340 168 C 348 176, 350 188, 344 198 L 20 198 Z" />
+                  <circle cx="94" cy="198" r="27" />
+                  <circle cx="294" cy="198" r="27" />
+                  <path d="M 24 114 Q 170 120 318 96 Q 240 122 36 121 Z" />
+                  <path d="M 46 119 C 42 128, 34 134, 28 134 C 34 136, 48 131, 56 120 Z" />
+                  <rect x="74" y="66" width="90" height="46" rx="8" />
+                  <circle cx="155" cy="44" r="21" />
+                  <rect x="184" y="38" width="58" height="72" rx="8" />
+                  <rect x="156" y="86" width="46" height="28" rx="5" />
+                </clipPath>
+              </defs>
 
-            <!-- Preenchimento horizontal SOMENTE dentro da silhueta do carro -->
-            <g clip-path="url(#carSilhouette)">
-              <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.12)" />
-              <g clip-path="url(#carClipRect)">
-                <rect x="0" y="0" width="360" height="228" fill="url(#carFillGrad)" opacity="0.88" />
+              <!-- Preenchimento horizontal somente dentro da silhueta -->
+              <g clip-path="url(#carSilhouette)">
+                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.14)" />
+                <g clip-path="url(#carClipRect)">
+                  <rect id="carSolidFill" x="0" y="0" width="360" height="228" fill="#3b82f6" />
+                </g>
               </g>
-            </g>
 
-            <!-- Contorno fixo por cima -->
-            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="206" y="14" width="18" height="24" rx="2" stroke-width="3" />
-              <path d="M204 14h22" stroke-width="5" />
-              <rect x="184" y="38" width="58" height="72" rx="8" stroke-width="3.2" />
-              <path d="M184 52h58" stroke-width="2.4" />
-              <rect x="196" y="62" width="34" height="40" rx="5" stroke-width="2" />
+              <!-- Contorno do carro -->
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="206" y="14" width="18" height="24" rx="2" stroke-width="3" />
+                <path d="M204 14h22" stroke-width="5" />
+                <rect x="184" y="38" width="58" height="72" rx="8" stroke-width="3.2" />
+                <path d="M184 52h58" stroke-width="2.4" />
+                <rect x="196" y="62" width="34" height="40" rx="5" stroke-width="2" />
 
-              <circle cx="155" cy="44" r="21" stroke-width="3" />
-              <path d="M155 23 C145 33, 145 55, 155 65" stroke-width="2" />
-              <path d="M155 23 C165 33, 165 55, 155 65" stroke-width="2" />
-              <path d="M135 44 C146 38, 164 38, 175 44" stroke-width="2" />
+                <circle cx="155" cy="44" r="21" stroke-width="3" />
+                <path d="M155 23 C145 33, 145 55, 155 65" stroke-width="2" />
+                <path d="M155 23 C165 33, 165 55, 155 65" stroke-width="2" />
+                <path d="M135 44 C146 38, 164 38, 175 44" stroke-width="2" />
 
-              <path d="M98 66 V59 Q98 54 104 54 H134 Q140 54 140 59 V66" stroke-width="3" />
-              <rect x="74" y="66" width="90" height="46" rx="8" stroke-width="3.2" />
-              <line x1="94" y1="66" x2="94" y2="112" stroke-width="2.6" />
-              <line x1="144" y1="66" x2="144" y2="112" stroke-width="2.6" />
+                <path d="M98 66 V59 Q98 54 104 54 H134 Q140 54 140 59 V66" stroke-width="3" />
+                <rect x="74" y="66" width="90" height="46" rx="8" stroke-width="3.2" />
+                <line x1="94" y1="66" x2="94" y2="112" stroke-width="2.6" />
+                <line x1="144" y1="66" x2="144" y2="112" stroke-width="2.6" />
 
-              <path d="M168 86 V81 H190 V86" stroke-width="2.6" />
-              <rect x="156" y="86" width="46" height="28" rx="5" stroke-width="2.6" />
+                <path d="M168 86 V81 H190 V86" stroke-width="2.6" />
+                <rect x="156" y="86" width="46" height="28" rx="5" stroke-width="2.6" />
 
-              <path d="M24 114 Q170 120 318 96 Q240 122 36 121 Z" stroke-width="2.6" fill="currentColor" opacity="0.9" />
-              <path d="M46 119 C42 128, 34 134, 28 134 C34 136, 48 131, 56 120 Z" fill="currentColor" />
+                <path d="M24 114 Q170 120 318 96 Q240 122 36 121 Z" stroke-width="2.6" fill="currentColor" opacity="0.9" />
+                <path d="M46 119 C42 128, 34 134, 28 134 C34 136, 48 131, 56 120 Z" fill="currentColor" />
 
-              <path d="M20 198 C12 184, 10 162, 24 148 C34 139, 48 135, 58 133 C72 114, 98 112, 138 112 L198 112 C226 112, 248 122, 260 144 C290 147, 326 154, 340 168 C348 176, 350 188, 344 198 L20 198 Z" stroke-width="3.6" />
+                <path d="M20 198 C12 184, 10 162, 24 148 C34 139, 48 135, 58 133 C72 114, 98 112, 138 112 L198 112 C226 112, 248 122, 260 144 C290 147, 326 154, 340 168 C348 176, 350 188, 344 198 L20 198 Z" stroke-width="3.6" />
 
-              <path d="M84 152 C88 132, 98 126, 120 126 H152 V152 Z" stroke-width="2.4" />
-              <path d="M162 126 H214 C228 126, 238 136, 244 152 H162 Z" stroke-width="2.4" />
-              <line x1="157" y1="122" x2="157" y2="198" stroke-width="2.8" />
-              <rect x="132" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
-              <rect x="163" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
+                <path d="M84 152 C88 132, 98 126, 120 126 H152 V152 Z" stroke-width="2.4" />
+                <path d="M162 126 H214 C228 126, 238 136, 244 152 H162 Z" stroke-width="2.4" />
+                <line x1="157" y1="122" x2="157" y2="198" stroke-width="2.8" />
+                <rect x="132" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
+                <rect x="163" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
 
-              <circle cx="94" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
-              <circle cx="94" cy="198" r="18" stroke-width="2" />
-              <circle cx="94" cy="198" r="10" fill="currentColor" />
+                <circle cx="94" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
+                <circle cx="94" cy="198" r="18" stroke-width="2" />
+                <circle cx="94" cy="198" r="10" fill="currentColor" />
 
-              <circle cx="294" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
-              <circle cx="294" cy="198" r="18" stroke-width="2" />
-              <circle cx="294" cy="198" r="10" fill="currentColor" />
-            </g>
-          </svg>
-        </div>
-        <button class="primary" id="openAddBalanceBtn" style="width:100%; margin-top:12px;">Adicionar saldo</button>
-      </div>
-    </section>
+                <circle cx="294" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
+                <circle cx="294" cy="198" r="18" stroke-width="2" />
+                <circle cx="294" cy="198" r="10" fill="currentColor" />
+              </g>
 
-    <!-- ABA 2: VISÃO GERAL -->
-    <section id="geralView" class="hidden">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <span class="kpi-label">Contagem regressiva</span>
-          <span style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="targetDateLabel"></span>
-        </div>
-        <div class="countdown-big">
-          <div class="cd-box"><div class="cd-num" id="cdMonths">00</div><div class="cd-lbl">Meses</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Dias</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Horas</div></div>
-        </div>
-        <div style="margin-top:16px;">
+              <!-- Porcentagem dentro do carro -->
+              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="24" fill="#ffffff" stroke="rgba(0,0,0,0.65)" stroke-width="4" paint-order="stroke">0%</text>
+            </svg>
+            <div id="overGoalBadge" class="over-badge hidden">Meta ultrapassada!</div>
+          </div>
+
+          <button class="primary" id="openAddBalanceBtn" style="width:100%; margin-top:12px;">Adicionar saldo</button>
+        </section>
+
+        <!-- ABA 2: VISÃO GERAL -->
+        <section id="geralView" class="hidden">
           <div class="row" style="justify-content:space-between;">
-            <strong id="familyTotal" style="font-family:var(--mono); font-size:20px;">R$ 0,00</strong>
-            <span id="familyGoalLabel" style="font-size:12px; color:var(--muted);"></span>
+            <span class="kpi-label" style="color:var(--muted);">Contagem regressiva</span>
+            <span style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="targetDateLabel"></span>
           </div>
-          <div class="bar-bg" style="margin-top:8px;">
-            <div class="bar-fill" id="familyBar" style="width:0%; background:linear-gradient(90deg,#38bdf8,#00d395);"></div>
+          <div class="countdown-big">
+            <div class="cd-box"><div class="cd-num" id="cdMonths">00</div><div class="cd-lbl">Meses</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Dias</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Horas</div></div>
           </div>
-        </div>
-      </div>
 
-      <div style="padding: 4px 2px;">
-        <div class="kpi-label" style="margin-bottom:6px;">Corrida da Meta</div>
-        <div id="rankingList" class="rank-wrap"></div>
-      </div>
-    </section>
+          <div style="margin-top:16px;">
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <strong id="familyTotal" style="font-family:var(--mono); font-size:20px;">R$ 0,00</strong>
+              <span id="familyGoalLabel" style="font-size:12px; color:var(--muted);"></span>
+            </div>
+            <div class="cod-track">
+              <div class="cod-fill" id="familyBar" style="width:0%; background:#3b82f6;"></div>
+              <div class="cod-ticks"></div>
+            </div>
+          </div>
 
-    <!-- ABA 3: ADMIN -->
-    <section id="adminView" class="hidden">
-      <div class="card">
-        <div class="kpi-label">Configurações da viagem</div>
-        <label style="font-size:12px; color:var(--muted);">Meta total (R$)</label>
-        <input type="number" id="cfgGoal" />
-        <label style="font-size:12px; color:var(--muted);">Data da viagem</label>
-        <input type="date" id="cfgDate" />
-        <label style="font-size:12px; color:var(--muted);">Chave Pix fixa (PicPay PF)</label>
-        <input type="text" id="cfgPixKey" />
-        <label style="font-size:12px; color:var(--muted);">Nome do recebedor (BR Code)</label>
-        <input type="text" id="cfgMerchantName" placeholder="Ex: JOAO P OLIVEIRA" />
-        <label style="font-size:12px; color:var(--muted);">Cidade (BR Code)</label>
-        <input type="text" id="cfgMerchantCity" placeholder="Ex: SAO PAULO" />
-        <button class="primary" id="saveCfgBtn" style="width:100%; margin-top:10px;">Salvar viagem</button>
-      </div>
+          <div class="rank-wrap">
+            <div class="kpi-label" style="color:var(--muted); margin-bottom:6px;">Corrida da Meta</div>
+            <div id="rankingList"></div>
+          </div>
 
-      <div class="card">
-        <div class="kpi-label">Participantes</div>
-        <input type="text" id="newName" placeholder="Nome curto" />
-        <input type="text" id="newFullName" placeholder="Nome completo" />
-        <input type="date" id="newBirth" />
-        <button class="primary" id="addMemberBtn" style="width:100%; margin-top:10px;">Adicionar</button>
-        <div id="adminMembers" style="margin-top:10px;"></div>
-      </div>
+          <div class="chart-wrap">
+            <div class="kpi-label" style="color:var(--muted); margin-bottom:8px;">Contribuição por participante</div>
+            <svg id="pieChartSvg" viewBox="0 0 220 220" width="180" height="180"></svg>
+            <div id="chartLegend" class="chart-legend"></div>
+          </div>
+        </section>
 
-      <div class="card">
-        <div class="kpi-label">Comprovantes e histórico geral</div>
-        <div id="adminPayments"></div>
+        <!-- ABA 3: ADMIN -->
+        <section id="adminView" class="hidden">
+          <div class="card">
+            <div class="kpi-label" style="color:var(--muted);">Configurações do Passeio Chic</div>
+            <label style="font-size:12px; color:var(--muted);">Meta total (R$)</label>
+            <input type="number" id="cfgGoal" />
+            <label style="font-size:12px; color:var(--muted);">Data da viagem</label>
+            <input type="date" id="cfgDate" />
+            <label style="font-size:12px; color:var(--muted);">Chave Pix fixa (PicPay PF)</label>
+            <input type="text" id="cfgPixKey" />
+            <label style="font-size:12px; color:var(--muted);">Nome do recebedor (BR Code)</label>
+            <input type="text" id="cfgMerchantName" placeholder="Ex: JOAO P OLIVEIRA" />
+            <label style="font-size:12px; color:var(--muted);">Cidade (BR Code)</label>
+            <input type="text" id="cfgMerchantCity" placeholder="Ex: SAO PAULO" />
+            <button class="primary" id="saveCfgBtn" style="width:100%; margin-top:10px;">Salvar configurações</button>
+          </div>
+
+          <div class="card">
+            <div class="kpi-label" style="color:var(--muted);">Participantes</div>
+            <input type="text" id="newName" placeholder="Nome curto" />
+            <input type="text" id="newFullName" placeholder="Nome completo" />
+            <input type="date" id="newBirth" />
+            <button class="primary" id="addMemberBtn" style="width:100%; margin-top:10px;">Adicionar</button>
+            <div id="adminMembers" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-label" style="color:var(--muted);">Comprovantes e histórico geral</div>
+            <div id="adminPayments"></div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   </div>
 
   <!-- MODAL PIX -->
@@ -426,13 +525,11 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURAÇÕES (com foto de perfil e histórico do usuário) -->
+  <!-- MODAL CONFIGURAÇÕES (sem upload de ficheiro/foto) -->
   <div class="modal-bg" id="cfgModal">
     <div class="modal">
       <h3 style="margin:0 0 10px;">Configurações</h3>
       <div class="stack">
-        <label style="font-size:12px; color:var(--muted);">Foto de perfil</label>
-        <input type="file" id="profilePhotoInput" accept="image/*" style="margin-top:0;" />
         <button id="toggleThemeBtn">Alternar tema claro / escuro</button>
         <button id="openTransfersBtn">Meu histórico de transferências</button>
         <button class="danger" id="logoutBtn">Sair do perfil</button>
@@ -445,21 +542,21 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_KEY = 'viagem_mobile_v5';
-    const DEV_KEY = 'viagem_mobile_user_v5';
+    const DB_KEY = 'passeio_chic_v1';
+    const DEV_KEY = 'passeio_chic_user_v1';
 
     const seed = {
       config: {
         goal: 12000,
         targetDate: '2027-11-20',
         pixKey: 'pix-familia@picpay.exemplo',
-        merchantName: 'FAMILIA VIAGEM',
+        merchantName: 'PASSEIO CHIC',
         merchantCity: 'SAO PAULO'
       },
       members: [
-        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', birth: '1998-02-19', pin: '1902', firstAccess: true, isAdmin: true, photo: '' },
-        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', birth: '1972-05-27', pin: '2705', firstAccess: true, isAdmin: false, photo: '' },
-        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', birth: '2004-11-03', pin: '0311', firstAccess: true, isAdmin: false, photo: '' }
+        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', birth: '1998-02-19', pin: '1902', firstAccess: true, isAdmin: true },
+        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', birth: '1972-05-27', pin: '2705', firstAccess: true, isAdmin: false },
+        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', birth: '2004-11-03', pin: '0311', firstAccess: true, isAdmin: false }
       ],
       payments: [],
       usedProofHashes: []
@@ -480,9 +577,18 @@
       clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600);
     };
 
+    // Escala de cores solicitada: até 20% azul, até 35% verde, até 50% amarelo, até 60% laranja, até 80% vermelho, até 100%+ roxo
+    function progressColor(pct) {
+      if (pct <= 20) return '#3b82f6'; // azul
+      if (pct <= 35) return '#22c55e'; // verde
+      if (pct <= 50) return '#eab308'; // amarelo
+      if (pct <= 60) return '#f97316'; // laranja
+      if (pct <= 80) return '#ef4444'; // vermelho
+      return '#a855f7';                // roxo
+    }
+
     function avatarHtml(m, small = false) {
       const cls = small ? 'avatar avatar-sm' : 'avatar';
-      if (m.photo) return `<img class="${cls}" src="${m.photo}" alt="${m.name}" />`;
       return `<span class="${cls}">${(m.name || '?').slice(0, 1).toUpperCase()}</span>`;
     }
 
@@ -560,14 +666,6 @@
       return sum;
     }
 
-    function rankColor(pct) {
-      if (pct >= 100) return '#a855f7';
-      if (pct > 75) return '#ef4444';
-      if (pct > 55) return '#f97316';
-      if (pct > 30) return '#eab308';
-      return '#38bdf8';
-    }
-
     function updateCountdown() {
       const now = new Date();
       const target = new Date(db.config.targetDate + 'T23:59:59');
@@ -637,7 +735,8 @@
       const u = db.members.find(x => x.id === currentUserId);
       if (!u) return;
       document.getElementById('authView').classList.add('hidden');
-      document.getElementById('navTabs').style.display = 'flex';
+      document.getElementById('mainShell').classList.remove('hidden');
+      document.getElementById('cfgBtn').style.display = 'inline-block';
       document.getElementById('adminTab').classList.toggle('hidden', !u.isAdmin);
       setTab('meta');
     }
@@ -659,20 +758,58 @@
       const u = db.members.find(x => x.id === currentUserId);
       const goal = individualGoal();
       const bal = memberBalance(u.id);
-      const pct = Math.min(100, (bal / Math.max(1, goal)) * 100);
+      const rawPct = (bal / Math.max(1, goal)) * 100;
+      const pct = Math.min(100, rawPct);
       const monthly = Math.max(0, goal - bal) / monthsRemainingForCalc();
+      const color = progressColor(rawPct);
 
       document.getElementById('myBalance').textContent = fmt(bal);
       document.getElementById('myMonthly').textContent = fmt(monthly);
-      document.getElementById('myPctBig').textContent = `${pct.toFixed(0)}%`;
-      document.getElementById('myGoalText').textContent = `Meta: ${fmt(goal)}`;
+      document.getElementById('myGoalText').textContent = fmt(goal);
 
-      // Preenchimento horizontal SOMENTE na silhueta do carro (viewBox width = 360)
       document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 360));
-      document.getElementById('carPctLabel').textContent = pct >= 100 ? 'Meta batida' : `${pct.toFixed(0)}%`;
+      document.getElementById('carSolidFill').setAttribute('fill', color);
+      document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
+      document.getElementById('overGoalBadge').classList.toggle('hidden', rawPct <= 100);
     }
 
-    // FLUXO PIX
+    // Gráfico de rosca SVG na Visão Geral
+    function renderPieChart(sorted) {
+      const svg = document.getElementById('pieChartSvg');
+      const leg = document.getElementById('chartLegend');
+      const total = sorted.reduce((s, x) => s + x.bal, 0);
+      const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#f97316', '#ec4899'];
+
+      if (total <= 0) {
+        svg.innerHTML = `<circle cx="110" cy="110" r="80" fill="none" stroke="var(--line)" stroke-width="26" />
+          <text x="110" y="114" text-anchor="middle" fill="var(--muted)" font-size="13" font-family="ui-monospace, monospace">Sem saldo</text>`;
+        leg.innerHTML = '';
+        return;
+      }
+
+      const r = 80;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      let circles = '';
+      let legendHtml = '';
+
+      sorted.forEach((item, idx) => {
+        if (item.bal <= 0) return;
+        const color = palette[idx % palette.length];
+        const frac = item.bal / total;
+        const len = frac * circ;
+        circles += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="26"
+          stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 110 110)" />`;
+        offset += len;
+        legendHtml += `<span class="leg-item"><span class="leg-dot" style="background:${color};"></span>${item.m.name} (${(frac * 100).toFixed(0)}%)</span>`;
+      });
+
+      svg.innerHTML = circles + `<text x="110" y="106" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">TOTAL</text>
+        <text x="110" y="122" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="ui-monospace, monospace">${fmt(total)}</text>`;
+      leg.innerHTML = legendHtml;
+    }
+
+    // FLUXO PIX (permite adicionar para outra pessoa mesmo se já ultrapassou a própria meta)
     function currentCartTotal() {
       const own = Math.max(0, Number(document.getElementById('pixOwnAmount').value || 0));
       const thirds = thirdItems.reduce((s, x) => s + Number(x.amount || 0), 0);
@@ -825,35 +962,50 @@
       updateCountdown();
       document.getElementById('targetDateLabel').textContent = db.config.targetDate;
       const total = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
-      const pct = Math.min(100, (total / Math.max(1, db.config.goal)) * 100);
+      const rawFamPct = (total / Math.max(1, db.config.goal)) * 100;
+      const famPct = Math.min(100, rawFamPct);
+      const famColor = progressColor(rawFamPct);
+
       document.getElementById('familyTotal').textContent = fmt(total);
-      document.getElementById('familyGoalLabel').textContent = `Meta: ${fmt(db.config.goal)} (${pct.toFixed(0)}%)`;
-      document.getElementById('familyBar').style.width = pct + '%';
+      document.getElementById('familyGoalLabel').textContent = `Meta: ${fmt(db.config.goal)} (${rawFamPct.toFixed(0)}%)`;
+      const fb = document.getElementById('familyBar');
+      fb.style.width = famPct + '%';
+      fb.style.backgroundColor = famColor;
 
       const goal = individualGoal();
       const sorted = [...db.members].map(m => {
         const bal = memberBalance(m.id);
-        const p = Math.min(100, (bal / Math.max(1, goal)) * 100);
-        return { m, bal, p };
-      }).sort((a, b) => b.p - a.p);
+        const rawP = (bal / Math.max(1, goal)) * 100;
+        const p = Math.min(100, rawP);
+        return { m, bal, rawP, p };
+      }).sort((a, b) => b.rawP - a.rawP);
 
       const rank = document.getElementById('rankingList');
-      rank.innerHTML = sorted.map(({ m, p }) => {
-        const color = rankColor(p);
-        const sparkCls = p > 0 ? 'has-progress' : '';
+      rank.innerHTML = sorted.map(({ m, rawP, p }) => {
+        const color = progressColor(rawP);
+        const statusTxt = rawP > 100 ? `Ultrapassada (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'Meta batida' : `${rawP.toFixed(0)}%`;
+        const sparks = p > 0 ? `
+          <div class="spark-emitter" style="--sp-c:${color};">
+            <span class="spark-p" style="--dx:12px; --dy:-11px;"></span>
+            <span class="spark-p p2" style="--dx:16px; --dy:4px;"></span>
+            <span class="spark-p p3" style="--dx:9px; --dy:12px;"></span>
+            <span class="spark-p p4" style="--dx:14px; --dy:-3px;"></span>
+          </div>` : '';
         return `<div class="rank-row">
           ${avatarHtml(m)}
           <div class="rank-info">
             <div class="rank-top">
               <strong>${m.name}</strong>
-              <span style="font-family:var(--mono); color:${color};">${p >= 100 ? 'Meta batida' : p.toFixed(0) + '%'}</span>
+              <span style="font-family:var(--mono); color:${color}; font-weight:700;">${statusTxt}</span>
             </div>
-            <div class="rank-track">
-              <div class="rank-fill ${sparkCls}" style="width:${p}%; background:${color}; --spark-color:${color};"></div>
+            <div class="spark-track">
+              <div class="spark-fill" style="width:${p}%; background:${color};">${sparks}</div>
             </div>
           </div>
         </div>`;
       }).join('');
+
+      renderPieChart(sorted);
     }
 
     // ADMIN
@@ -877,9 +1029,17 @@
       payBox.innerHTML = db.payments.length ? '' : '<small style="color:var(--muted);">Nenhum pagamento.</small>';
       db.payments.forEach(p => {
         const payer = db.members.find(m => m.id === p.payerId)?.name || p.payerId;
+        let actionBtn = '';
+        if (p.status === 'PAID') {
+          actionBtn = `<button class="danger" onclick="revokePayment('${p.id}')">Revogar</button>`;
+        } else if (p.status === 'REVOKED') {
+          actionBtn = `<span class="pill rev">REVOGADO</span>`;
+        } else {
+          actionBtn = `<button class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>`;
+        }
         payBox.innerHTML += `<div class="list-item">
           <div><strong>${payer}</strong> • ${fmt(p.total)}<br><small style="color:var(--muted);">${p.date} • ${p.status}</small></div>
-          ${p.status !== 'PAID' ? `<button class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>` : '<span class="pill ok">OK</span>'}
+          <div class="row">${actionBtn}</div>
         </div>`;
       });
     }
@@ -895,7 +1055,7 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Meta e configurações atualizadas em todo o sistema!');
+      toast('Meta e configurações atualizadas!');
     };
 
     document.getElementById('addMemberBtn').onclick = () => {
@@ -906,7 +1066,7 @@
       const [, mm, dd] = birth.split('-');
       const newMember = {
         id: 'u' + Date.now(), name, fullName, birth,
-        pin: `${dd}${mm}`, firstAccess: true, isAdmin: false, photo: ''
+        pin: `${dd}${mm}`, firstAccess: true, isAdmin: false
       };
       db.members.push(newMember);
       sbInsertMember(newMember);
@@ -940,33 +1100,27 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Aprovado!');
+      toast('Pagamento aprovado!');
     };
 
-    // CONFIGURAÇÕES (Foto de perfil + Histórico do usuário + Tema + Sair)
+    window.revokePayment = (id) => {
+      const p = db.payments.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'REVOKED';
+      save();
+      sbUpdatePaymentStatus(id, 'CANCELLED');
+      renderMeta();
+      renderGeral();
+      renderAdmin();
+      toast('Pagamento revogado e valor retirado da meta.');
+    };
+
+    // CONFIGURAÇÕES
     document.getElementById('cfgBtn').onclick = () => {
       document.getElementById('transfersBox').classList.add('hidden');
       document.getElementById('cfgModal').classList.add('open');
     };
     document.getElementById('closeCfgBtn').onclick = () => document.getElementById('cfgModal').classList.remove('open');
-
-    document.getElementById('profilePhotoInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const u = db.members.find(x => x.id === currentUserId);
-        if (u) {
-          u.photo = reader.result;
-          save();
-          sbUpdateMember(u);
-          renderAuth();
-          renderGeral();
-          toast('Foto de perfil atualizada!');
-        }
-      };
-      reader.readAsDataURL(file);
-    };
 
     document.getElementById('toggleThemeBtn').onclick = () => {
       const html = document.documentElement;
@@ -990,8 +1144,8 @@
       localStorage.removeItem(DEV_KEY);
       currentUserId = null;
       document.getElementById('cfgModal').classList.remove('open');
-      document.getElementById('navTabs').style.display = 'none';
-      ['metaView', 'geralView', 'adminView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('cfgBtn').style.display = 'none';
+      document.getElementById('mainShell').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       renderAuth();
     };
@@ -1002,7 +1156,6 @@
   </script>
 
   <script>
-    const SUPABASE_URL = 'https://sumdtnwqsppkrwlncenc.supabase.co';
     const SUPABASE_REST_URL = 'https://sumdtnwqsppkrwlncenc.supabase.co/rest/v1';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1bWR0bndxc3Bwa3J3bG5jZW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4Njc2MzgsImV4cCI6MjExMDQ0MzYzOH0.89cQ09wy8M7x2mWpGKU8R3DxLNOpl9pFGqP6mGUOB34';
 
@@ -1054,8 +1207,7 @@
             birth: m.data_nascimento,
             pin: m.pin_hash,
             firstAccess: Boolean(m.primeiro_acesso),
-            isAdmin: Boolean(m.is_admin),
-            photo: m.foto_url || ''
+            isAdmin: Boolean(m.is_admin)
           }));
         }
 
@@ -1073,7 +1225,7 @@
             payerId: p.pagador_id,
             date: p.data_esperada,
             total: Number(p.valor_total_centavos || 0) / 100,
-            status: p.status,
+            status: p.status === 'CANCELLED' ? 'REVOKED' : p.status,
             items: itemsByPay[p.id] || []
           }));
           db.usedProofHashes = payRows.map(p => p.comprovante_hash).filter(Boolean);
@@ -1084,9 +1236,7 @@
         if (currentUserId) {
           const stillExists = db.members.some(m => m.id === currentUserId);
           if (!stillExists) currentUserId = db.members[0]?.id || null;
-          if (currentUserId) {
-            openSession();
-          }
+          if (currentUserId) openSession();
         }
       } catch (err) {
         console.warn('Sync Supabase offline/fallback:', err.message);
@@ -1121,8 +1271,7 @@
             data_nascimento: m.birth,
             pin_hash: m.pin,
             primeiro_acesso: m.firstAccess,
-            is_admin: m.isAdmin,
-            foto_url: m.photo || null
+            is_admin: m.isAdmin
           })
         });
         if (rows && rows[0]) {
@@ -1140,8 +1289,7 @@
           method: 'PATCH',
           body: JSON.stringify({
             pin_hash: m.pin,
-            primeiro_acesso: m.firstAccess,
-            foto_url: m.photo || null
+            primeiro_acesso: m.firstAccess
           })
         });
       } catch (err) {
@@ -1151,9 +1299,7 @@
 
     async function sbDeleteMember(id) {
       try {
-        await sbFetch(`viagem_membros?id=eq.${encodeURIComponent(id)}`, {
-          method: 'DELETE'
-        });
+        await sbFetch(`viagem_membros?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
       } catch (err) {
         console.warn('Erro ao remover membro no Supabase:', err.message);
       }
@@ -1169,14 +1315,12 @@
             pagador_id: p.payerId,
             valor_total_centavos: Math.round(Number(p.total || 0) * 100),
             data_esperada: p.date,
-            status: p.status,
+            status: p.status === 'REVOKED' ? 'CANCELLED' : p.status,
             comprovante_hash: proofHash,
             confirmado_em: p.status === 'PAID' ? new Date().toISOString() : null
           })
         });
-        await sbFetch(`viagem_pagamentos_itens?pagamento_id=eq.${encodeURIComponent(p.id)}`, {
-          method: 'DELETE'
-        });
+        await sbFetch(`viagem_pagamentos_itens?pagamento_id=eq.${encodeURIComponent(p.id)}`, { method: 'DELETE' });
         if (p.items && p.items.length) {
           await sbFetch('viagem_pagamentos_itens', {
             method: 'POST',
@@ -1208,14 +1352,11 @@
 
     async function sbDeletePayment(id) {
       try {
-        await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, {
-          method: 'DELETE'
-        });
+        await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
       } catch (err) {
         console.warn('Erro ao remover pagamento no Supabase:', err.message);
       }
     }
   </script>
-
 </body>
 </html>
