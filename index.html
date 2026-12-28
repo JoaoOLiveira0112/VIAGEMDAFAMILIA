@@ -2,347 +2,651 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PASSEIO CHIC // HUD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PASSEIO CHIC // OPS 2027</title>
   <style>
     :root {
-      --bg: #05080d;
-      --panel: #0b1018;
-      --panel-2: #121a26;
-      --line: #28374d;
-      --hud-amber: #e5a93c;
-      --hud-cyan: #38bdf8;
-      --text: #eef3f8;
-      --muted: #7f92ad;
-      --accent: #00d395;
+      --bg: #070b12;
+      --bg-elev: #0c121e;
+      --panel: #101827;
+      --panel-2: #151f31;
+      --line: #23324a;
+      --text: #eef4fc;
+      --muted: #8497b3;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #00e5a0;
+      --violet: #a855f7;
       --danger: #ef4444;
-      --label-saldo: #38bdf8;
-      --label-mensal: #f59e0b;
-      --label-meta: #c084fc;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     html[data-theme="light"] {
-      --bg: #dce3ec;
-      --panel: #eef2f7;
-      --panel-2: #e2e8f0;
-      --line: #94a3b8;
+      --bg: #e9eff7;
+      --bg-elev: #f4f7fb;
+      --panel: #ffffff;
+      --panel-2: #edf2f8;
+      --line: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --accent: #059669;
+      --amber: #d97706;
+      --cyan: #0284c7;
+      --emerald: #059669;
+      --violet: #7e22ce;
       --danger: #dc2626;
-      --label-saldo: #0284c7;
-      --label-mensal: #d97706;
-      --label-meta: #7e22ce;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: "Rajdhani", "Chakra Petch", Inter, system-ui, -apple-system, sans-serif;
+      font-family: var(--sans);
       background:
-        radial-gradient(circle at 50% 0%, rgba(229, 169, 60, 0.08), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.11), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.08), transparent 40%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
-    .app { max-width: 590px; margin: 0 auto; padding: 12px 12px 64px; }
 
-    /* Topo tático estilo COD */
-    .brand-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; padding: 6px 10px;
-      border-left: 3px solid var(--hud-amber);
-      background: linear-gradient(90deg, rgba(229,169,60,.12), transparent);
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 104px;
+    }
+
+    /* Topo limpo (sem menu de abas superior) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 14px;
     }
     .brand {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 900; font-size: 16px; letter-spacing: 2.2px; text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .brand-tag {
-      font-family: var(--mono); font-size: 10px; color: var(--hud-amber);
-      border: 1px solid rgba(229,169,60,.45); padding: 2px 6px; letter-spacing: 1px;
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      line-height: 1;
     }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--amber);
+      letter-spacing: 1.2px;
+    }
+    .top-avatar-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid var(--amber);
+      background: var(--panel);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--text);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+    .top-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Abas com contorno contínuo em estilo pasta tática */
-    .folder-tabs {
-      display: flex; align-items: flex-end; gap: 3px;
-      position: relative; z-index: 5; padding-left: 2px;
-    }
-    .folder-tab {
-      background: rgba(11,16,24,.65); color: var(--muted);
-      border: 1px solid transparent; border-bottom: none;
-      padding: 9px 14px;
-      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
-      cursor: pointer; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
-      transition: all .18s;
-    }
-    .folder-tab.active {
-      background: var(--panel); color: var(--hud-amber);
-      border-color: var(--line);
-      padding-bottom: 10px; margin-bottom: -1px;
-    }
-    .folder-body {
+    /* Cards glassmorphism */
+    .card {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-top: 2px solid var(--hud-amber);
-      border-radius: 0 4px 4px 4px;
-      padding: 15px;
-      position: relative; z-index: 1;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
     }
 
-    button {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-      padding: 9px 12px; border-radius: 2px; cursor: pointer;
-      font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
-    }
-    button.primary {
-      background: var(--hud-amber); color: #090c10; border-color: transparent;
-    }
-    button.ghost { background: transparent; color: var(--muted); padding: 6px 8px; border-color: transparent; }
-    button.danger { border-color: rgba(239,68,68,.55); color: #fca5a5; background: rgba(239,68,68,.08); }
-
-    .card {
-      background: var(--panel-2); border: 1px solid var(--line);
-      border-left: 2px solid var(--hud-amber);
-      padding: 13px; margin-bottom: 12px;
-    }
-    .stack { display: flex; flex-direction: column; gap: 7px; }
-    .member-row {
-      width: 100%; text-align: left; padding: 11px 13px;
-      background: var(--panel-2); border: 1px solid var(--line);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .member-row.selected { border-color: var(--hud-amber); }
-
-    .avatar {
-      width: 38px; height: 38px; border-radius: 2px; object-fit: cover;
-      background: #172233; color: var(--hud-amber);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px; flex-shrink: 0; border: 1px solid var(--line);
-    }
-    .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
-    .avatar-lg { width: 76px; height: 76px; font-size: 28px; border-color: var(--hud-amber); }
-
-    /* 3 blocos topo: Saldo / Valor Mensal / Meta */
     .kpi-grid-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .kpi-cell {
-      background: rgba(5,8,13,.65); border: 1px solid var(--line);
-      padding: 10px 8px; text-align: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
     }
-    .kpi-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.4px; }
-    .lbl-saldo { color: var(--label-saldo); }
-    .lbl-mensal { color: var(--label-mensal); }
-    .lbl-meta { color: var(--label-meta); }
-    .kpi-num { font-family: var(--mono); font-size: 14px; font-weight: 800; margin-top: 5px; }
+    .kpi-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
 
-    /* Carro sem fundo/contorno, porcentagem dentro */
+    /* Palco do carro com fumaça saindo da ponta da barra */
     .car-stage {
-      width: 100%; padding: 4px 0 6px; display: flex; flex-direction: column;
-      justify-content: center; align-items: center;
-      background: transparent; border: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 8px;
+      overflow: hidden;
+    }
+    .car-svg-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+    }
+    .car-smoke-emitter {
+      position: absolute;
+      top: 56%;
+      left: 0%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      transition: left 0.55s cubic-bezier(.22,1,.36,1);
+      z-index: 3;
+    }
+    .smoke-puff {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226,232,240,0.72) 0%, rgba(148,163,184,0.35) 55%, transparent 78%);
+      filter: blur(2.5px);
+      animation: smokeDrift var(--dur, 1.5s) infinite ease-out;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes smokeDrift {
+      0% { transform: translate(-4px, -6px) scale(0.55); opacity: 0.85; }
+      100% { transform: translate(var(--dx, -48px), var(--dy, -24px)) scale(var(--sc, 2.3)); opacity: 0; }
+    }
+    .car-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
     }
     .over-badge {
-      display: inline-block; margin-top: 6px; padding: 3px 10px;
-      background: rgba(168,85,247,.16); border: 1px solid #a855f7;
-      color: #d8b4fe; font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(168,85,247,0.18);
+      border: 1px solid #a855f7;
+      color: #d8b4fe;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
       text-transform: uppercase;
+      letter-spacing: 0.8px;
     }
 
-    /* Countdown tático */
-    .countdown-big {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+    /* Countdown */
+    .cd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
     .cd-box {
-      background: rgba(5,8,13,.75); border: 1px solid var(--line);
-      border-bottom: 2px solid var(--hud-amber);
-      padding: 11px 6px; text-align: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
     }
     .cd-num {
-      font-family: var(--mono); font-size: 30px; font-weight: 900; line-height: 1; color: var(--text);
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
     }
     .cd-lbl {
-      font-family: var(--mono); font-size: 10px; color: var(--hud-amber);
-      text-transform: uppercase; letter-spacing: 1.6px; margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
     }
 
-    /* Barra estilo projétil / corte de tela com faíscas para trás */
+    /* Barra coletiva tática */
     .hud-track {
-      position: relative; width: 100%; height: 22px;
-      background: rgba(5, 8, 13, 0.9);
-      border: 1px solid #334155;
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: rgba(5, 8, 13, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    html[data-theme="light"] .hud-track { background: #cbd5e1; }
+    .hud-fill {
+      height: 100%;
+      min-width: 0%;
+      transition: width 0.5s cubic-bezier(.22,1,.36,1);
+      background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(255,255,255,0.18) 0px,
+        rgba(255,255,255,0.18) 5px,
+        transparent 5px,
+        transparent 12px
+      );
+    }
+
+    /* Ranking sem flecha, apenas barra + faísca */
+    .rank-item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .rank-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .rank-pos {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--amber);
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1d2a42;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 2px solid var(--line);
+    }
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+      font-size: 26px;
+      border-width: 2.5px;
+    }
+    .rank-bar-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
       overflow: visible;
     }
-    html[data-theme="light"] .hud-track { background: #cbd5e1; border-color: #64748b; }
-    .hud-fill-wrap {
-      position: relative; height: 100%; min-width: 0%;
-      transition: width .45s cubic-bezier(.22,1,.36,1);
-      display: flex; align-items: center;
+    .rank-bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
     }
-    .hud-blade {
-      position: relative; width: 100%; height: 100%;
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
-      background-image: repeating-linear-gradient(
-        -60deg,
-        rgba(255,255,255,0.14) 0px,
-        rgba(255,255,255,0.14) 5px,
-        transparent 5px,
-        transparent 13px
-      );
-    }
-    .hud-ticks {
-      position: absolute; inset: 0; pointer-events: none;
-      background-image: repeating-linear-gradient(
-        90deg,
-        transparent 0,
-        transparent calc(10% - 1px),
-        rgba(0,0,0,.55) calc(10% - 1px),
-        rgba(0,0,0,.55) 10%
-      );
-    }
-    /* Corte luminoso + faíscas voando PARA TRÁS (esquerda) na ponta */
-    .cut-flash {
-      position: absolute; right: -2px; top: 50%; transform: translateY(-50%);
-      width: 6px; height: 34px;
-      background: #ffffff;
-      box-shadow: 0 0 10px 2px #fff, 0 0 22px 6px var(--sp-c, #f59e0b);
+    .spark-emitter {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 0;
+      height: 0;
       pointer-events: none;
-      z-index: 4;
-    }
-    .trail-sparks {
-      position: absolute; right: 2px; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5;
     }
     .sp {
-      position: absolute; left: 0; top: 0; width: 9px; height: 2px; border-radius: 1px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 7px;
+      height: 2px;
+      border-radius: 2px;
       background: linear-gradient(90deg, transparent, #fff, var(--sp-c, #facc15));
       box-shadow: 0 0 8px var(--sp-c, #facc15);
-      transform-origin: right center;
-      animation: sparkBack var(--dur, .45s) infinite linear;
+      animation: sparkBack var(--dur, 0.45s) infinite linear;
+      animation-delay: var(--delay, 0s);
     }
     @keyframes sparkBack {
-      0%   { transform: translate(0, 0) rotate(var(--ang, 0deg)) scaleX(1); opacity: 1; }
-      100% { transform: translate(var(--dx, -38px), var(--dy, -14px)) rotate(var(--ang, 0deg)) scaleX(0.2); opacity: 0; }
+      0% { transform: translate(0, 0) rotate(var(--ang, 0deg)) scaleX(1); opacity: 1; }
+      100% { transform: translate(var(--dx, -26px), var(--dy, -10px)) rotate(var(--ang, 0deg)) scaleX(0.2); opacity: 0; }
     }
 
-    .rank-wrap { margin-top: 14px; }
-    .rank-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
-    .rank-info { flex: 1; min-width: 0; }
-    .rank-top {
-      display: flex; justify-content: space-between; align-items: baseline;
-      font-size: 13px; margin-bottom: 6px;
+    /* Botões e inputs */
+    button {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 10px;
+      cursor: pointer;
     }
-
+    button.primary {
+      background: var(--emerald);
+      color: #03150e;
+      border-color: transparent;
+    }
+    button.amber {
+      background: var(--amber);
+      color: #160d00;
+      border-color: transparent;
+    }
+    button.danger {
+      background: rgba(239,68,68,0.12);
+      color: #fca5a5;
+      border-color: rgba(239,68,68,0.45);
+    }
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
     input, select {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      padding: 10px 12px; border-radius: 2px; font-size: 14px; margin-top: 6px;
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-top: 6px;
     }
-    .box {
-      background: var(--panel-2); border: 1px dashed var(--hud-amber);
-      padding: 12px; margin-top: 10px; font-size: 13px;
+    label.field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-top: 10px;
     }
-    .qr-box {
-      display: flex; justify-content: center; align-items: center;
-      background: #ffffff; padding: 10px; margin-top: 10px;
+
+    /* Seletor de cores do perfil */
+    .color-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--amber);
+      transform: scale(1.06);
+    }
+
+    /* Menu inferior flutuante com '+' grande central */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 10px;
+      width: calc(100% - 20px);
+      max-width: 492px;
+      height: 64px;
+      background: rgba(16, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+      align-items: center;
+      padding: 0 6px;
+      z-index: 40;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    html[data-theme="light"] .bottom-nav {
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 12px;
+    }
+    .nav-btn.active {
+      color: var(--amber);
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .fab-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 100%;
+    }
+    .fab-plus {
+      position: absolute;
+      top: -22px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid var(--panel);
+      background: linear-gradient(135deg, #00e5a0, #38bdf8);
+      color: #041510;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 229, 160, 0.42);
+      padding: 0;
+    }
+    .fab-plus:active { transform: scale(0.95); }
+
+    /* Pills & listas */
     .pill {
-      display: inline-block; font-family: var(--mono); font-size: 10px;
-      padding: 2px 8px; border: 1px solid var(--line); color: var(--hud-amber); letter-spacing: 1px;
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      letter-spacing: 0.4px;
     }
-    .pill.ok { color: var(--accent); border-color: rgba(0,211,149,.45); }
-    .pill.rev { color: var(--hud-amber); border-color: rgba(229,169,60,.45); }
+    .pill.ok { color: var(--emerald); border-color: rgba(0,229,160,0.45); background: rgba(0,229,160,0.08); }
+    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+    .pill.rev { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
+
+    .list-item {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* Modais */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none;
-      align-items: center; justify-content: center; padding: 14px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.74);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--hud-amber); padding: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .box {
+      background: var(--bg-elev);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .qr-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      margin-top: 10px;
     }
     .toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: var(--panel); border: 1px solid var(--hud-amber); padding: 10px 14px;
-      font-family: var(--mono); font-size: 12px; display: none; z-index: 60;
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--emerald);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 80;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      max-width: 90%;
+      text-align: center;
     }
-    .hidden { display: none; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .list-item {
-      border-bottom: 1px solid var(--line); padding: 9px 0;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    .member-select-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .chart-wrap {
-      display: flex; flex-direction: column; align-items: center; margin-top: 16px; padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-    .chart-legend {
-      display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; margin-top: 10px;
-      font-family: var(--mono); font-size: 11px; color: var(--muted);
-    }
-    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
-    .leg-dot { width: 8px; height: 8px; }
-    .cfg-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .cfg-tab.active { background: var(--hud-amber); color: #090c10; border-color: transparent; }
+    .member-select-btn.selected { border-color: var(--amber); }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="brand-bar">
-      <div class="brand"><span>PASSEIO CHIC</span><span class="brand-tag">OPS // 2027</span></div>
-      <button class="ghost" id="cfgBtn" title="Configurações" style="display:none;">⚙</button>
-    </div>
+    <!-- TOPO LIMPO -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">PASSEIO CHIC</span>
+        <span class="brand-sub">[ OPERAÇÃO 2027 ]</span>
+      </div>
+      <button id="topAvatarBtn" class="top-avatar-btn hidden" title="Abrir Perfil"></button>
+    </header>
 
-    <!-- TELA INICIAL -->
-    <section id="authView" class="folder-body">
-      <div class="pill">SELECIONAR OPERADOR</div>
+    <!-- TELA DE LOGIN -->
+    <section id="authView" class="card">
+      <span class="pill warn">QUEM É VOCÊ?</span>
       <p style="color:var(--muted); font-size:13px; margin:8px 0 12px;">
-        Escolha seu perfil. PIN inicial: 4 dígitos do nascimento (DDMM).
+        Escolha seu perfil para entrar. PIN inicial: 4 dígitos do nascimento (DDMM).
       </p>
-      <div class="stack" id="memberList"></div>
+      <div id="memberList"></div>
       <div id="loginBox" class="box hidden">
         <strong id="loginTitle"></strong>
-        <input type="password" id="pinInput" maxlength="4" placeholder="PIN (4 dígitos)" />
-        <button class="primary" id="loginBtn" style="width:100%; margin-top:10px;">Entrar</button>
+        <label class="field-lbl">Login / Usuário (opcional)</label>
+        <input type="text" id="loginUserInput" placeholder="Seu login ou deixe em branco" />
+        <label class="field-lbl">PIN / Senha (4 dígitos)</label>
+        <input type="password" id="pinInput" maxlength="12" placeholder="Ex: 1902" />
+        <button class="primary" id="loginBtn" style="width:100%; margin-top:12px;">Entrar</button>
       </div>
     </section>
 
-    <!-- ABAS COM CONTORNO CONTÍNUO -->
-    <div id="mainShell" class="hidden">
-      <nav class="folder-tabs" id="navTabs">
-        <button class="folder-tab active" data-tab="meta">Minha Meta</button>
-        <button class="folder-tab" data-tab="geral">Visão Geral</button>
-        <button class="folder-tab hidden" data-tab="admin" id="adminTab">Admin</button>
-      </nav>
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main id="mainShell" class="hidden">
 
-      <div class="folder-body">
-        <!-- ABA 1: MINHA META -->
-        <section id="metaView">
-          <div class="kpi-grid-3">
-            <div class="kpi-cell">
-              <div class="kpi-label lbl-saldo">Saldo</div>
-              <div class="kpi-num" id="myBalance">R$ 0,00</div>
-            </div>
-            <div class="kpi-cell">
-              <div class="kpi-label lbl-mensal">Valor Mensal</div>
-              <div class="kpi-num" id="myMonthly">R$ 0,00</div>
-            </div>
-            <div class="kpi-cell">
-              <div class="kpi-label lbl-meta">Meta</div>
-              <div class="kpi-num" id="myGoalText">R$ 0,00</div>
-            </div>
+      <!-- TELA 1: INÍCIO (MINHA META + CARRO COM FUMAÇA + META COLETIVA) -->
+      <section id="homeView">
+        <div class="kpi-grid-3">
+          <div class="kpi-cell">
+            <div class="kpi-lbl" style="color:var(--cyan);"><span class="kpi-dot" style="background:var(--cyan);"></span>Saldo</div>
+            <div class="kpi-val" id="myBalance">R$ 0,00</div>
           </div>
+          <div class="kpi-cell">
+            <div class="kpi-lbl" style="color:var(--amber);"><span class="kpi-dot" style="background:var(--amber);"></span>Mensal</div>
+            <div class="kpi-val" id="myMonthly">R$ 0,00</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-lbl" style="color:var(--violet);"><span class="kpi-dot" style="background:var(--violet);"></span>Sua Meta</div>
+            <div class="kpi-val" id="myGoalText">R$ 0,00</div>
+          </div>
+        </div>
 
-          <div class="car-stage">
-            <svg id="carProgressSvg" viewBox="0 0 360 228" width="100%" style="max-width:340px; height:auto;" xmlns="http://www.w3.org/2000/svg">
+        <div class="card car-stage">
+          <div class="car-svg-wrap">
+            <!-- Fumaça saindo exatamente da ponta da barra do carro -->
+            <div class="car-smoke-emitter" id="carSmokeEmitter" style="left:0%;">
+              <span class="smoke-puff" style="--dx:-44px; --dy:-22px; --sc:2.1; --dur:1.3s; --delay:0s;"></span>
+              <span class="smoke-puff" style="--dx:-56px; --dy:-8px; --sc:2.5; --dur:1.6s; --delay:0.35s;"></span>
+              <span class="smoke-puff" style="--dx:-36px; --dy:-32px; --sc:1.8; --dur:1.2s; --delay:0.7s;"></span>
+              <span class="smoke-puff" style="--dx:-62px; --dy:-18px; --sc:2.4; --dur:1.8s; --delay:1.0s;"></span>
+            </div>
+
+            <svg viewBox="0 0 360 228" width="100%" style="display:block; height:auto;" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="carMultiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#3b82f6" />
                   <stop offset="20%" stop-color="#22c55e" />
                   <stop offset="35%" stop-color="#eab308" />
                   <stop offset="50%" stop-color="#f97316" />
-                  <stop offset="60%" stop-color="#ef4444" />
-                  <stop offset="80%" stop-color="#a855f7" />
+                  <stop offset="65%" stop-color="#ef4444" />
+                  <stop offset="85%" stop-color="#a855f7" />
                   <stop offset="100%" stop-color="#c084fc" />
                 </linearGradient>
                 <clipPath id="carClipRect">
@@ -362,7 +666,7 @@
               </defs>
 
               <g clip-path="url(#carSilhouette)">
-                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.12)" />
+                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.14)" />
                 <g clip-path="url(#carClipRect)">
                   <rect x="0" y="0" width="360" height="228" fill="url(#carMultiGrad)" />
                 </g>
@@ -400,94 +704,163 @@
                 <circle cx="294" cy="198" r="10" fill="currentColor" />
               </g>
 
-              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="24" fill="#ffffff" stroke="rgba(0,0,0,0.75)" stroke-width="4" paint-order="stroke">0%</text>
+              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="25" fill="#ffffff" stroke="rgba(0,0,0,0.78)" stroke-width="4.5" paint-order="stroke">0%</text>
             </svg>
-            <div id="overGoalBadge" class="over-badge hidden">Meta ultrapassada!</div>
           </div>
+          <div class="car-sub" id="carSubText">R$ 0,00 / R$ 0,00</div>
+          <div id="overGoalBadge" class="over-badge hidden">Meta ultrapassada!</div>
+        </div>
 
-          <button class="primary" id="openAddBalanceBtn" style="width:100%; margin-top:12px;">Adicionar saldo</button>
-        </section>
-
-        <!-- ABA 2: VISÃO GERAL -->
-        <section id="geralView" class="hidden">
+        <div class="card">
           <div class="row" style="justify-content:space-between;">
-            <span class="kpi-label" style="color:var(--hud-amber);">Contagem regressiva</span>
-            <span style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="targetDateLabel"></span>
+            <strong style="font-size:13px; letter-spacing:0.6px; text-transform:uppercase;">Meta Coletiva</strong>
+            <span id="familyPctBadge" class="pill ok">0%</span>
           </div>
-          <div class="countdown-big">
+          <div class="cd-grid">
             <div class="cd-box"><div class="cd-num" id="cdMonths">00</div><div class="cd-lbl">Meses</div></div>
             <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Dias</div></div>
             <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Horas</div></div>
           </div>
-
-          <div style="margin-top:16px;">
-            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-              <strong id="familyTotal" style="font-family:var(--mono); font-size:20px;">R$ 0,00</strong>
-              <span id="familyGoalLabel" style="font-family:var(--mono); font-size:12px; color:var(--muted);"></span>
-            </div>
+          <div style="margin-top:12px;">
             <div class="hud-track">
-              <div class="hud-fill-wrap" id="familyBarWrap" style="width:0%;">
-                <div class="hud-blade" id="familyBar"></div>
-                <div class="cut-flash" id="familyFlash"></div>
-                <div class="trail-sparks" id="familySparks"></div>
-              </div>
-              <div class="hud-ticks"></div>
+              <div class="hud-fill" id="familyBar" style="width:0%; background:#3b82f6;"></div>
+            </div>
+            <div class="row" style="justify-content:space-between; margin-top:6px; font-family:var(--mono); font-size:12px;">
+              <strong id="familyTotal">R$ 0,00</strong>
+              <span id="familyGoalLabel" style="color:var(--muted);">R$ 7.000,00</span>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="rank-wrap">
-            <div class="kpi-label" style="color:var(--hud-amber); margin-bottom:6px;">Corrida da Meta</div>
-            <div id="rankingList"></div>
+      <!-- TELA 2: RANKING (CORRIDA DA META) -->
+      <section id="rankingView" class="hidden">
+        <div class="card">
+          <span class="pill warn">CORRIDA DA META</span>
+          <div class="row" style="justify-content:space-between; margin-top:8px;">
+            <div>
+              <div style="font-family:var(--mono); font-size:26px; font-weight:900;" id="rankTotalPct">0%</div>
+              <div style="font-size:12px; color:var(--muted);" id="rankTotalSub">R$ 0,00 de R$ 7.000,00</div>
+            </div>
           </div>
+        </div>
+        <div id="rankingList"></div>
+      </section>
 
-          <div class="chart-wrap">
-            <div class="kpi-label" style="color:var(--hud-amber); margin-bottom:8px;">Contribuição por operador</div>
-            <svg id="pieChartSvg" viewBox="0 0 220 220" width="180" height="180"></svg>
-            <div id="chartLegend" class="chart-legend"></div>
+      <!-- TELA 3: HISTÓRICO / ADMIN -->
+      <section id="historyView" class="hidden">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong id="histTitle" style="font-size:14px; text-transform:uppercase; letter-spacing:0.6px;">Minhas Transferências</strong>
+            <span class="pill" id="histCount">0</span>
           </div>
-        </section>
+          <div id="historyList" style="margin-top:8px;"></div>
+        </div>
 
-        <!-- ABA 3: ADMIN -->
-        <section id="adminView" class="hidden">
-          <div class="card">
-            <div class="kpi-label" style="color:var(--hud-amber);">Configurações da operação</div>
-            <label style="font-size:12px; color:var(--muted);">Meta total (R$)</label>
-            <input type="number" id="cfgGoal" />
-            <label style="font-size:12px; color:var(--muted);">Data da viagem</label>
-            <input type="date" id="cfgDate" />
-            <label style="font-size:12px; color:var(--muted);">Chave Pix fixa (PicPay PF)</label>
-            <input type="text" id="cfgPixKey" />
-            <label style="font-size:12px; color:var(--muted);">Nome do recebedor (BR Code)</label>
-            <input type="text" id="cfgMerchantName" />
-            <label style="font-size:12px; color:var(--muted);">Cidade (BR Code)</label>
-            <input type="text" id="cfgMerchantCity" />
-            <button class="primary" id="saveCfgBtn" style="width:100%; margin-top:10px;">Salvar configurações</button>
-          </div>
+        <!-- Painel extra exclusivo do Admin -->
+        <div id="adminControlsCard" class="card hidden">
+          <span class="pill warn">ADMIN // CONFIGURAÇÃO DA OPERAÇÃO</span>
+          <label class="field-lbl">Meta total coletiva (R$)</label>
+          <input type="number" id="cfgGoal" />
+          <label class="field-lbl">Data da viagem</label>
+          <input type="date" id="cfgDate" />
+          <label class="field-lbl">Chave Pix fixa (PicPay PF)</label>
+          <input type="text" id="cfgPixKey" />
+          <label class="field-lbl">Nome do recebedor</label>
+          <input type="text" id="cfgMerchantName" />
+          <label class="field-lbl">Cidade do recebedor</label>
+          <input type="text" id="cfgMerchantCity" />
+          <button class="amber" id="saveCfgBtn" style="width:100%; margin-top:12px;">Salvar Configurações</button>
 
-          <div class="card">
-            <div class="kpi-label" style="color:var(--hud-amber);">Participantes</div>
-            <input type="text" id="newName" placeholder="Nome curto" />
-            <input type="text" id="newFullName" placeholder="Nome completo" />
-            <input type="date" id="newBirth" />
-            <button class="primary" id="addMemberBtn" style="width:100%; margin-top:10px;">Adicionar</button>
-            <div id="adminMembers" style="margin-top:10px;"></div>
-          </div>
+          <hr style="border:none; border-top:1px solid var(--line); margin:16px 0;" />
 
-          <div class="card">
-            <div class="kpi-label" style="color:var(--hud-amber);">Comprovantes e histórico geral</div>
-            <div id="adminPayments"></div>
+          <span class="pill">PARTICIPANTES</span>
+          <input type="text" id="newName" placeholder="Nome curto" />
+          <input type="text" id="newFullName" placeholder="Nome completo" />
+          <input type="date" id="newBirth" />
+          <button class="primary" id="addMemberBtn" style="width:100%; margin-top:8px;">Adicionar Participante</button>
+          <div id="adminMembers" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- TELA 4: PERFIL DO OPERADOR -->
+      <section id="profileView" class="hidden">
+        <div class="card">
+          <div class="row" style="gap:12px; align-items:center;">
+            <div id="profileAvatarPreview"></div>
+            <div style="flex:1;">
+              <div style="font-size:18px; font-weight:900;" id="profileFullNameDisplay">-</div>
+              <div style="font-family:var(--mono); font-size:11px; color:var(--amber);" id="profileRoleDisplay">OPERADOR</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="profileContribDisplay"></div>
+            </div>
           </div>
-        </section>
-      </div>
-    </div>
+          <label class="field-lbl">Foto de perfil</label>
+          <input type="file" id="profilePhotoInput" accept="image/*" />
+        </div>
+
+        <div class="card">
+          <span class="pill">ACESSO & DADOS</span>
+          <label class="field-lbl">Nome curto de exibição</label>
+          <input type="text" id="profShortName" />
+          <label class="field-lbl">Nome completo</label>
+          <input type="text" id="profFullName" />
+          <label class="field-lbl">Login / Usuário</label>
+          <input type="text" id="profLogin" placeholder="Ex: joaopedro.ops" />
+          <label class="field-lbl">Nova senha / PIN</label>
+          <input type="password" id="profPassword" maxlength="12" placeholder="Deixe vazio para manter" />
+          <button class="primary" id="saveProfileBtn" style="width:100%; margin-top:12px;">Salvar Perfil</button>
+        </div>
+
+        <div class="card">
+          <span class="pill">SUA COR NO RANKING</span>
+          <p style="font-size:12px; color:var(--muted); margin:6px 0 0;">
+            Escolha a cor da sua barra e das faíscas na Corrida da Meta:
+          </p>
+          <div class="color-grid" id="profileColorGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <button id="toggleThemeBtn" style="flex:1;">Tema Claro / Escuro</button>
+            <button class="danger" id="logoutBtn" style="flex:1;">Sair</button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- MODAL PIX -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" data-view="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nav-btn" data-view="ranking">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>
+      <span>Ranking</span>
+    </button>
+    <div class="fab-wrap">
+      <button class="fab-plus" id="fabAddBalance" title="Adicionar Saldo">+</button>
+    </div>
+    <button class="nav-btn" data-view="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      <span id="navHistoryLabel">Histórico</span>
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Perfil</span>
+    </button>
+  </nav>
+
+  <!-- MODAL ADICIONAR SALDO (PIX) -->
   <div class="modal-bg" id="pixModal">
     <div class="modal">
       <div id="pixStep1">
-        <h3 style="margin:0 0 8px;">Confirmar valor</h3>
-        <label style="font-size:12px; color:var(--muted);">Seu valor (R$)</label>
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+          <h3 style="margin:0;">Adicionar Saldo</h3>
+          <button class="ghost" id="closePixModal">✕</button>
+        </div>
+        <label class="field-lbl">Seu valor (R$)</label>
         <input type="number" id="pixOwnAmount" min="0" step="0.01" value="0" />
         <div class="box">
           <div class="row" style="justify-content:space-between;">
@@ -496,105 +869,59 @@
           </div>
           <div id="thirdArea" class="hidden" style="margin-top:8px;">
             <select id="thirdMemberSelect"></select>
-            <div id="thirdInfo" class="box hidden"></div>
             <input type="number" id="thirdValue" placeholder="Valor (R$)" min="0.01" step="0.01" />
             <button type="button" id="addThirdToPix" style="margin-top:6px;">Incluir</button>
           </div>
           <div id="thirdAddedList" style="margin-top:8px;"></div>
           <div id="pixSummary" style="margin-top:8px; font-family:var(--mono);"></div>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <button class="primary" id="goPixKeyBtn" style="flex:1;">Gerar Pix único</button>
-          <button id="closePixModal">Cancelar</button>
-        </div>
+        <button class="primary" id="goPixKeyBtn" style="width:100%; margin-top:12px;">Gerar Pix Único</button>
       </div>
 
       <div id="pixStep2" class="hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <h3 style="margin:0;">Chave Pix + QR Code</h3>
+          <h3 style="margin:0;">Pagar via Pix</h3>
           <button type="button" id="backToStep1Btn">← Voltar</button>
         </div>
-        <div class="box" style="font-family:var(--mono); word-break:break-all;" id="pixPayloadText"></div>
-        <div class="qr-box"><canvas id="qrCanvas" width="180" height="180"></canvas></div>
-        <button id="copyPixBtn" style="width:100%; margin-top:10px;">Copiar chave Pix</button>
-        <button class="primary hidden" id="confirmPixBtn" style="width:100%; margin-top:8px;">Confirmar Pix</button>
+        <div class="box" style="font-family:var(--mono); word-break:break-all; font-size:11px;" id="pixPayloadText"></div>
+        <div class="qr-box"><canvas id="qrCanvas" width="176" height="176"></canvas></div>
+        <button id="copyPixBtn" style="width:100%; margin-top:10px;">Copiar Chave Pix</button>
+        <button class="primary hidden" id="confirmPixBtn" style="width:100%; margin-top:8px;">Já paguei • Enviar comprovante</button>
       </div>
 
       <div id="pixStep3" class="hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <h3 style="margin:0;">Enviar comprovante</h3>
+          <h3 style="margin:0;">Validar Comprovante</h3>
           <button type="button" id="backToStep2Btn">← Voltar</button>
         </div>
         <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
-          Envie apenas o comprovante. O sistema confere valor e data do dia automaticamente.
+          O sistema checa automaticamente a <strong>data de hoje</strong> e o <strong>valor</strong>. Se bater, aprova na hora e contabiliza direto. Se houver divergência, fica para análise do Admin.
         </p>
-        <input type="file" id="proofInput" accept=".pdf,image/*" />
-        <button class="primary" id="submitProofBtn" style="width:100%; margin-top:10px;">Validar comprovante</button>
+        <input type="file" id="proofInput" accept=".pdf,image/*,.txt" />
+        <button class="primary" id="submitProofBtn" style="width:100%; margin-top:12px;">Enviar e Validar</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL PIN -->
-  <div class="modal-bg" id="pinModal">
-    <div class="modal">
-      <h3 style="margin:0 0 6px;">Definir PIN de acesso</h3>
-      <input type="password" id="newPinInput" maxlength="4" placeholder="4 dígitos" />
-      <button class="primary" id="savePinBtn" style="width:100%; margin-top:10px;">Salvar</button>
-    </div>
-  </div>
-
-  <!-- MODAL CONFIGURAÇÕES COM ABA PERFIL -->
-  <div class="modal-bg" id="cfgModal">
-    <div class="modal">
-      <h3 style="margin:0 0 10px;">Configurações</h3>
-      <div class="cfg-tabs">
-        <button class="cfg-tab active" data-cfg="perfil">Perfil</button>
-        <button class="cfg-tab" data-cfg="sistema">Sistema</button>
-      </div>
-
-      <div id="cfgPerfilPanel">
-        <div class="row" style="gap:12px; margin-bottom:10px;">
-          <div id="profileAvatarPreview"></div>
-          <div>
-            <strong id="profileFullName" style="display:block;"></strong>
-            <small id="profileRole" style="color:var(--muted);"></small>
-          </div>
-        </div>
-        <label style="font-size:12px; color:var(--muted);">Foto de perfil</label>
-        <input type="file" id="profilePhotoInput" accept="image/*" />
-      </div>
-
-      <div id="cfgSistemaPanel" class="hidden">
-        <div class="stack">
-          <button id="toggleThemeBtn">Alternar tema claro / escuro</button>
-          <button id="openTransfersBtn">Meu histórico de transferências</button>
-          <button class="danger" id="logoutBtn">Sair do perfil</button>
-        </div>
-        <div id="transfersBox" class="box hidden" style="margin-top:10px;"></div>
-      </div>
-
-      <button id="closeCfgBtn" style="width:100%; margin-top:12px;">Fechar</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_KEY = 'passeio_chic_v2';
-    const DEV_KEY = 'passeio_chic_user_v2';
+    const DB_KEY = 'passeio_chic_v4';
+    const DEV_KEY = 'passeio_chic_user_v4';
+    const COLOR_OPTIONS = ['#3b82f6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#a855f7', '#00e5a0'];
 
     const seed = {
       config: {
-        goal: 12000,
+        goal: 7000,
         targetDate: '2027-11-20',
-        pixKey: 'pix-familia@picpay.exemplo',
+        pixKey: 'passeio-chic@picpay.exemplo',
         merchantName: 'PASSEIO CHIC',
         merchantCity: 'SAO PAULO'
       },
       members: [
-        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', birth: '1998-02-19', pin: '1902', firstAccess: true, isAdmin: true, photo: '' },
-        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', birth: '1972-05-27', pin: '2705', firstAccess: true, isAdmin: false, photo: '' },
-        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', birth: '2004-11-03', pin: '0311', firstAccess: true, isAdmin: false, photo: '' }
+        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', login: 'joao', birth: '2002-12-01', pin: '0112', isAdmin: true, photo: '', color: '#a855f7' },
+        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', login: 'marta', birth: '1972-05-27', pin: '2705', isAdmin: false, photo: '', color: '#f97316' },
+        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', login: 'bia', birth: '2004-11-03', pin: '0311', isAdmin: false, photo: '', color: '#eab308' }
       ],
       payments: [],
       usedProofHashes: []
@@ -611,8 +938,10 @@
     const save = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
     const toast = (msg) => {
       const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600);
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.style.display = 'none', 2800);
     };
 
     function progressColor(pct) {
@@ -624,32 +953,433 @@
       return '#a855f7';
     }
 
+    function avatarHtml(m, lg = false) {
+      const cls = lg ? 'avatar avatar-lg' : 'avatar';
+      const border = m.color ? `border-color:${m.color};` : '';
+      if (m.photo) return `<img class="${cls}" style="${border}" src="${m.photo}" alt="${m.name}" />`;
+      return `<span class="${cls}" style="${border}">${(m.name || '?').slice(0, 1).toUpperCase()}</span>`;
+    }
+
     function sparksHtml(color, count = 6) {
-      if (!count) return '';
       let out = '';
       for (let i = 0; i < count; i++) {
-        const dy = ((i % 2 === 0 ? -1 : 1) * (5 + i * 3));
-        const dx = -(18 + (i * 7));
-        const ang = (dy * 0.65).toFixed(1);
-        const dur = (0.34 + (i % 3) * 0.11).toFixed(2) + 's';
-        out += `<span class="sp" style="--sp-c:${color}; --dx:${dx}px; --dy:${dy}px; --ang:${ang}deg; --dur:${dur}; animation-delay:${(i * 0.07).toFixed(2)}s;"></span>`;
+        const dy = ((i % 2 === 0 ? -1 : 1) * (4 + i * 2.5));
+        const dx = -(16 + i * 6);
+        const ang = (dy * 0.6).toFixed(1);
+        const dur = (0.34 + (i % 3) * 0.1).toFixed(2) + 's';
+        out += `<span class="sp" style="--sp-c:${color}; --dx:${dx}px; --dy:${dy}px; --ang:${ang}deg; --dur:${dur}; --delay:${(i*0.07).toFixed(2)}s;"></span>`;
       }
       return out;
     }
 
-    function avatarHtml(m, size = 'sm') {
-      const cls = size === 'lg' ? 'avatar avatar-lg' : 'avatar avatar-sm';
-      if (m.photo) return `<img class="${cls}" src="${m.photo}" alt="${m.name}" />`;
-      return `<span class="${cls}">${(m.name || '?').slice(0, 1).toUpperCase()}</span>`;
+    function individualGoal() {
+      return Number(db.config.goal || 7000) / Math.max(1, db.members.length);
     }
 
+    function memberBalance(id) {
+      let sum = 0;
+      db.payments.forEach(p => {
+        if (p.status !== 'PAID') return;
+        const item = (p.items || []).find(i => i.memberId === id);
+        if (item) sum += Number(item.amount || 0);
+      });
+      return sum;
+    }
+
+    function monthsRemaining() {
+      const diffDays = Math.max(1, Math.ceil((new Date(db.config.targetDate + 'T23:59:59') - new Date()) / 86400000));
+      return diffDays <= 31 ? diffDays / 30 : Math.max(1, Math.round(diffDays / 30.4375));
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date(db.config.targetDate + 'T23:59:59');
+      const diffMs = Math.max(0, target - now);
+      const totalHours = Math.floor(diffMs / 3600000);
+      const totalDays = Math.floor(totalHours / 24);
+      document.getElementById('cdMonths').textContent = String(Math.floor(totalDays / 30)).padStart(2, '0');
+      document.getElementById('cdDays').textContent = String(totalDays % 30).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(totalHours % 24).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 60000);
+
+    // AUTH
+    function renderAuth() {
+      const list = document.getElementById('memberList');
+      list.innerHTML = '';
+      db.members.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'member-select-btn' + (selectedLoginId === m.id ? ' selected' : '');
+        btn.innerHTML = `<span class="row">${avatarHtml(m)}<strong>${m.name}</strong></span><span class="pill">${m.isAdmin ? 'ADMIN' : 'OPERADOR'}</span>`;
+        btn.onclick = () => {
+          selectedLoginId = m.id;
+          renderAuth();
+          document.getElementById('loginBox').classList.remove('hidden');
+          document.getElementById('loginTitle').textContent = m.fullName;
+          document.getElementById('loginUserInput').value = m.login || '';
+          document.getElementById('pinInput').value = '';
+          document.getElementById('pinInput').focus();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    document.getElementById('loginBtn').onclick = () => {
+      const m = db.members.find(x => x.id === selectedLoginId);
+      const typedUser = document.getElementById('loginUserInput').value.trim().toLowerCase();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!m) return toast('Selecione um perfil.');
+      if (typedUser && m.login && typedUser !== m.login.toLowerCase()) return toast('Login não confere.');
+      if (pin !== m.pin) return toast('PIN/Senha incorreto.');
+      currentUserId = m.id;
+      localStorage.setItem(DEV_KEY, m.id);
+      openSession();
+    };
+
+    function openSession() {
+      const u = db.members.find(x => x.id === currentUserId);
+      if (!u) return;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('mainShell').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      const topBtn = document.getElementById('topAvatarBtn');
+      topBtn.classList.remove('hidden');
+      topBtn.innerHTML = u.photo ? `<img src="${u.photo}" alt="${u.name}" />` : (u.name || '?').slice(0, 1).toUpperCase();
+      topBtn.style.borderColor = u.color || 'var(--amber)';
+      document.getElementById('navHistoryLabel').textContent = u.isAdmin ? 'Admin' : 'Histórico';
+      setView('home');
+    }
+
+    document.getElementById('topAvatarBtn').onclick = () => setView('profile');
+
+    function setView(view) {
+      ['home', 'ranking', 'history', 'profile'].forEach(v => {
+        document.getElementById(v + 'View').classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+      if (view === 'home') renderHome();
+      if (view === 'ranking') renderRanking();
+      if (view === 'history') renderHistory();
+      if (view === 'profile') renderProfile();
+    }
+    document.querySelectorAll('#bottomNav .nav-btn').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+    // HOME
+    function renderHome() {
+      const u = db.members.find(x => x.id === currentUserId);
+      const goal = individualGoal();
+      const bal = memberBalance(u.id);
+      const rawPct = (bal / Math.max(1, goal)) * 100;
+      const pct = Math.min(100, rawPct);
+      const monthly = Math.max(0, goal - bal) / monthsRemaining();
+
+      document.getElementById('myBalance').textContent = fmt(bal);
+      document.getElementById('myMonthly').textContent = fmt(monthly);
+      document.getElementById('myGoalText').textContent = fmt(goal);
+
+      // Barra interna do carro + fumaça posicionada exatamente na ponta da barra
+      document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 360));
+      document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
+      document.getElementById('carSubText').textContent = `${fmt(bal)} / ${fmt(goal)} • ${rawPct.toFixed(0)}% da sua meta`;
+      document.getElementById('overGoalBadge').classList.toggle('hidden', rawPct <= 100);
+
+      const smoke = document.getElementById('carSmokeEmitter');
+      smoke.style.left = `${Math.max(4, pct)}%`;
+      smoke.style.display = pct > 0 ? 'block' : 'none';
+
+      // Meta Coletiva
+      updateCountdown();
+      const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
+      const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
+      const famPct = Math.min(100, famRawPct);
+      document.getElementById('familyTotal').textContent = fmt(famTotal);
+      document.getElementById('familyGoalLabel').textContent = fmt(db.config.goal);
+      document.getElementById('familyPctBadge').textContent = `${famRawPct.toFixed(0)}%`;
+      const fb = document.getElementById('familyBar');
+      fb.style.width = `${famPct}%`;
+      fb.style.backgroundColor = progressColor(famRawPct);
+    }
+
+    // RANKING (barra limpa + faísca, sem flecha)
+    function renderRanking() {
+      const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
+      const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
+      document.getElementById('rankTotalPct').textContent = `${famRawPct.toFixed(0)}%`;
+      document.getElementById('rankTotalSub').textContent = `${fmt(famTotal)} de ${fmt(db.config.goal)}`;
+
+      const goal = individualGoal();
+      const sorted = [...db.members].map(m => {
+        const bal = memberBalance(m.id);
+        const rawP = (bal / Math.max(1, goal)) * 100;
+        const p = Math.min(100, rawP);
+        return { m, bal, rawP, p };
+      }).sort((a, b) => b.rawP - a.rawP);
+
+      document.getElementById('rankingList').innerHTML = sorted.map(({ m, bal, rawP, p }, idx) => {
+        const barColor = m.color || progressColor(rawP);
+        const status = rawP > 100 ? `ULTRAPASSADA (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'META BATIDA!' : `${rawP.toFixed(0)}%`;
+        const sparks = p > 0 ? `<div class="spark-emitter">${sparksHtml(barColor, 6)}</div>` : '';
+        return `<div class="rank-item">
+          <div class="rank-head">
+            <span class="rank-pos">#${idx + 1}</span>
+            ${avatarHtml(m)}
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:14px;">${m.name}</div>
+              <div style="font-family:var(--mono); font-size:11px; color:var(--muted);">${fmt(bal)} • <span style="color:${barColor}; font-weight:700;">${status}</span></div>
+            </div>
+          </div>
+          <div class="rank-bar-track">
+            <div class="rank-bar-fill" style="width:${p}%; background:${barColor}; box-shadow:0 0 12px ${barColor}55;">
+              ${sparks}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // HISTÓRICO / ADMIN (sem prévia/miniatura — só botão "Abrir documento")
+    function openProofDocument(id) {
+      const p = db.payments.find(x => x.id === id);
+      if (!p || !p.proofDataUrl) return toast('Nenhum arquivo anexado.');
+      const win = window.open();
+      if (win) {
+        if (p.proofDataUrl.startsWith('data:image/')) {
+          win.document.write(`<html><body style="margin:0;background:#070b12;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${p.proofDataUrl}" style="max-width:100%;max-height:100vh;" /></body></html>`);
+        } else {
+          win.location.href = p.proofDataUrl;
+        }
+      } else {
+        const a = document.createElement('a');
+        a.href = p.proofDataUrl;
+        a.download = p.proofName || `comprovante-${p.id}`;
+        a.click();
+      }
+    }
+    window.openProofDocument = openProofDocument;
+
+    function renderHistory() {
+      const u = db.members.find(x => x.id === currentUserId);
+      const isAdmin = Boolean(u.isAdmin);
+      document.getElementById('histTitle').textContent = isAdmin ? 'Histórico Geral (Admin)' : 'Minhas Transferências';
+      document.getElementById('adminControlsCard').classList.toggle('hidden', !isAdmin);
+
+      const listData = isAdmin
+        ? db.payments
+        : db.payments.filter(p => p.payerId === u.id || (p.items || []).some(i => i.memberId === u.id));
+
+      document.getElementById('histCount').textContent = String(listData.length);
+      const box = document.getElementById('historyList');
+      if (!listData.length) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:13px;">Nenhuma transferência registrada ainda.</div>';
+      } else {
+        box.innerHTML = listData.map(p => {
+          const payer = db.members.find(m => m.id === p.payerId)?.name || 'Operador';
+          const statusCls = p.status === 'PAID' ? 'ok' : p.status === 'REVOKED' ? 'rev' : 'warn';
+          const statusTxt = p.status === 'PAID' ? 'APROVADO' : p.status === 'REVOKED' ? 'REVOGADO' : 'EM ANÁLISE';
+          const docBtn = p.proofDataUrl
+            ? `<button type="button" onclick="openProofDocument('${p.id}')">Abrir documento</button>`
+            : '';
+          let adminBtns = '';
+          if (isAdmin) {
+            if (p.status === 'PAID') {
+              adminBtns = `<button type="button" class="danger" onclick="revokePayment('${p.id}')">Revogar</button>`;
+            } else if (p.status === 'REVIEW_NEEDED' || p.status === 'PENDING') {
+              adminBtns = `<button type="button" class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>`;
+            }
+          }
+          return `<div class="list-item" style="flex-direction:column; align-items:stretch;">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <strong>${payer}</strong> • <span style="font-family:var(--mono);">${fmt(p.total)}</span>
+                <div style="font-size:11px; color:var(--muted);">${p.date} • ${p.id}${p.autoApproved ? ' • Automático' : ''}</div>
+              </div>
+              <span class="pill ${statusCls}">${statusTxt}</span>
+            </div>
+            <div class="row" style="justify-content:flex-end; margin-top:4px;">
+              ${docBtn}
+              ${adminBtns}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      if (isAdmin) {
+        document.getElementById('cfgGoal').value = db.config.goal;
+        document.getElementById('cfgDate').value = db.config.targetDate;
+        document.getElementById('cfgPixKey').value = db.config.pixKey;
+        document.getElementById('cfgMerchantName').value = db.config.merchantName;
+        document.getElementById('cfgMerchantCity').value = db.config.merchantCity;
+
+        document.getElementById('adminMembers').innerHTML = db.members.map(m => `
+          <div class="list-item">
+            <span class="row">${avatarHtml(m)}<span><strong>${m.name}</strong><br><small style="color:var(--muted);">${m.fullName}</small></span></span>
+            ${db.members.length > 1 ? `<button class="danger" onclick="removeMember('${m.id}')">Remover</button>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('saveCfgBtn').onclick = () => {
+      db.config.goal = Math.max(1, Number(document.getElementById('cfgGoal').value || 7000));
+      db.config.targetDate = document.getElementById('cfgDate').value || db.config.targetDate;
+      db.config.pixKey = document.getElementById('cfgPixKey').value.trim() || db.config.pixKey;
+      db.config.merchantName = document.getElementById('cfgMerchantName').value.trim() || db.config.merchantName;
+      db.config.merchantCity = document.getElementById('cfgMerchantCity').value.trim() || db.config.merchantCity;
+      save();
+      sbUpsertConfig();
+      renderHome();
+      renderRanking();
+      renderHistory();
+      toast('Configurações salvas!');
+    };
+
+    document.getElementById('addMemberBtn').onclick = () => {
+      const name = document.getElementById('newName').value.trim();
+      const fullName = document.getElementById('newFullName').value.trim() || name;
+      const birth = document.getElementById('newBirth').value;
+      if (!name || !birth) return toast('Preencha nome e nascimento.');
+      const [, mm, dd] = birth.split('-');
+      const m = {
+        id: 'u' + Date.now(), name, fullName, login: name.toLowerCase().replace(/\s+/g, ''),
+        birth, pin: `${dd}${mm}`, isAdmin: false, photo: '', color: COLOR_OPTIONS[db.members.length % COLOR_OPTIONS.length]
+      };
+      db.members.push(m);
+      sbInsertMember(m);
+      document.getElementById('newName').value = '';
+      document.getElementById('newFullName').value = '';
+      document.getElementById('newBirth').value = '';
+      save();
+      renderHistory();
+      toast('Participante adicionado!');
+    };
+
+    window.removeMember = (id) => {
+      if (db.members.length <= 1) return;
+      db.members = db.members.filter(m => m.id !== id);
+      if (currentUserId === id) currentUserId = db.members[0].id;
+      save();
+      sbDeleteMember(id);
+      renderHistory();
+      toast('Participante removido.');
+    };
+
+    window.approvePayment = (id) => {
+      const p = db.payments.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'PAID';
+      save();
+      sbUpdatePaymentStatus(id, 'PAID');
+      renderHistory();
+      renderHome();
+      renderRanking();
+      toast('Pagamento aprovado!');
+    };
+
+    window.revokePayment = (id) => {
+      const p = db.payments.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'REVOKED';
+      save();
+      sbUpdatePaymentStatus(id, 'CANCELLED');
+      renderHistory();
+      renderHome();
+      renderRanking();
+      toast('Pagamento revogado e valor retirado.');
+    };
+
+    // PERFIL
+    function renderProfile() {
+      const u = db.members.find(x => x.id === currentUserId);
+      if (!u) return;
+      const bal = memberBalance(u.id);
+      const goal = individualGoal();
+      document.getElementById('profileAvatarPreview').innerHTML = avatarHtml(u, true);
+      document.getElementById('profileFullNameDisplay').textContent = u.fullName;
+      document.getElementById('profileRoleDisplay').textContent = u.isAdmin ? 'ADMIN // OPERADOR' : 'OPERADOR';
+      document.getElementById('profileContribDisplay').textContent = `Saldo: ${fmt(bal)} de ${fmt(goal)}`;
+
+      document.getElementById('profShortName').value = u.name || '';
+      document.getElementById('profFullName').value = u.fullName || '';
+      document.getElementById('profLogin').value = u.login || '';
+      document.getElementById('profPassword').value = '';
+
+      const grid = document.getElementById('profileColorGrid');
+      grid.innerHTML = COLOR_OPTIONS.map(c => `
+        <button type="button" class="color-swatch ${(u.color || '#a855f7') === c ? 'active' : ''}"
+          style="background:${c};" onclick="selectUserColor('${c}')"></button>
+      `).join('');
+    }
+
+    window.selectUserColor = (color) => {
+      const u = db.members.find(x => x.id === currentUserId);
+      if (!u) return;
+      u.color = color;
+      save();
+      sbUpdateMember(u);
+      renderProfile();
+      const topBtn = document.getElementById('topAvatarBtn');
+      topBtn.style.borderColor = color;
+      toast('Cor atualizada!');
+    };
+
+    document.getElementById('profilePhotoInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const u = db.members.find(x => x.id === currentUserId);
+        if (!u) return;
+        u.photo = reader.result;
+        save();
+        sbUpdateMember(u);
+        renderProfile();
+        const topBtn = document.getElementById('topAvatarBtn');
+        topBtn.innerHTML = `<img src="${u.photo}" alt="${u.name}" />`;
+        toast('Foto de perfil atualizada!');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('saveProfileBtn').onclick = () => {
+      const u = db.members.find(x => x.id === currentUserId);
+      if (!u) return;
+      const shortName = document.getElementById('profShortName').value.trim();
+      const fullName = document.getElementById('profFullName').value.trim();
+      const login = document.getElementById('profLogin').value.trim();
+      const pwd = document.getElementById('profPassword').value.trim();
+      if (shortName) u.name = shortName;
+      if (fullName) u.fullName = fullName;
+      u.login = login;
+      if (pwd) u.pin = pwd;
+      save();
+      sbUpdateMember(u);
+      renderProfile();
+      toast('Perfil atualizado!');
+    };
+
+    document.getElementById('toggleThemeBtn').onclick = () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      localStorage.removeItem(DEV_KEY);
+      currentUserId = null;
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('topAvatarBtn').classList.add('hidden');
+      document.getElementById('mainShell').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      renderAuth();
+    };
+
+    // FLUXO PIX + VALIDAÇÃO AUTOMÁTICA
     function crc16(str) {
       let crc = 0xFFFF;
       for (let i = 0; i < str.length; i++) {
         crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-        }
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
       }
       return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
     }
@@ -657,21 +1387,11 @@
 
     function buildPixPayload(amount) {
       const key = (db.config.pixKey || '').trim();
-      const name = (db.config.merchantName || 'RECEBEDOR').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, 25);
-      const city = (db.config.merchantCity || 'SAO PAULO').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, 15);
+      const name = (db.config.merchantName || 'PASSEIO CHIC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().slice(0, 25);
+      const city = (db.config.merchantCity || 'SAO PAULO').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().slice(0, 15);
       const amt = Number(amount).toFixed(2);
       const merchantAccount = tlv('00', 'br.gov.bcb.pix') + tlv('01', key);
-      const base =
-        tlv('00', '01') +
-        tlv('26', merchantAccount) +
-        tlv('52', '0000') +
-        tlv('53', '986') +
-        tlv('54', amt) +
-        tlv('58', 'BR') +
-        tlv('59', name) +
-        tlv('60', city) +
-        tlv('62', tlv('05', '***')) +
-        '6304';
+      const base = tlv('00', '01') + tlv('26', merchantAccount) + tlv('52', '0000') + tlv('53', '986') + tlv('54', amt) + tlv('58', 'BR') + tlv('59', name) + tlv('60', city) + tlv('62', tlv('05', '***')) + '6304';
       return base + crc16(base);
     }
 
@@ -682,10 +1402,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       let h = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        h ^= text.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
       ctx.fillStyle = '#070b12';
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
@@ -703,168 +1420,13 @@
       }
     }
 
-    function individualGoal() {
-      return db.config.goal / Math.max(1, db.members.length);
-    }
-
-    function memberBalance(id) {
-      let sum = 0;
-      db.payments.forEach(p => {
-        if (p.status !== 'PAID') return;
-        const item = p.items.find(i => i.memberId === id);
-        if (item) sum += item.amount;
-      });
-      return sum;
-    }
-
-    function updateCountdown() {
-      const now = new Date();
-      const target = new Date(db.config.targetDate + 'T23:59:59');
-      const diffMs = Math.max(0, target - now);
-      const totalHours = Math.floor(diffMs / 3600000);
-      const totalDays = Math.floor(totalHours / 24);
-      const months = Math.floor(totalDays / 30);
-      const days = totalDays % 30;
-      const hours = totalHours % 24;
-      document.getElementById('cdMonths').textContent = String(months).padStart(2, '0');
-      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-    }
-    setInterval(updateCountdown, 60000);
-
-    function monthsRemainingForCalc() {
-      const diffDays = Math.max(1, Math.ceil((new Date(db.config.targetDate + 'T23:59:59') - new Date()) / 86400000));
-      return diffDays <= 31 ? diffDays / 30 : Math.max(1, Math.round(diffDays / 30.4375));
-    }
-
-    function renderAuth() {
-      const list = document.getElementById('memberList');
-      list.innerHTML = '';
-      db.members.forEach(m => {
-        const btn = document.createElement('button');
-        btn.className = 'member-row' + (selectedLoginId === m.id ? ' selected' : '');
-        btn.innerHTML = `<span class="row">${avatarHtml(m, 'sm')}<strong>${m.name}</strong></span><span class="pill">${m.firstAccess ? 'DDMM' : 'PIN'}</span>`;
-        btn.onclick = () => {
-          selectedLoginId = m.id;
-          renderAuth();
-          document.getElementById('loginBox').classList.remove('hidden');
-          document.getElementById('loginTitle').textContent = m.fullName;
-          document.getElementById('pinInput').value = '';
-          document.getElementById('pinInput').focus();
-        };
-        list.appendChild(btn);
-      });
-    }
-
-    document.getElementById('loginBtn').onclick = () => {
-      const m = db.members.find(x => x.id === selectedLoginId);
-      const pin = document.getElementById('pinInput').value.trim();
-      if (!m || pin !== m.pin) return toast('PIN inválido.');
-      currentUserId = m.id;
-      localStorage.setItem(DEV_KEY, m.id);
-      if (m.firstAccess) {
-        document.getElementById('newPinInput').value = m.pin;
-        document.getElementById('pinModal').classList.add('open');
-      } else {
-        openSession();
-      }
-    };
-
-    document.getElementById('savePinBtn').onclick = () => {
-      const v = document.getElementById('newPinInput').value.trim();
-      if (!/^\d{4}$/.test(v)) return toast('Use 4 números.');
-      const m = db.members.find(x => x.id === currentUserId);
-      m.pin = v;
-      m.firstAccess = false;
-      save();
-      sbUpdateMember(m);
-      document.getElementById('pinModal').classList.remove('open');
-      openSession();
-    };
-
-    function openSession() {
-      const u = db.members.find(x => x.id === currentUserId);
-      if (!u) return;
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('mainShell').classList.remove('hidden');
-      document.getElementById('cfgBtn').style.display = 'inline-block';
-      document.getElementById('adminTab').classList.toggle('hidden', !u.isAdmin);
-      setTab('meta');
-    }
-
-    function setTab(tab) {
-      ['meta', 'geral', 'admin'].forEach(t => {
-        document.getElementById(t + 'View').classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('#navTabs button[data-tab]').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
-      if (tab === 'meta') renderMeta();
-      if (tab === 'geral') renderGeral();
-      if (tab === 'admin') renderAdmin();
-    }
-    document.querySelectorAll('#navTabs button[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-
-    function renderMeta() {
-      const u = db.members.find(x => x.id === currentUserId);
-      const goal = individualGoal();
-      const bal = memberBalance(u.id);
-      const rawPct = (bal / Math.max(1, goal)) * 100;
-      const pct = Math.min(100, rawPct);
-      const monthly = Math.max(0, goal - bal) / monthsRemainingForCalc();
-
-      document.getElementById('myBalance').textContent = fmt(bal);
-      document.getElementById('myMonthly').textContent = fmt(monthly);
-      document.getElementById('myGoalText').textContent = fmt(goal);
-
-      document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 360));
-      document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
-      document.getElementById('overGoalBadge').classList.toggle('hidden', rawPct <= 100);
-    }
-
-    function renderPieChart(sorted) {
-      const svg = document.getElementById('pieChartSvg');
-      const leg = document.getElementById('chartLegend');
-      const total = sorted.reduce((s, x) => s + x.bal, 0);
-      const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#f97316'];
-
-      if (total <= 0) {
-        svg.innerHTML = `<circle cx="110" cy="110" r="78" fill="none" stroke="var(--line)" stroke-width="24" />
-          <text x="110" y="114" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="ui-monospace, monospace">SEM SALDO</text>`;
-        leg.innerHTML = '';
-        return;
-      }
-
-      const r = 78;
-      const circ = 2 * Math.PI * r;
-      let offset = 0;
-      let circles = '';
-      let legendHtml = '';
-
-      sorted.forEach((item, idx) => {
-        if (item.bal <= 0) return;
-        const color = palette[idx % palette.length];
-        const frac = item.bal / total;
-        const len = frac * circ;
-        circles += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="24"
-          stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 110 110)" />`;
-        offset += len;
-        legendHtml += `<span class="leg-item"><span class="leg-dot" style="background:${color};"></span>${item.m.name} (${(frac * 100).toFixed(0)}%)</span>`;
-      });
-
-      svg.innerHTML = circles + `<text x="110" y="106" text-anchor="middle" fill="var(--hud-amber)" font-size="10" font-weight="800">TOTAL</text>
-        <text x="110" y="122" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="ui-monospace, monospace">${fmt(total)}</text>`;
-      leg.innerHTML = legendHtml;
-    }
-
-    // FLUXO PIX
     function currentCartTotal() {
       const own = Math.max(0, Number(document.getElementById('pixOwnAmount').value || 0));
       const thirds = thirdItems.reduce((s, x) => s + Number(x.amount || 0), 0);
       return Number((own + thirds).toFixed(2));
     }
 
-    document.getElementById('openAddBalanceBtn').onclick = () => {
+    document.getElementById('fabAddBalance').onclick = () => {
       thirdItems = [];
       draftPix = null;
       document.getElementById('pixOwnAmount').value = '0';
@@ -874,23 +1436,12 @@
       document.getElementById('thirdArea').classList.add('hidden');
       const sel = document.getElementById('thirdMemberSelect');
       sel.innerHTML = '<option value="">Escolha alguém...</option>';
-      db.members.filter(m => m.id !== currentUserId).forEach(m => {
-        sel.innerHTML += `<option value="${m.id}">${m.name}</option>`;
-      });
+      db.members.filter(m => m.id !== currentUserId).forEach(m => sel.innerHTML += `<option value="${m.id}">${m.name}</option>`);
       renderPixSummary();
       document.getElementById('pixModal').classList.add('open');
     };
-
     document.getElementById('closePixModal').onclick = () => document.getElementById('pixModal').classList.remove('open');
     document.getElementById('toggleThird').onclick = () => document.getElementById('thirdArea').classList.toggle('hidden');
-
-    document.getElementById('thirdMemberSelect').onchange = (e) => {
-      const m = db.members.find(x => x.id === e.target.value);
-      const box = document.getElementById('thirdInfo');
-      if (!m) return box.classList.add('hidden');
-      box.classList.remove('hidden');
-      box.innerHTML = `<strong>${m.fullName}</strong><br><small style="color:var(--muted);">Nascimento: ${m.birth}</small>`;
-    };
 
     document.getElementById('addThirdToPix').onclick = () => {
       const id = document.getElementById('thirdMemberSelect').value;
@@ -902,8 +1453,7 @@
     };
 
     function renderPixSummary() {
-      const list = document.getElementById('thirdAddedList');
-      list.innerHTML = thirdItems.map((x, idx) => {
+      document.getElementById('thirdAddedList').innerHTML = thirdItems.map((x, idx) => {
         const m = db.members.find(mem => mem.id === x.memberId);
         return `<div class="list-item"><span>${m.name}</span><span>${fmt(x.amount)} <button type="button" class="ghost" onclick="removeThird(${idx})">✕</button></span></div>`;
       }).join('');
@@ -926,12 +1476,11 @@
         date: todayStr(),
         total,
         status: 'PENDING',
+        autoApproved: false,
+        proofName: '',
+        proofDataUrl: '',
         items
       };
-      db.payments.unshift(draftPix);
-      save();
-      sbSavePayment(draftPix);
-
       const payload = buildPixPayload(total);
       document.getElementById('pixPayloadText').textContent = payload;
       drawQrFallback(document.getElementById('qrCanvas'), payload);
@@ -941,28 +1490,18 @@
     };
 
     document.getElementById('backToStep1Btn').onclick = () => {
-      if (draftPix && draftPix.status === 'PENDING') {
-        const removedId = draftPix.id;
-        db.payments = db.payments.filter(p => p.id !== removedId);
-        save();
-        sbDeletePayment(removedId);
-      }
       document.getElementById('pixStep2').classList.add('hidden');
       document.getElementById('pixStep1').classList.remove('hidden');
     };
-
     document.getElementById('copyPixBtn').onclick = async () => {
-      const txt = document.getElementById('pixPayloadText').textContent;
-      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      try { await navigator.clipboard.writeText(document.getElementById('pixPayloadText').textContent); } catch (_) {}
       toast('Chave Pix copiada!');
       document.getElementById('confirmPixBtn').classList.remove('hidden');
     };
-
     document.getElementById('confirmPixBtn').onclick = () => {
       document.getElementById('pixStep2').classList.add('hidden');
       document.getElementById('pixStep3').classList.remove('hidden');
     };
-
     document.getElementById('backToStep2Btn').onclick = () => {
       document.getElementById('pixStep3').classList.add('hidden');
       document.getElementById('pixStep2').classList.remove('hidden');
@@ -973,273 +1512,51 @@
       const digest = await crypto.subtle.digest('SHA-256', buf);
       return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(file);
+      });
+    }
 
     document.getElementById('submitProofBtn').onclick = async () => {
       const file = document.getElementById('proofInput').files[0];
-      if (!file || !draftPix) return toast('Envie o comprovante.');
+      if (!file || !draftPix) return toast('Selecione o comprovante.');
 
       const fileHash = await hashFile(file);
+      const dataUrl = await fileToDataUrl(file);
       const isDuplicate = db.usedProofHashes.includes(fileHash);
-      const rawText = (file.type === 'text/plain' ? await file.text() : file.name).replace(',', '.');
-      const expectedAmt = draftPix.total.toFixed(2);
-      const hasExplicitWrongAmount = /\d+[.,]\d{2}/.test(rawText) && !rawText.includes(expectedAmt);
-      const hasExplicitWrongDate = /\d{4}-\d{2}-\d{2}/.test(rawText) && !rawText.includes(draftPix.date);
-      const isPdfOrImage = file.type === 'application/pdf' || file.type.startsWith('image/');
 
-      if (isDuplicate || hasExplicitWrongAmount || hasExplicitWrongDate) {
-        draftPix.status = 'REVIEW_NEEDED';
-        toast('Divergência ou repetição: enviado para conferência do Admin.');
-      } else if (isPdfOrImage) {
-        draftPix.status = 'REVIEW_NEEDED';
-        toast('Comprovante recebido para conferência.');
-      } else {
-        db.usedProofHashes.push(fileHash);
+      // Leitura de texto quando disponível para conferir data e valor automaticamente
+      const rawText = ((file.type === 'text/plain' ? await file.text() : '') + ' ' + file.name).replace(',', '.');
+      const expectedAmt = draftPix.total.toFixed(2);
+      const hasWrongAmount = /\b\d+[.,]\d{2}\b/.test(rawText) && !rawText.includes(expectedAmt);
+      const hasWrongDate = /\b\d{4}-\d{2}-\d{2}\b/.test(rawText) && !rawText.includes(draftPix.date);
+
+      draftPix.proofName = file.name;
+      draftPix.proofDataUrl = dataUrl;
+
+      if (!isDuplicate && !hasWrongAmount && !hasWrongDate) {
+        // Aprovado automaticamente — contabiliza direto para o usuário sem precisar do admin
         draftPix.status = 'PAID';
-        toast('Comprovante confirmado!');
+        draftPix.autoApproved = true;
+        db.usedProofHashes.push(fileHash);
+        toast('Aprovado automaticamente! Valor contabilizado na sua meta.');
+      } else {
+        // Divergência — fica para análise do admin
+        draftPix.status = 'REVIEW_NEEDED';
+        draftPix.autoApproved = false;
+        toast('Divergência detectada: enviado para análise do Admin.');
       }
 
+      db.payments.unshift(draftPix);
       save();
       sbSavePayment(draftPix, draftPix.status === 'PAID' ? fileHash : null);
       document.getElementById('pixModal').classList.remove('open');
-      renderMeta();
-      renderGeral();
-    };
-
-    // VISÃO GERAL
-    function renderGeral() {
-      updateCountdown();
-      document.getElementById('targetDateLabel').textContent = db.config.targetDate;
-      const total = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
-      const rawFamPct = (total / Math.max(1, db.config.goal)) * 100;
-      const famPct = Math.min(100, rawFamPct);
-      const famColor = progressColor(rawFamPct);
-
-      document.getElementById('familyTotal').textContent = fmt(total);
-      document.getElementById('familyGoalLabel').textContent = `META: ${fmt(db.config.goal)} (${rawFamPct.toFixed(0)}%)`;
-
-      const fWrap = document.getElementById('familyBarWrap');
-      const fBar = document.getElementById('familyBar');
-      const fFlash = document.getElementById('familyFlash');
-      const fSparks = document.getElementById('familySparks');
-      fWrap.style.width = famPct + '%';
-      fBar.style.backgroundColor = famColor;
-      fFlash.style.setProperty('--sp-c', famColor);
-      fSparks.innerHTML = famPct > 0 ? sparksHtml(famColor, 8) : '';
-
-      const goal = individualGoal();
-      const sorted = [...db.members].map(m => {
-        const bal = memberBalance(m.id);
-        const rawP = (bal / Math.max(1, goal)) * 100;
-        const p = Math.min(100, rawP);
-        return { m, bal, rawP, p };
-      }).sort((a, b) => b.rawP - a.rawP);
-
-      const rank = document.getElementById('rankingList');
-      rank.innerHTML = sorted.map(({ m, rawP, p }) => {
-        const color = progressColor(rawP);
-        const statusTxt = rawP > 100 ? `ULTRAPASSADA (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'META BATIDA' : `${rawP.toFixed(0)}%`;
-        const cutFx = p > 0 ? `
-          <div class="cut-flash" style="--sp-c:${color};"></div>
-          <div class="trail-sparks">${sparksHtml(color, 6)}</div>` : '';
-        return `<div class="rank-row">
-          ${avatarHtml(m, 'sm')}
-          <div class="rank-info">
-            <div class="rank-top">
-              <strong>${m.name}</strong>
-              <span style="font-family:var(--mono); color:${color}; font-weight:800;">${statusTxt}</span>
-            </div>
-            <div class="hud-track">
-              <div class="hud-fill-wrap" style="width:${p}%;">
-                <div class="hud-blade" style="background-color:${color};"></div>
-                ${cutFx}
-              </div>
-              <div class="hud-ticks"></div>
-            </div>
-          </div>
-        </div>`;
-      }).join('');
-
-      renderPieChart(sorted);
-    }
-
-    // ADMIN
-    function renderAdmin() {
-      document.getElementById('cfgGoal').value = db.config.goal;
-      document.getElementById('cfgDate').value = db.config.targetDate;
-      document.getElementById('cfgPixKey').value = db.config.pixKey;
-      document.getElementById('cfgMerchantName').value = db.config.merchantName;
-      document.getElementById('cfgMerchantCity').value = db.config.merchantCity;
-
-      const memBox = document.getElementById('adminMembers');
-      memBox.innerHTML = '';
-      db.members.forEach(m => {
-        memBox.innerHTML += `<div class="list-item">
-          <div><strong>${m.name}</strong><br><small style="color:var(--muted);">${m.fullName} • ${m.birth}</small></div>
-          ${db.members.length > 1 ? `<button class="danger" onclick="removeMember('${m.id}')">Remover</button>` : ''}
-        </div>`;
-      });
-
-      const payBox = document.getElementById('adminPayments');
-      payBox.innerHTML = db.payments.length ? '' : '<small style="color:var(--muted);">Nenhum pagamento.</small>';
-      db.payments.forEach(p => {
-        const payer = db.members.find(m => m.id === p.payerId)?.name || p.payerId;
-        let actionBtn = '';
-        if (p.status === 'PAID') {
-          actionBtn = `<button class="danger" onclick="revokePayment('${p.id}')">Revogar</button>`;
-        } else if (p.status === 'REVOKED') {
-          actionBtn = `<span class="pill rev">REVOGADO</span>`;
-        } else {
-          actionBtn = `<button class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>`;
-        }
-        payBox.innerHTML += `<div class="list-item">
-          <div><strong>${payer}</strong> • ${fmt(p.total)}<br><small style="color:var(--muted);">${p.date} • ${p.status}</small></div>
-          <div class="row">${actionBtn}</div>
-        </div>`;
-      });
-    }
-
-    document.getElementById('saveCfgBtn').onclick = () => {
-      db.config.goal = Math.max(1, Number(document.getElementById('cfgGoal').value || 1));
-      db.config.targetDate = document.getElementById('cfgDate').value || db.config.targetDate;
-      db.config.pixKey = document.getElementById('cfgPixKey').value.trim() || db.config.pixKey;
-      db.config.merchantName = document.getElementById('cfgMerchantName').value.trim() || db.config.merchantName;
-      db.config.merchantCity = document.getElementById('cfgMerchantCity').value.trim() || db.config.merchantCity;
-      save();
-      sbUpsertConfig();
-      renderMeta();
-      renderGeral();
-      renderAdmin();
-      toast('Configurações salvas!');
-    };
-
-    document.getElementById('addMemberBtn').onclick = () => {
-      const name = document.getElementById('newName').value.trim();
-      const fullName = document.getElementById('newFullName').value.trim() || name;
-      const birth = document.getElementById('newBirth').value;
-      if (!name || !birth) return toast('Preencha nome e nascimento.');
-      const [, mm, dd] = birth.split('-');
-      const newMember = {
-        id: 'u' + Date.now(), name, fullName, birth,
-        pin: `${dd}${mm}`, firstAccess: true, isAdmin: false, photo: ''
-      };
-      db.members.push(newMember);
-      sbInsertMember(newMember);
-      document.getElementById('newName').value = '';
-      document.getElementById('newFullName').value = '';
-      document.getElementById('newBirth').value = '';
-      save();
-      renderMeta();
-      renderGeral();
-      renderAdmin();
-      toast('Participante adicionado!');
-    };
-
-    window.removeMember = (id) => {
-      if (db.members.length <= 1) return;
-      db.members = db.members.filter(m => m.id !== id);
-      if (currentUserId === id) currentUserId = db.members[0].id;
-      save();
-      sbDeleteMember(id);
-      renderMeta();
-      renderGeral();
-      renderAdmin();
-      toast('Removido.');
-    };
-
-    window.approvePayment = (id) => {
-      const p = db.payments.find(x => x.id === id);
-      if (p) p.status = 'PAID';
-      save();
-      sbUpdatePaymentStatus(id, 'PAID');
-      renderMeta();
-      renderGeral();
-      renderAdmin();
-      toast('Aprovado!');
-    };
-
-    window.revokePayment = (id) => {
-      const p = db.payments.find(x => x.id === id);
-      if (!p) return;
-      p.status = 'REVOKED';
-      save();
-      sbUpdatePaymentStatus(id, 'CANCELLED');
-      renderMeta();
-      renderGeral();
-      renderAdmin();
-      toast('Pagamento revogado e valor retirado.');
-    };
-
-    // CONFIGURAÇÕES (Aba Perfil + Aba Sistema)
-    function renderProfileModal() {
-      const u = db.members.find(x => x.id === currentUserId);
-      if (!u) return;
-      document.getElementById('profileAvatarPreview').innerHTML = avatarHtml(u, 'lg');
-      document.getElementById('profileFullName').textContent = u.fullName;
-      document.getElementById('profileRole').textContent = u.isAdmin ? 'ADMIN // OPERADOR' : 'OPERADOR';
-    }
-
-    document.querySelectorAll('.cfg-tab').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.cfg-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const isPerfil = btn.dataset.cfg === 'perfil';
-        document.getElementById('cfgPerfilPanel').classList.toggle('hidden', !isPerfil);
-        document.getElementById('cfgSistemaPanel').classList.toggle('hidden', isPerfil);
-      };
-    });
-
-    document.getElementById('cfgBtn').onclick = () => {
-      document.getElementById('transfersBox').classList.add('hidden');
-      renderProfileModal();
-      document.getElementById('cfgModal').classList.add('open');
-    };
-    document.getElementById('closeCfgBtn').onclick = () => document.getElementById('cfgModal').classList.remove('open');
-
-    document.getElementById('profilePhotoInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const u = db.members.find(x => x.id === currentUserId);
-        if (u) {
-          u.photo = reader.result;
-          save();
-          sbUpdateMember(u);
-          renderProfileModal();
-          renderAuth();
-          renderGeral();
-          toast('Foto de perfil atualizada!');
-        }
-      };
-      reader.readAsDataURL(file);
-    };
-
-    document.getElementById('toggleThemeBtn').onclick = () => {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-    };
-
-    document.getElementById('openTransfersBtn').onclick = () => {
-      const box = document.getElementById('transfersBox');
-      box.classList.toggle('hidden');
-      const rows = db.payments.filter(p => p.payerId === currentUserId || p.items.some(i => i.memberId === currentUserId));
-      box.innerHTML = rows.length
-        ? rows.map(p => {
-            const it = p.items.find(i => i.memberId === currentUserId);
-            const val = it ? it.amount : p.total;
-            return `<div class="list-item"><span>${p.date} • ${p.id}</span><span>${fmt(val)} (${p.status})</span></div>`;
-          }).join('')
-        : 'Nenhuma transferência no seu histórico.';
-    };
-
-    document.getElementById('logoutBtn').onclick = () => {
-      localStorage.removeItem(DEV_KEY);
-      currentUserId = null;
-      document.getElementById('cfgModal').classList.remove('open');
-      document.getElementById('cfgBtn').style.display = 'none';
-      document.getElementById('mainShell').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-      renderAuth();
+      renderHome();
+      renderRanking();
+      renderHistory();
     };
 
     renderAuth();
@@ -1247,10 +1564,10 @@
     syncFromSupabase();
   </script>
 
+  <!-- SUPABASE SYNC -->
   <script>
     const SUPABASE_REST_URL = 'https://sumdtnwqsppkrwlncenc.supabase.co/rest/v1';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1bWR0bndxc3Bwa3J3bG5jZW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4Njc2MzgsImV4cCI6MjExMDQ0MzYzOH0.89cQ09wy8M7x2mWpGKU8R3DxLNOpl9pFGqP6mGUOB34';
-
     const sbHeaders = {
       'apikey': SUPABASE_ANON_KEY,
       'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
@@ -1259,16 +1576,10 @@
     };
 
     async function sbFetch(path, options = {}) {
-      const res = await fetch(`${SUPABASE_REST_URL}/${path}`, {
-        ...options,
-        headers: { ...sbHeaders, ...(options.headers || {}) }
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`Supabase ${res.status}: ${txt}`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
+      const res = await fetch(`${SUPABASE_REST_URL}/${path}`, { ...options, headers: { ...sbHeaders, ...(options.headers || {}) } });
+      if (!res.ok) throw new Error(await res.text());
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
     }
 
     async function syncFromSupabase() {
@@ -1279,61 +1590,44 @@
           sbFetch('viagem_pagamentos?select=*&order=criado_em.desc'),
           sbFetch('viagem_pagamentos_itens?select=*')
         ]);
-
         if (cfgRows && cfgRows.length) {
           const c = cfgRows[0];
           db.config = {
-            goal: Number(c.meta_total_centavos || 1200000) / 100,
+            goal: Number(c.meta_total_centavos || 700000) / 100,
             targetDate: c.data_viagem || db.config.targetDate,
             pixKey: c.pix_chave || db.config.pixKey,
             merchantName: c.pix_recebedor_nome || db.config.merchantName,
             merchantCity: c.pix_recebedor_cidade || db.config.merchantCity
           };
         }
-
         if (memRows && memRows.length) {
           db.members = memRows.map(m => ({
-            id: m.id,
-            name: m.nome_curto,
-            fullName: m.nome_completo,
-            birth: m.data_nascimento,
-            pin: m.pin_hash,
-            firstAccess: Boolean(m.primeiro_acesso),
-            isAdmin: Boolean(m.is_admin),
-            photo: m.foto_url || ''
+            id: m.id, name: m.nome_curto, fullName: m.nome_completo, login: m.login || '',
+            birth: m.data_nascimento, pin: m.pin_hash, isAdmin: Boolean(m.is_admin),
+            photo: m.foto_url || '', color: m.cor_hex || '#a855f7'
           }));
         }
-
         if (payRows) {
-          const itemsByPay = {};
+          const byPay = {};
           (itemRows || []).forEach(it => {
-            if (!itemsByPay[it.pagamento_id]) itemsByPay[it.pagamento_id] = [];
-            itemsByPay[it.pagamento_id].push({
-              memberId: it.membro_id,
-              amount: Number(it.valor_centavos || 0) / 100
-            });
+            if (!byPay[it.pagamento_id]) byPay[it.pagamento_id] = [];
+            byPay[it.pagamento_id].push({ memberId: it.membro_id, amount: Number(it.valor_centavos || 0) / 100 });
           });
           db.payments = payRows.map(p => ({
-            id: p.id,
-            payerId: p.pagador_id,
-            date: p.data_esperada,
+            id: p.id, payerId: p.pagador_id, date: p.data_esperada,
             total: Number(p.valor_total_centavos || 0) / 100,
             status: p.status === 'CANCELLED' ? 'REVOKED' : p.status,
-            items: itemsByPay[p.id] || []
+            proofName: p.comprovante_nome || '',
+            proofDataUrl: p.comprovante_url || '',
+            autoApproved: Boolean(p.aprovado_auto),
+            items: byPay[p.id] || []
           }));
           db.usedProofHashes = payRows.map(p => p.comprovante_hash).filter(Boolean);
         }
-
         save();
         renderAuth();
-        if (currentUserId) {
-          const stillExists = db.members.some(m => m.id === currentUserId);
-          if (!stillExists) currentUserId = db.members[0]?.id || null;
-          if (currentUserId) openSession();
-        }
-      } catch (err) {
-        console.warn('Sync Supabase offline/fallback:', err.message);
-      }
+        if (currentUserId && db.members.some(m => m.id === currentUserId)) openSession();
+      } catch (e) { console.warn('Supabase offline fallback:', e.message); }
     }
 
     async function sbUpsertConfig() {
@@ -1341,7 +1635,7 @@
         await sbFetch('viagem_config?id=eq.1', {
           method: 'PATCH',
           body: JSON.stringify({
-            meta_total_centavos: Math.round(Number(db.config.goal || 0) * 100),
+            meta_total_centavos: Math.round(Number(db.config.goal || 7000) * 100),
             data_viagem: db.config.targetDate,
             pix_chave: db.config.pixKey,
             pix_recebedor_nome: db.config.merchantName,
@@ -1349,65 +1643,42 @@
             atualizado_em: new Date().toISOString()
           })
         });
-      } catch (err) {
-        console.warn('Erro ao salvar config no Supabase:', err.message);
-      }
+      } catch (e) { console.warn(e.message); }
     }
-
     async function sbInsertMember(m) {
       try {
         const rows = await sbFetch('viagem_membros', {
           method: 'POST',
           body: JSON.stringify({
-            nome_curto: m.name,
-            nome_completo: m.fullName,
-            data_nascimento: m.birth,
-            pin_hash: m.pin,
-            primeiro_acesso: m.firstAccess,
-            is_admin: m.isAdmin,
-            foto_url: m.photo || null
+            nome_curto: m.name, nome_completo: m.fullName, data_nascimento: m.birth,
+            pin_hash: m.pin, primeiro_acesso: false, is_admin: m.isAdmin,
+            foto_url: m.photo || null, cor_hex: m.color || null, login: m.login || null
           })
         });
-        if (rows && rows[0]) {
-          m.id = rows[0].id;
-          save();
-        }
-      } catch (err) {
-        console.warn('Erro ao inserir membro no Supabase:', err.message);
-      }
+        if (rows && rows[0]) { m.id = rows[0].id; save(); }
+      } catch (e) { console.warn(e.message); }
     }
-
     async function sbUpdateMember(m) {
       try {
         await sbFetch(`viagem_membros?id=eq.${encodeURIComponent(m.id)}`, {
           method: 'PATCH',
           body: JSON.stringify({
-            pin_hash: m.pin,
-            primeiro_acesso: m.firstAccess,
-            foto_url: m.photo || null
+            nome_curto: m.name, nome_completo: m.fullName, pin_hash: m.pin,
+            foto_url: m.photo || null, cor_hex: m.color || null, login: m.login || null
           })
         });
-      } catch (err) {
-        console.warn('Erro ao atualizar membro no Supabase:', err.message);
-      }
+      } catch (e) { console.warn(e.message); }
     }
-
     async function sbDeleteMember(id) {
-      try {
-        await sbFetch(`viagem_membros?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-      } catch (err) {
-        console.warn('Erro ao remover membro no Supabase:', err.message);
-      }
+      try { await sbFetch(`viagem_membros?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch (e) { console.warn(e.message); }
     }
-
     async function sbSavePayment(p, proofHash = null) {
       try {
         await sbFetch('viagem_pagamentos', {
           method: 'POST',
           headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
           body: JSON.stringify({
-            id: p.id,
-            pagador_id: p.payerId,
+            id: p.id, pagador_id: p.payerId,
             valor_total_centavos: Math.round(Number(p.total || 0) * 100),
             data_esperada: p.date,
             status: p.status === 'REVOKED' ? 'CANCELLED' : p.status,
@@ -1420,37 +1691,19 @@
           await sbFetch('viagem_pagamentos_itens', {
             method: 'POST',
             body: JSON.stringify(p.items.map(it => ({
-              pagamento_id: p.id,
-              membro_id: it.memberId,
+              pagamento_id: p.id, membro_id: it.memberId,
               valor_centavos: Math.round(Number(it.amount || 0) * 100)
             })))
           });
         }
-      } catch (err) {
-        console.warn('Erro ao salvar pagamento no Supabase:', err.message);
-      }
+      } catch (e) { console.warn(e.message); }
     }
-
-    async function sbUpdatePaymentStatus(id, status, proofHash = null) {
+    async function sbUpdatePaymentStatus(id, status) {
       try {
         const body = { status };
         if (status === 'PAID') body.confirmado_em = new Date().toISOString();
-        if (proofHash) body.comprovante_hash = proofHash;
-        await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: JSON.stringify(body)
-        });
-      } catch (err) {
-        console.warn('Erro ao atualizar pagamento no Supabase:', err.message);
-      }
-    }
-
-    async function sbDeletePayment(id) {
-      try {
-        await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-      } catch (err) {
-        console.warn('Erro ao remover pagamento no Supabase:', err.message);
-      }
+        await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      } catch (e) { console.warn(e.message); }
     }
   </script>
 </body>
