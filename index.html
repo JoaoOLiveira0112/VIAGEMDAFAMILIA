@@ -3,34 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Passeio Chic</title>
+  <title>PASSEIO CHIC // HUD</title>
   <style>
     :root {
-      --bg: #070b12;
-      --panel: #0e1522;
-      --panel-2: #141f33;
-      --line: #243552;
-      --text: #e8effa;
-      --muted: #93a7c6;
+      --bg: #05080d;
+      --panel: #0b1018;
+      --panel-2: #121a26;
+      --line: #28374d;
+      --hud-amber: #e5a93c;
+      --hud-cyan: #38bdf8;
+      --text: #eef3f8;
+      --muted: #7f92ad;
       --accent: #00d395;
-      --accent-2: #38bdf8;
-      --warn: #f59e0b;
       --danger: #ef4444;
       --label-saldo: #38bdf8;
       --label-mensal: #f59e0b;
-      --label-meta: #a855f7;
+      --label-meta: #c084fc;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     html[data-theme="light"] {
-      --bg: #f1f5f9;
-      --panel: #ffffff;
+      --bg: #dce3ec;
+      --panel: #eef2f7;
       --panel-2: #e2e8f0;
-      --line: #cbd5e1;
+      --line: #94a3b8;
       --text: #0f172a;
       --muted: #475569;
       --accent: #059669;
-      --accent-2: #0284c7;
-      --warn: #d97706;
       --danger: #dc2626;
       --label-saldo: #0284c7;
       --label-mensal: #d97706;
@@ -39,219 +37,234 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Rajdhani", "Chakra Petch", Inter, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(229, 169, 60, 0.08), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
-    .app { max-width: 580px; margin: 0 auto; padding: 14px 14px 56px; }
+    .app { max-width: 590px; margin: 0 auto; padding: 12px 12px 64px; }
 
-    /* Brand */
+    /* Topo tático estilo COD */
     .brand-bar {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; padding: 0 4px;
+      margin-bottom: 10px; padding: 6px 10px;
+      border-left: 3px solid var(--hud-amber);
+      background: linear-gradient(90deg, rgba(229,169,60,.12), transparent);
     }
     .brand {
       display: flex; align-items: center; gap: 8px;
-      font-weight: 900; font-size: 16px; letter-spacing: 1px; text-transform: uppercase;
+      font-weight: 900; font-size: 16px; letter-spacing: 2.2px; text-transform: uppercase;
     }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .brand-tag {
+      font-family: var(--mono); font-size: 10px; color: var(--hud-amber);
+      border: 1px solid rgba(229,169,60,.45); padding: 2px 6px; letter-spacing: 1px;
+    }
 
-    /* Abas em estilo pasta/contorno contínuo */
+    /* Abas com contorno contínuo em estilo pasta tática */
     .folder-tabs {
-      display: flex; align-items: flex-end; gap: 4px;
-      margin-bottom: 0; position: relative; z-index: 5; padding-left: 2px;
+      display: flex; align-items: flex-end; gap: 3px;
+      position: relative; z-index: 5; padding-left: 2px;
     }
     .folder-tab {
-      background: transparent; color: var(--muted);
+      background: rgba(11,16,24,.65); color: var(--muted);
       border: 1px solid transparent; border-bottom: none;
-      padding: 10px 14px; border-radius: 12px 12px 0 0;
-      cursor: pointer; font-size: 13px; font-weight: 700;
-      transition: all .2s;
+      padding: 9px 14px;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+      cursor: pointer; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+      transition: all .18s;
     }
     .folder-tab.active {
-      background: var(--panel); color: var(--text);
+      background: var(--panel); color: var(--hud-amber);
       border-color: var(--line);
-      padding-bottom: 11px; margin-bottom: -1px;
+      padding-bottom: 10px; margin-bottom: -1px;
     }
     .folder-body {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 0 16px 16px 16px;
-      padding: 16px;
+      border-top: 2px solid var(--hud-amber);
+      border-radius: 0 4px 4px 4px;
+      padding: 15px;
       position: relative; z-index: 1;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
     }
 
     button {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-      padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+      padding: 9px 12px; border-radius: 2px; cursor: pointer;
+      font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
     }
-    button.primary { background: var(--accent); color: #05140e; border-color: transparent; }
-    button.ghost { background: transparent; color: var(--muted); padding: 6px 8px; font-size: 13px; border-color: transparent; }
-    button.danger { border-color: rgba(239,68,68,.45); color: var(--danger); background: transparent; }
+    button.primary {
+      background: var(--hud-amber); color: #090c10; border-color: transparent;
+    }
+    button.ghost { background: transparent; color: var(--muted); padding: 6px 8px; border-color: transparent; }
+    button.danger { border-color: rgba(239,68,68,.55); color: #fca5a5; background: rgba(239,68,68,.08); }
 
     .card {
       background: var(--panel-2); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border-left: 2px solid var(--hud-amber);
+      padding: 13px; margin-bottom: 12px;
     }
-    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 7px; }
     .member-row {
-      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      width: 100%; text-align: left; padding: 11px 13px;
       background: var(--panel-2); border: 1px solid var(--line);
       display: flex; justify-content: space-between; align-items: center;
     }
-    .member-row.selected { border-color: var(--accent); }
+    .member-row.selected { border-color: var(--hud-amber); }
+
     .avatar {
-      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
-      background: #1d2c44; color: var(--text); display: inline-flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 14px; flex-shrink: 0; border: 2px solid var(--line);
+      width: 38px; height: 38px; border-radius: 2px; object-fit: cover;
+      background: #172233; color: var(--hud-amber);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; flex-shrink: 0; border: 1px solid var(--line);
     }
     .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+    .avatar-lg { width: 76px; height: 76px; font-size: 28px; border-color: var(--hud-amber); }
 
-    /* KPIs em 3 partes na aba individual */
+    /* 3 blocos topo: Saldo / Valor Mensal / Meta */
     .kpi-grid-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
     }
     .kpi-cell {
-      background: var(--panel-2); border: 1px solid var(--line);
-      border-radius: 12px; padding: 10px 8px; text-align: center;
+      background: rgba(5,8,13,.65); border: 1px solid var(--line);
+      padding: 10px 8px; text-align: center;
     }
-    .kpi-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; }
+    .kpi-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.4px; }
     .lbl-saldo { color: var(--label-saldo); }
     .lbl-mensal { color: var(--label-mensal); }
     .lbl-meta { color: var(--label-meta); }
-    .kpi-num { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 5px; }
+    .kpi-num { font-family: var(--mono); font-size: 14px; font-weight: 800; margin-top: 5px; }
 
-    /* Carro sem contorno/fundo, porcentagem dentro */
+    /* Carro sem fundo/contorno, porcentagem dentro */
     .car-stage {
-      width: 100%; padding: 6px 0 4px; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; position: relative;
+      width: 100%; padding: 4px 0 6px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
       background: transparent; border: none;
     }
     .over-badge {
-      display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(168, 85, 247, 0.18); border: 1px solid #a855f7;
-      color: #c084fc; font-size: 11px; font-weight: 800; letter-spacing: .4px;
+      display: inline-block; margin-top: 6px; padding: 3px 10px;
+      background: rgba(168,85,247,.16); border: 1px solid #a855f7;
+      color: #d8b4fe; font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: 1px;
       text-transform: uppercase;
     }
 
-    /* Countdown */
+    /* Countdown tático */
     .countdown-big {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
     }
     .cd-box {
-      background: var(--panel-2); border-radius: 12px; padding: 12px 6px; text-align: center;
-      border: 1px solid var(--line);
+      background: rgba(5,8,13,.75); border: 1px solid var(--line);
+      border-bottom: 2px solid var(--hud-amber);
+      padding: 11px 6px; text-align: center;
     }
     .cd-num {
-      font-family: var(--mono); font-size: 32px; font-weight: 900; line-height: 1.05; color: var(--accent);
+      font-family: var(--mono); font-size: 30px; font-weight: 900; line-height: 1; color: var(--text);
     }
     .cd-lbl {
-      font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 4px;
+      font-family: var(--mono); font-size: 10px; color: var(--hud-amber);
+      text-transform: uppercase; letter-spacing: 1.6px; margin-top: 5px;
     }
 
-    /* Barra estilo Call of Duty (tática, chanfrada, segmentada) */
-    .cod-track {
+    /* Barra estilo projétil / corte de tela com faíscas para trás */
+    .hud-track {
       position: relative; width: 100%; height: 22px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(5, 8, 13, 0.9);
       border: 1px solid #334155;
-      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-      overflow: hidden;
+      overflow: visible;
     }
-    html[data-theme="light"] .cod-track {
-      background: #cbd5e1; border-color: #94a3b8;
-    }
-    .cod-fill {
+    html[data-theme="light"] .hud-track { background: #cbd5e1; border-color: #64748b; }
+    .hud-fill-wrap {
       position: relative; height: 100%; min-width: 0%;
-      transition: width .5s cubic-bezier(.22,1,.36,1);
+      transition: width .45s cubic-bezier(.22,1,.36,1);
+      display: flex; align-items: center;
+    }
+    .hud-blade {
+      position: relative; width: 100%; height: 100%;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
       background-image: repeating-linear-gradient(
-        -55deg,
+        -60deg,
         rgba(255,255,255,0.14) 0px,
-        rgba(255,255,255,0.14) 6px,
-        transparent 6px,
-        transparent 14px
+        rgba(255,255,255,0.14) 5px,
+        transparent 5px,
+        transparent 13px
       );
     }
-    .cod-ticks {
+    .hud-ticks {
       position: absolute; inset: 0; pointer-events: none;
       background-image: repeating-linear-gradient(
         90deg,
         transparent 0,
         transparent calc(10% - 1px),
-        rgba(7, 11, 18, 0.55) calc(10% - 1px),
-        rgba(7, 11, 18, 0.55) 10%
+        rgba(0,0,0,.55) calc(10% - 1px),
+        rgba(0,0,0,.55) 10%
       );
     }
-
-    /* Faísca animada na ponta de cada barra */
-    .rank-wrap { margin-top: 12px; }
-    .rank-row {
-      display: flex; align-items: center; gap: 10px; padding: 10px 0;
+    /* Corte luminoso + faíscas voando PARA TRÁS (esquerda) na ponta */
+    .cut-flash {
+      position: absolute; right: -2px; top: 50%; transform: translateY(-50%);
+      width: 6px; height: 34px;
+      background: #ffffff;
+      box-shadow: 0 0 10px 2px #fff, 0 0 22px 6px var(--sp-c, #f59e0b);
+      pointer-events: none;
+      z-index: 4;
     }
+    .trail-sparks {
+      position: absolute; right: 2px; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5;
+    }
+    .sp {
+      position: absolute; left: 0; top: 0; width: 9px; height: 2px; border-radius: 1px;
+      background: linear-gradient(90deg, transparent, #fff, var(--sp-c, #facc15));
+      box-shadow: 0 0 8px var(--sp-c, #facc15);
+      transform-origin: right center;
+      animation: sparkBack var(--dur, .45s) infinite linear;
+    }
+    @keyframes sparkBack {
+      0%   { transform: translate(0, 0) rotate(var(--ang, 0deg)) scaleX(1); opacity: 1; }
+      100% { transform: translate(var(--dx, -38px), var(--dy, -14px)) rotate(var(--ang, 0deg)) scaleX(0.2); opacity: 0; }
+    }
+
+    .rank-wrap { margin-top: 14px; }
+    .rank-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
     .rank-info { flex: 1; min-width: 0; }
     .rank-top {
       display: flex; justify-content: space-between; align-items: baseline;
       font-size: 13px; margin-bottom: 6px;
     }
-    .spark-track {
-      position: relative; width: 100%; height: 18px;
-      background: rgba(143, 161, 189, 0.12);
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-      overflow: visible;
-    }
-    .spark-fill {
-      position: relative; height: 100%; min-width: 0%;
-      transition: width .45s ease;
-    }
-    .spark-emitter {
-      position: absolute; right: -2px; top: 50%; width: 2px; height: 2px; pointer-events: none;
-    }
-    .spark-p {
-      position: absolute; left: 0; top: 0; width: 4px; height: 4px;
-      border-radius: 50%; background: #fff;
-      box-shadow: 0 0 6px var(--sp-c, #facc15), 0 0 10px #fff;
-      animation: sparkFly 0.65s infinite ease-out;
-    }
-    .spark-p.p2 { animation-delay: 0.15s; animation-duration: 0.55s; }
-    .spark-p.p3 { animation-delay: 0.3s; animation-duration: 0.7s; }
-    .spark-p.p4 { animation-delay: 0.45s; animation-duration: 0.5s; }
-    @keyframes sparkFly {
-      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
-      100% { transform: translate(var(--dx, 14px), var(--dy, -12px)) scale(0.1); opacity: 0; }
-    }
 
     input, select {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 6px;
+      padding: 10px 12px; border-radius: 2px; font-size: 14px; margin-top: 6px;
     }
     .box {
-      background: var(--panel-2); border: 1px dashed var(--accent-2);
-      border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px;
+      background: var(--panel-2); border: 1px dashed var(--hud-amber);
+      padding: 12px; margin-top: 10px; font-size: 13px;
     }
     .qr-box {
       display: flex; justify-content: center; align-items: center;
-      background: #ffffff; padding: 10px; border-radius: 12px; margin-top: 10px;
+      background: #ffffff; padding: 10px; margin-top: 10px;
     }
     .pill {
-      display: inline-block; font-family: var(--mono); font-size: 11px;
-      padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+      display: inline-block; font-family: var(--mono); font-size: 10px;
+      padding: 2px 8px; border: 1px solid var(--line); color: var(--hud-amber); letter-spacing: 1px;
     }
-    .pill.ok { color: var(--accent); border-color: rgba(0,211,149,.4); }
-    .pill.rev { color: var(--warn); border-color: rgba(245,158,11,.4); }
-    .pill.over { color: #c084fc; border-color: rgba(168,85,247,.5); }
+    .pill.ok { color: var(--accent); border-color: rgba(0,211,149,.45); }
+    .pill.rev { color: var(--hud-amber); border-color: rgba(229,169,60,.45); }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
+      position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none;
       align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--hud-amber); padding: 16px;
     }
     .toast {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: var(--panel); border: 1px solid var(--accent); padding: 10px 14px;
-      border-radius: 12px; font-size: 13px; display: none; z-index: 60;
+      background: var(--panel); border: 1px solid var(--hud-amber); padding: 10px 14px;
+      font-family: var(--mono); font-size: 12px; display: none; z-index: 60;
     }
     .hidden { display: none; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -260,28 +273,31 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
     }
     .chart-wrap {
-      display: flex; flex-direction: column; align-items: center; margin-top: 14px; padding-top: 12px;
+      display: flex; flex-direction: column; align-items: center; margin-top: 16px; padding-top: 14px;
       border-top: 1px solid var(--line);
     }
     .chart-legend {
-      display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; margin-top: 10px; font-size: 11px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; margin-top: 10px;
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
     }
     .leg-item { display: inline-flex; align-items: center; gap: 5px; }
-    .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .leg-dot { width: 8px; height: 8px; }
+    .cfg-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .cfg-tab.active { background: var(--hud-amber); color: #090c10; border-color: transparent; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="brand-bar">
-      <div class="brand"><span class="dot"></span><span>PASSEIO CHIC</span></div>
+      <div class="brand"><span>PASSEIO CHIC</span><span class="brand-tag">OPS // 2027</span></div>
       <button class="ghost" id="cfgBtn" title="Configurações" style="display:none;">⚙</button>
     </div>
 
     <!-- TELA INICIAL -->
-    <section id="authView" class="folder-body" style="border-radius:16px;">
-      <div class="pill">QUEM É VOCÊ?</div>
+    <section id="authView" class="folder-body">
+      <div class="pill">SELECIONAR OPERADOR</div>
       <p style="color:var(--muted); font-size:13px; margin:8px 0 12px;">
-        Selecione seu nome na lista. PIN inicial: 4 dígitos do nascimento (DDMM).
+        Escolha seu perfil. PIN inicial: 4 dígitos do nascimento (DDMM).
       </p>
       <div class="stack" id="memberList"></div>
       <div id="loginBox" class="box hidden">
@@ -320,6 +336,15 @@
           <div class="car-stage">
             <svg id="carProgressSvg" viewBox="0 0 360 228" width="100%" style="max-width:340px; height:auto;" xmlns="http://www.w3.org/2000/svg">
               <defs>
+                <linearGradient id="carMultiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3b82f6" />
+                  <stop offset="20%" stop-color="#22c55e" />
+                  <stop offset="35%" stop-color="#eab308" />
+                  <stop offset="50%" stop-color="#f97316" />
+                  <stop offset="60%" stop-color="#ef4444" />
+                  <stop offset="80%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#c084fc" />
+                </linearGradient>
                 <clipPath id="carClipRect">
                   <rect id="carFillRect" x="0" y="0" width="0" height="228" />
                 </clipPath>
@@ -336,57 +361,46 @@
                 </clipPath>
               </defs>
 
-              <!-- Preenchimento horizontal somente dentro da silhueta -->
               <g clip-path="url(#carSilhouette)">
-                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.14)" />
+                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.12)" />
                 <g clip-path="url(#carClipRect)">
-                  <rect id="carSolidFill" x="0" y="0" width="360" height="228" fill="#3b82f6" />
+                  <rect x="0" y="0" width="360" height="228" fill="url(#carMultiGrad)" />
                 </g>
               </g>
 
-              <!-- Contorno do carro -->
               <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="206" y="14" width="18" height="24" rx="2" stroke-width="3" />
                 <path d="M204 14h22" stroke-width="5" />
                 <rect x="184" y="38" width="58" height="72" rx="8" stroke-width="3.2" />
                 <path d="M184 52h58" stroke-width="2.4" />
                 <rect x="196" y="62" width="34" height="40" rx="5" stroke-width="2" />
-
                 <circle cx="155" cy="44" r="21" stroke-width="3" />
                 <path d="M155 23 C145 33, 145 55, 155 65" stroke-width="2" />
                 <path d="M155 23 C165 33, 165 55, 155 65" stroke-width="2" />
                 <path d="M135 44 C146 38, 164 38, 175 44" stroke-width="2" />
-
                 <path d="M98 66 V59 Q98 54 104 54 H134 Q140 54 140 59 V66" stroke-width="3" />
                 <rect x="74" y="66" width="90" height="46" rx="8" stroke-width="3.2" />
                 <line x1="94" y1="66" x2="94" y2="112" stroke-width="2.6" />
                 <line x1="144" y1="66" x2="144" y2="112" stroke-width="2.6" />
-
                 <path d="M168 86 V81 H190 V86" stroke-width="2.6" />
                 <rect x="156" y="86" width="46" height="28" rx="5" stroke-width="2.6" />
-
                 <path d="M24 114 Q170 120 318 96 Q240 122 36 121 Z" stroke-width="2.6" fill="currentColor" opacity="0.9" />
-                <path d="M46 119 C42 128, 34 134, 28 134 C34 136, 48 131, 56 120 Z" fill="currentColor" />
-
+                <path d="M46 119 C42 128, 34 134, 28 134 C 34 136, 48 131, 56 120 Z" fill="currentColor" />
                 <path d="M20 198 C12 184, 10 162, 24 148 C34 139, 48 135, 58 133 C72 114, 98 112, 138 112 L198 112 C226 112, 248 122, 260 144 C290 147, 326 154, 340 168 C348 176, 350 188, 344 198 L20 198 Z" stroke-width="3.6" />
-
                 <path d="M84 152 C88 132, 98 126, 120 126 H152 V152 Z" stroke-width="2.4" />
                 <path d="M162 126 H214 C228 126, 238 136, 244 152 H162 Z" stroke-width="2.4" />
                 <line x1="157" y1="122" x2="157" y2="198" stroke-width="2.8" />
                 <rect x="132" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
                 <rect x="163" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
-
                 <circle cx="94" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
                 <circle cx="94" cy="198" r="18" stroke-width="2" />
                 <circle cx="94" cy="198" r="10" fill="currentColor" />
-
                 <circle cx="294" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
                 <circle cx="294" cy="198" r="18" stroke-width="2" />
                 <circle cx="294" cy="198" r="10" fill="currentColor" />
               </g>
 
-              <!-- Porcentagem dentro do carro -->
-              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="24" fill="#ffffff" stroke="rgba(0,0,0,0.65)" stroke-width="4" paint-order="stroke">0%</text>
+              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="24" fill="#ffffff" stroke="rgba(0,0,0,0.75)" stroke-width="4" paint-order="stroke">0%</text>
             </svg>
             <div id="overGoalBadge" class="over-badge hidden">Meta ultrapassada!</div>
           </div>
@@ -397,7 +411,7 @@
         <!-- ABA 2: VISÃO GERAL -->
         <section id="geralView" class="hidden">
           <div class="row" style="justify-content:space-between;">
-            <span class="kpi-label" style="color:var(--muted);">Contagem regressiva</span>
+            <span class="kpi-label" style="color:var(--hud-amber);">Contagem regressiva</span>
             <span style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="targetDateLabel"></span>
           </div>
           <div class="countdown-big">
@@ -407,23 +421,27 @@
           </div>
 
           <div style="margin-top:16px;">
-            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
               <strong id="familyTotal" style="font-family:var(--mono); font-size:20px;">R$ 0,00</strong>
-              <span id="familyGoalLabel" style="font-size:12px; color:var(--muted);"></span>
+              <span id="familyGoalLabel" style="font-family:var(--mono); font-size:12px; color:var(--muted);"></span>
             </div>
-            <div class="cod-track">
-              <div class="cod-fill" id="familyBar" style="width:0%; background:#3b82f6;"></div>
-              <div class="cod-ticks"></div>
+            <div class="hud-track">
+              <div class="hud-fill-wrap" id="familyBarWrap" style="width:0%;">
+                <div class="hud-blade" id="familyBar"></div>
+                <div class="cut-flash" id="familyFlash"></div>
+                <div class="trail-sparks" id="familySparks"></div>
+              </div>
+              <div class="hud-ticks"></div>
             </div>
           </div>
 
           <div class="rank-wrap">
-            <div class="kpi-label" style="color:var(--muted); margin-bottom:6px;">Corrida da Meta</div>
+            <div class="kpi-label" style="color:var(--hud-amber); margin-bottom:6px;">Corrida da Meta</div>
             <div id="rankingList"></div>
           </div>
 
           <div class="chart-wrap">
-            <div class="kpi-label" style="color:var(--muted); margin-bottom:8px;">Contribuição por participante</div>
+            <div class="kpi-label" style="color:var(--hud-amber); margin-bottom:8px;">Contribuição por operador</div>
             <svg id="pieChartSvg" viewBox="0 0 220 220" width="180" height="180"></svg>
             <div id="chartLegend" class="chart-legend"></div>
           </div>
@@ -432,7 +450,7 @@
         <!-- ABA 3: ADMIN -->
         <section id="adminView" class="hidden">
           <div class="card">
-            <div class="kpi-label" style="color:var(--muted);">Configurações do Passeio Chic</div>
+            <div class="kpi-label" style="color:var(--hud-amber);">Configurações da operação</div>
             <label style="font-size:12px; color:var(--muted);">Meta total (R$)</label>
             <input type="number" id="cfgGoal" />
             <label style="font-size:12px; color:var(--muted);">Data da viagem</label>
@@ -440,14 +458,14 @@
             <label style="font-size:12px; color:var(--muted);">Chave Pix fixa (PicPay PF)</label>
             <input type="text" id="cfgPixKey" />
             <label style="font-size:12px; color:var(--muted);">Nome do recebedor (BR Code)</label>
-            <input type="text" id="cfgMerchantName" placeholder="Ex: JOAO P OLIVEIRA" />
+            <input type="text" id="cfgMerchantName" />
             <label style="font-size:12px; color:var(--muted);">Cidade (BR Code)</label>
-            <input type="text" id="cfgMerchantCity" placeholder="Ex: SAO PAULO" />
+            <input type="text" id="cfgMerchantCity" />
             <button class="primary" id="saveCfgBtn" style="width:100%; margin-top:10px;">Salvar configurações</button>
           </div>
 
           <div class="card">
-            <div class="kpi-label" style="color:var(--muted);">Participantes</div>
+            <div class="kpi-label" style="color:var(--hud-amber);">Participantes</div>
             <input type="text" id="newName" placeholder="Nome curto" />
             <input type="text" id="newFullName" placeholder="Nome completo" />
             <input type="date" id="newBirth" />
@@ -456,7 +474,7 @@
           </div>
 
           <div class="card">
-            <div class="kpi-label" style="color:var(--muted);">Comprovantes e histórico geral</div>
+            <div class="kpi-label" style="color:var(--hud-amber);">Comprovantes e histórico geral</div>
             <div id="adminPayments"></div>
           </div>
         </section>
@@ -525,25 +543,45 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURAÇÕES (sem upload de ficheiro/foto) -->
+  <!-- MODAL CONFIGURAÇÕES COM ABA PERFIL -->
   <div class="modal-bg" id="cfgModal">
     <div class="modal">
       <h3 style="margin:0 0 10px;">Configurações</h3>
-      <div class="stack">
-        <button id="toggleThemeBtn">Alternar tema claro / escuro</button>
-        <button id="openTransfersBtn">Meu histórico de transferências</button>
-        <button class="danger" id="logoutBtn">Sair do perfil</button>
-        <button id="closeCfgBtn">Fechar</button>
+      <div class="cfg-tabs">
+        <button class="cfg-tab active" data-cfg="perfil">Perfil</button>
+        <button class="cfg-tab" data-cfg="sistema">Sistema</button>
       </div>
-      <div id="transfersBox" class="box hidden" style="margin-top:10px;"></div>
+
+      <div id="cfgPerfilPanel">
+        <div class="row" style="gap:12px; margin-bottom:10px;">
+          <div id="profileAvatarPreview"></div>
+          <div>
+            <strong id="profileFullName" style="display:block;"></strong>
+            <small id="profileRole" style="color:var(--muted);"></small>
+          </div>
+        </div>
+        <label style="font-size:12px; color:var(--muted);">Foto de perfil</label>
+        <input type="file" id="profilePhotoInput" accept="image/*" />
+      </div>
+
+      <div id="cfgSistemaPanel" class="hidden">
+        <div class="stack">
+          <button id="toggleThemeBtn">Alternar tema claro / escuro</button>
+          <button id="openTransfersBtn">Meu histórico de transferências</button>
+          <button class="danger" id="logoutBtn">Sair do perfil</button>
+        </div>
+        <div id="transfersBox" class="box hidden" style="margin-top:10px;"></div>
+      </div>
+
+      <button id="closeCfgBtn" style="width:100%; margin-top:12px;">Fechar</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_KEY = 'passeio_chic_v1';
-    const DEV_KEY = 'passeio_chic_user_v1';
+    const DB_KEY = 'passeio_chic_v2';
+    const DEV_KEY = 'passeio_chic_user_v2';
 
     const seed = {
       config: {
@@ -554,9 +592,9 @@
         merchantCity: 'SAO PAULO'
       },
       members: [
-        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', birth: '1998-02-19', pin: '1902', firstAccess: true, isAdmin: true },
-        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', birth: '1972-05-27', pin: '2705', firstAccess: true, isAdmin: false },
-        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', birth: '2004-11-03', pin: '0311', firstAccess: true, isAdmin: false }
+        { id: 'u1', name: 'João', fullName: 'João Pedro Oliveira', birth: '1998-02-19', pin: '1902', firstAccess: true, isAdmin: true, photo: '' },
+        { id: 'u2', name: 'Tia Marta', fullName: 'Marta Regina Souza', birth: '1972-05-27', pin: '2705', firstAccess: true, isAdmin: false, photo: '' },
+        { id: 'u3', name: 'Prima Bia', fullName: 'Beatriz Souza Lima', birth: '2004-11-03', pin: '0311', firstAccess: true, isAdmin: false, photo: '' }
       ],
       payments: [],
       usedProofHashes: []
@@ -577,18 +615,31 @@
       clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600);
     };
 
-    // Escala de cores solicitada: até 20% azul, até 35% verde, até 50% amarelo, até 60% laranja, até 80% vermelho, até 100%+ roxo
     function progressColor(pct) {
-      if (pct <= 20) return '#3b82f6'; // azul
-      if (pct <= 35) return '#22c55e'; // verde
-      if (pct <= 50) return '#eab308'; // amarelo
-      if (pct <= 60) return '#f97316'; // laranja
-      if (pct <= 80) return '#ef4444'; // vermelho
-      return '#a855f7';                // roxo
+      if (pct <= 20) return '#3b82f6';
+      if (pct <= 35) return '#22c55e';
+      if (pct <= 50) return '#eab308';
+      if (pct <= 60) return '#f97316';
+      if (pct <= 80) return '#ef4444';
+      return '#a855f7';
     }
 
-    function avatarHtml(m, small = false) {
-      const cls = small ? 'avatar avatar-sm' : 'avatar';
+    function sparksHtml(color, count = 6) {
+      if (!count) return '';
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const dy = ((i % 2 === 0 ? -1 : 1) * (5 + i * 3));
+        const dx = -(18 + (i * 7));
+        const ang = (dy * 0.65).toFixed(1);
+        const dur = (0.34 + (i % 3) * 0.11).toFixed(2) + 's';
+        out += `<span class="sp" style="--sp-c:${color}; --dx:${dx}px; --dy:${dy}px; --ang:${ang}deg; --dur:${dur}; animation-delay:${(i * 0.07).toFixed(2)}s;"></span>`;
+      }
+      return out;
+    }
+
+    function avatarHtml(m, size = 'sm') {
+      const cls = size === 'lg' ? 'avatar avatar-lg' : 'avatar avatar-sm';
+      if (m.photo) return `<img class="${cls}" src="${m.photo}" alt="${m.name}" />`;
       return `<span class="${cls}">${(m.name || '?').slice(0, 1).toUpperCase()}</span>`;
     }
 
@@ -692,7 +743,7 @@
       db.members.forEach(m => {
         const btn = document.createElement('button');
         btn.className = 'member-row' + (selectedLoginId === m.id ? ' selected' : '');
-        btn.innerHTML = `<span class="row">${avatarHtml(m, true)}<strong>${m.name}</strong></span><span class="pill">${m.firstAccess ? 'DDMM' : 'PIN'}</span>`;
+        btn.innerHTML = `<span class="row">${avatarHtml(m, 'sm')}<strong>${m.name}</strong></span><span class="pill">${m.firstAccess ? 'DDMM' : 'PIN'}</span>`;
         btn.onclick = () => {
           selectedLoginId = m.id;
           renderAuth();
@@ -761,33 +812,30 @@
       const rawPct = (bal / Math.max(1, goal)) * 100;
       const pct = Math.min(100, rawPct);
       const monthly = Math.max(0, goal - bal) / monthsRemainingForCalc();
-      const color = progressColor(rawPct);
 
       document.getElementById('myBalance').textContent = fmt(bal);
       document.getElementById('myMonthly').textContent = fmt(monthly);
       document.getElementById('myGoalText').textContent = fmt(goal);
 
       document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 360));
-      document.getElementById('carSolidFill').setAttribute('fill', color);
       document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
       document.getElementById('overGoalBadge').classList.toggle('hidden', rawPct <= 100);
     }
 
-    // Gráfico de rosca SVG na Visão Geral
     function renderPieChart(sorted) {
       const svg = document.getElementById('pieChartSvg');
       const leg = document.getElementById('chartLegend');
       const total = sorted.reduce((s, x) => s + x.bal, 0);
-      const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#f97316', '#ec4899'];
+      const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#f97316'];
 
       if (total <= 0) {
-        svg.innerHTML = `<circle cx="110" cy="110" r="80" fill="none" stroke="var(--line)" stroke-width="26" />
-          <text x="110" y="114" text-anchor="middle" fill="var(--muted)" font-size="13" font-family="ui-monospace, monospace">Sem saldo</text>`;
+        svg.innerHTML = `<circle cx="110" cy="110" r="78" fill="none" stroke="var(--line)" stroke-width="24" />
+          <text x="110" y="114" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="ui-monospace, monospace">SEM SALDO</text>`;
         leg.innerHTML = '';
         return;
       }
 
-      const r = 80;
+      const r = 78;
       const circ = 2 * Math.PI * r;
       let offset = 0;
       let circles = '';
@@ -798,18 +846,18 @@
         const color = palette[idx % palette.length];
         const frac = item.bal / total;
         const len = frac * circ;
-        circles += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="26"
+        circles += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="24"
           stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 110 110)" />`;
         offset += len;
         legendHtml += `<span class="leg-item"><span class="leg-dot" style="background:${color};"></span>${item.m.name} (${(frac * 100).toFixed(0)}%)</span>`;
       });
 
-      svg.innerHTML = circles + `<text x="110" y="106" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">TOTAL</text>
+      svg.innerHTML = circles + `<text x="110" y="106" text-anchor="middle" fill="var(--hud-amber)" font-size="10" font-weight="800">TOTAL</text>
         <text x="110" y="122" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="ui-monospace, monospace">${fmt(total)}</text>`;
       leg.innerHTML = legendHtml;
     }
 
-    // FLUXO PIX (permite adicionar para outra pessoa mesmo se já ultrapassou a própria meta)
+    // FLUXO PIX
     function currentCartTotal() {
       const own = Math.max(0, Number(document.getElementById('pixOwnAmount').value || 0));
       const thirds = thirdItems.reduce((s, x) => s + Number(x.amount || 0), 0);
@@ -943,7 +991,7 @@
         toast('Divergência ou repetição: enviado para conferência do Admin.');
       } else if (isPdfOrImage) {
         draftPix.status = 'REVIEW_NEEDED';
-        toast('Comprovante recebido para conferência de data e valor.');
+        toast('Comprovante recebido para conferência.');
       } else {
         db.usedProofHashes.push(fileHash);
         draftPix.status = 'PAID';
@@ -967,10 +1015,16 @@
       const famColor = progressColor(rawFamPct);
 
       document.getElementById('familyTotal').textContent = fmt(total);
-      document.getElementById('familyGoalLabel').textContent = `Meta: ${fmt(db.config.goal)} (${rawFamPct.toFixed(0)}%)`;
-      const fb = document.getElementById('familyBar');
-      fb.style.width = famPct + '%';
-      fb.style.backgroundColor = famColor;
+      document.getElementById('familyGoalLabel').textContent = `META: ${fmt(db.config.goal)} (${rawFamPct.toFixed(0)}%)`;
+
+      const fWrap = document.getElementById('familyBarWrap');
+      const fBar = document.getElementById('familyBar');
+      const fFlash = document.getElementById('familyFlash');
+      const fSparks = document.getElementById('familySparks');
+      fWrap.style.width = famPct + '%';
+      fBar.style.backgroundColor = famColor;
+      fFlash.style.setProperty('--sp-c', famColor);
+      fSparks.innerHTML = famPct > 0 ? sparksHtml(famColor, 8) : '';
 
       const goal = individualGoal();
       const sorted = [...db.members].map(m => {
@@ -983,23 +1037,23 @@
       const rank = document.getElementById('rankingList');
       rank.innerHTML = sorted.map(({ m, rawP, p }) => {
         const color = progressColor(rawP);
-        const statusTxt = rawP > 100 ? `Ultrapassada (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'Meta batida' : `${rawP.toFixed(0)}%`;
-        const sparks = p > 0 ? `
-          <div class="spark-emitter" style="--sp-c:${color};">
-            <span class="spark-p" style="--dx:12px; --dy:-11px;"></span>
-            <span class="spark-p p2" style="--dx:16px; --dy:4px;"></span>
-            <span class="spark-p p3" style="--dx:9px; --dy:12px;"></span>
-            <span class="spark-p p4" style="--dx:14px; --dy:-3px;"></span>
-          </div>` : '';
+        const statusTxt = rawP > 100 ? `ULTRAPASSADA (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'META BATIDA' : `${rawP.toFixed(0)}%`;
+        const cutFx = p > 0 ? `
+          <div class="cut-flash" style="--sp-c:${color};"></div>
+          <div class="trail-sparks">${sparksHtml(color, 6)}</div>` : '';
         return `<div class="rank-row">
-          ${avatarHtml(m)}
+          ${avatarHtml(m, 'sm')}
           <div class="rank-info">
             <div class="rank-top">
               <strong>${m.name}</strong>
-              <span style="font-family:var(--mono); color:${color}; font-weight:700;">${statusTxt}</span>
+              <span style="font-family:var(--mono); color:${color}; font-weight:800;">${statusTxt}</span>
             </div>
-            <div class="spark-track">
-              <div class="spark-fill" style="width:${p}%; background:${color};">${sparks}</div>
+            <div class="hud-track">
+              <div class="hud-fill-wrap" style="width:${p}%;">
+                <div class="hud-blade" style="background-color:${color};"></div>
+                ${cutFx}
+              </div>
+              <div class="hud-ticks"></div>
             </div>
           </div>
         </div>`;
@@ -1055,7 +1109,7 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Meta e configurações atualizadas!');
+      toast('Configurações salvas!');
     };
 
     document.getElementById('addMemberBtn').onclick = () => {
@@ -1066,7 +1120,7 @@
       const [, mm, dd] = birth.split('-');
       const newMember = {
         id: 'u' + Date.now(), name, fullName, birth,
-        pin: `${dd}${mm}`, firstAccess: true, isAdmin: false
+        pin: `${dd}${mm}`, firstAccess: true, isAdmin: false, photo: ''
       };
       db.members.push(newMember);
       sbInsertMember(newMember);
@@ -1077,7 +1131,7 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Participante adicionado e metas recalculadas!');
+      toast('Participante adicionado!');
     };
 
     window.removeMember = (id) => {
@@ -1089,7 +1143,7 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Removido e metas recalculadas.');
+      toast('Removido.');
     };
 
     window.approvePayment = (id) => {
@@ -1100,7 +1154,7 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Pagamento aprovado!');
+      toast('Aprovado!');
     };
 
     window.revokePayment = (id) => {
@@ -1112,15 +1166,53 @@
       renderMeta();
       renderGeral();
       renderAdmin();
-      toast('Pagamento revogado e valor retirado da meta.');
+      toast('Pagamento revogado e valor retirado.');
     };
 
-    // CONFIGURAÇÕES
+    // CONFIGURAÇÕES (Aba Perfil + Aba Sistema)
+    function renderProfileModal() {
+      const u = db.members.find(x => x.id === currentUserId);
+      if (!u) return;
+      document.getElementById('profileAvatarPreview').innerHTML = avatarHtml(u, 'lg');
+      document.getElementById('profileFullName').textContent = u.fullName;
+      document.getElementById('profileRole').textContent = u.isAdmin ? 'ADMIN // OPERADOR' : 'OPERADOR';
+    }
+
+    document.querySelectorAll('.cfg-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.cfg-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const isPerfil = btn.dataset.cfg === 'perfil';
+        document.getElementById('cfgPerfilPanel').classList.toggle('hidden', !isPerfil);
+        document.getElementById('cfgSistemaPanel').classList.toggle('hidden', isPerfil);
+      };
+    });
+
     document.getElementById('cfgBtn').onclick = () => {
       document.getElementById('transfersBox').classList.add('hidden');
+      renderProfileModal();
       document.getElementById('cfgModal').classList.add('open');
     };
     document.getElementById('closeCfgBtn').onclick = () => document.getElementById('cfgModal').classList.remove('open');
+
+    document.getElementById('profilePhotoInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const u = db.members.find(x => x.id === currentUserId);
+        if (u) {
+          u.photo = reader.result;
+          save();
+          sbUpdateMember(u);
+          renderProfileModal();
+          renderAuth();
+          renderGeral();
+          toast('Foto de perfil atualizada!');
+        }
+      };
+      reader.readAsDataURL(file);
+    };
 
     document.getElementById('toggleThemeBtn').onclick = () => {
       const html = document.documentElement;
@@ -1207,7 +1299,8 @@
             birth: m.data_nascimento,
             pin: m.pin_hash,
             firstAccess: Boolean(m.primeiro_acesso),
-            isAdmin: Boolean(m.is_admin)
+            isAdmin: Boolean(m.is_admin),
+            photo: m.foto_url || ''
           }));
         }
 
@@ -1271,7 +1364,8 @@
             data_nascimento: m.birth,
             pin_hash: m.pin,
             primeiro_acesso: m.firstAccess,
-            is_admin: m.isAdmin
+            is_admin: m.isAdmin,
+            foto_url: m.photo || null
           })
         });
         if (rows && rows[0]) {
@@ -1289,7 +1383,8 @@
           method: 'PATCH',
           body: JSON.stringify({
             pin_hash: m.pin,
-            primeiro_acesso: m.firstAccess
+            primeiro_acesso: m.firstAccess,
+            foto_url: m.photo || null
           })
         });
       } catch (err) {
