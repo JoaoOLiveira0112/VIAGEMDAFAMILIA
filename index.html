@@ -3,80 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PASSEIO CHIC // OPS 2027</title>
+  <title>PASSEIO CHIC // OPERAÇÃO 2027</title>
   <style>
     :root {
       --bg: #070b12;
-      --bg-elev: #0c121e;
-      --panel: #101827;
-      --panel-2: #151f31;
-      --line: #23324a;
-      --text: #eef4fc;
-      --muted: #8497b3;
-      --amber: #f59e0b;
+      --bg-grid: rgba(56, 189, 248, 0.045);
+      --panel: rgba(15, 22, 36, 0.88);
+      --panel-solid: #0f1624;
+      --panel-2: rgba(22, 32, 52, 0.92);
+      --line: rgba(56, 189, 248, 0.16);
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #8b9db8;
       --cyan: #38bdf8;
       --emerald: #00e5a0;
+      --amber: #f59e0b;
       --violet: #a855f7;
       --danger: #ef4444;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     html[data-theme="light"] {
-      --bg: #e9eff7;
-      --bg-elev: #f4f7fb;
-      --panel: #ffffff;
-      --panel-2: #edf2f8;
-      --line: #cbd5e1;
+      --bg: #eaf0f8;
+      --bg-grid: rgba(15, 23, 42, 0.04);
+      --panel: rgba(255, 255, 255, 0.94);
+      --panel-solid: #ffffff;
+      --panel-2: #edf2f9;
+      --line: rgba(15, 23, 42, 0.14);
+      --line-soft: rgba(15, 23, 42, 0.1);
       --text: #0f172a;
       --muted: #475569;
-      --amber: #d97706;
-      --cyan: #0284c7;
-      --emerald: #059669;
-      --violet: #7e22ce;
-      --danger: #dc2626;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       font-family: var(--sans);
-      background:
-        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.11), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.08), transparent 40%),
-        var(--bg);
       color: var(--text);
       min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.14), transparent 52%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.12), transparent 40%),
+        radial-gradient(circle at 15% 75%, rgba(0, 229, 160, 0.08), transparent 42%);
+      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
     }
 
     .app {
-      max-width: 520px;
+      max-width: 460px;
       margin: 0 auto;
-      padding: 14px 14px 104px;
+      padding: 16px 14px 106px;
+      position: relative;
     }
 
-    /* Topo limpo (sem menu de abas superior) */
+    /* TOPO LIMPO — SEM MENU DE ABAS */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 2px 14px;
-    }
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      margin-bottom: 14px;
     }
     .brand-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       line-height: 1;
     }
     .brand-sub {
+      display: inline-block;
+      margin-top: 5px;
       font-family: var(--mono);
       font-size: 10px;
+      font-weight: 700;
       color: var(--amber);
       letter-spacing: 1.2px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
     }
     .top-avatar-btn {
       width: 42px;
@@ -84,189 +110,191 @@
       padding: 0;
       border-radius: 50%;
       border: 2px solid var(--amber);
-      background: var(--panel);
-      cursor: pointer;
+      background: var(--panel-solid);
       overflow: hidden;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       color: var(--text);
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
     }
     .top-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Cards glassmorphism */
+    /* CARDS GLASS */
     .card {
       background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     }
 
+    /* 3 KPI CARDS */
     .kpi-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
-    .kpi-cell {
+    .kpi-card {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 11px 8px;
       text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
     .kpi-lbl {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.7px;
     }
-    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; }
     .kpi-val {
       font-family: var(--mono);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       margin-top: 6px;
       white-space: nowrap;
     }
 
-    /* Palco do carro com fumaça saindo da ponta da barra */
+    /* PALCO DO CARRO NEON (FIEL AO MOCKUP) */
     .car-stage {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0 8px;
-      overflow: hidden;
+      padding: 10px 0 8px;
+      text-align: center;
     }
-    .car-svg-wrap {
+    .car-wrap {
       position: relative;
       width: 100%;
-      max-width: 350px;
+      max-width: 390px;
+      margin: 0 auto;
     }
-    .car-smoke-emitter {
+    .car-glow-bg {
+      position: absolute;
+      inset: 14% 8% 12% 8%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.20), rgba(168, 85, 247, 0.14), transparent 72%);
+      filter: blur(24px);
+      pointer-events: none;
+    }
+    /* Fumaça exatamente na ponta do preenchimento */
+    .smoke-emitter {
       position: absolute;
       top: 56%;
       left: 0%;
       width: 0;
       height: 0;
       pointer-events: none;
-      transition: left 0.55s cubic-bezier(.22,1,.36,1);
-      z-index: 3;
+      transition: left 0.6s cubic-bezier(.22,1,.36,1);
+      z-index: 4;
     }
-    .smoke-puff {
+    .puff {
       position: absolute;
       left: 0;
       top: 0;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(226,232,240,0.72) 0%, rgba(148,163,184,0.35) 55%, transparent 78%);
-      filter: blur(2.5px);
-      animation: smokeDrift var(--dur, 1.5s) infinite ease-out;
+      background: radial-gradient(circle, rgba(241,245,249,0.78) 0%, rgba(148,163,184,0.34) 55%, transparent 80%);
+      filter: blur(3px);
+      animation: puffOut var(--dur, 1.4s) infinite ease-out;
       animation-delay: var(--delay, 0s);
     }
-    @keyframes smokeDrift {
-      0% { transform: translate(-4px, -6px) scale(0.55); opacity: 0.85; }
-      100% { transform: translate(var(--dx, -48px), var(--dy, -24px)) scale(var(--sc, 2.3)); opacity: 0; }
+    @keyframes puffOut {
+      0% { transform: translate(-2px, -8px) scale(0.5); opacity: 0.88; }
+      100% { transform: translate(var(--dx, -52px), var(--dy, -22px)) scale(var(--sc, 2.4)); opacity: 0; }
     }
     .car-sub {
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-      text-align: center;
-    }
-    .over-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(168,85,247,0.18);
-      border: 1px solid #a855f7;
-      color: #d8b4fe;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-
-    /* Countdown */
-    .cd-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .cd-box {
-      background: var(--bg-elev);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-    .cd-num {
-      font-family: var(--mono);
-      font-size: 24px;
-      font-weight: 900;
       color: var(--text);
-      line-height: 1;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
     }
-    .cd-lbl {
+    .car-op-tag {
+      display: inline-block;
+      margin-top: 7px;
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: 10px;
+      font-weight: 800;
       color: var(--amber);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-top: 4px;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.9px;
     }
 
-    /* Barra coletiva tática */
-    .hud-track {
+    /* META COLETIVA */
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .cd-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(7, 11, 18, 0.7);
+      border: 1px solid var(--line-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.7px;
+    }
+    .seg-track {
       position: relative;
       width: 100%;
-      height: 18px;
-      background: rgba(5, 8, 13, 0.72);
-      border: 1px solid var(--line);
+      height: 16px;
       border-radius: 6px;
+      background: rgba(5, 8, 14, 0.85);
+      border: 1px solid var(--line);
       overflow: hidden;
     }
-    html[data-theme="light"] .hud-track { background: #cbd5e1; }
-    .hud-fill {
+    .seg-fill {
       height: 100%;
-      min-width: 0%;
-      transition: width 0.5s cubic-bezier(.22,1,.36,1);
-      background-image: repeating-linear-gradient(
-        -55deg,
-        rgba(255,255,255,0.18) 0px,
-        rgba(255,255,255,0.18) 5px,
-        transparent 5px,
-        transparent 12px
-      );
+      width: 0%;
+      transition: width 0.55s cubic-bezier(.22,1,.36,1);
+      background: linear-gradient(90deg, #38bdf8, #00e5a0, #f59e0b);
+      -webkit-mask-image: repeating-linear-gradient(90deg, #000 0px, #000 8px, transparent 8px, transparent 11px);
+      mask-image: repeating-linear-gradient(90deg, #000 0px, #000 8px, transparent 8px, transparent 11px);
     }
 
-    /* Ranking sem flecha, apenas barra + faísca */
-    .rank-item {
+    /* RANKING — CORRIDA DA META (BARRAS NEON + FAÍSCAS, SEM FLECHA) */
+    .rank-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rank-hero-pct {
+      font-family: var(--mono);
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+    .rank-card {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 15px;
+      padding: 13px;
       margin-bottom: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
     }
-    .rank-head {
+    .rank-top {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
     .rank-pos {
       font-family: var(--mono);
@@ -278,30 +306,35 @@
       flex-shrink: 0;
     }
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: cover;
-      background: #1d2a42;
-      color: #fff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
+      font-weight: 900;
+      font-size: 15px;
+      background: #17233a;
+      color: #fff;
+      border: 2px solid var(--amber);
       flex-shrink: 0;
-      border: 2px solid var(--line);
     }
-    .avatar-lg {
-      width: 72px;
-      height: 72px;
-      font-size: 26px;
-      border-width: 2.5px;
+    .avatar-lg { width: 68px; height: 68px; font-size: 24px; border-width: 2.5px; }
+    .color-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid currentColor;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
-    .rank-bar-track {
+    .rank-bar-bg {
       position: relative;
       width: 100%;
-      height: 12px;
+      height: 10px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.14);
       overflow: visible;
@@ -310,7 +343,7 @@
       position: relative;
       height: 100%;
       border-radius: 999px;
-      transition: width 0.5s ease;
+      transition: width 0.55s ease;
     }
     .spark-emitter {
       position: absolute;
@@ -324,20 +357,20 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 7px;
+      width: 9px;
       height: 2px;
       border-radius: 2px;
-      background: linear-gradient(90deg, transparent, #fff, var(--sp-c, #facc15));
-      box-shadow: 0 0 8px var(--sp-c, #facc15);
-      animation: sparkBack var(--dur, 0.45s) infinite linear;
+      background: linear-gradient(90deg, transparent, #fff, var(--sc, #facc15));
+      box-shadow: 0 0 8px var(--sc, #facc15);
+      animation: sparkFly var(--dur, 0.45s) infinite linear;
       animation-delay: var(--delay, 0s);
     }
-    @keyframes sparkBack {
+    @keyframes sparkFly {
       0% { transform: translate(0, 0) rotate(var(--ang, 0deg)) scaleX(1); opacity: 1; }
-      100% { transform: translate(var(--dx, -26px), var(--dy, -10px)) rotate(var(--ang, 0deg)) scaleX(0.2); opacity: 0; }
+      100% { transform: translate(var(--dx, -28px), var(--dy, -10px)) rotate(var(--ang, 0deg)) scaleX(0.2); opacity: 0; }
     }
 
-    /* Botões e inputs */
+    /* INPUTS & BOTÕES */
     button {
       font-family: var(--sans);
       font-size: 13px;
@@ -349,39 +382,25 @@
       border-radius: 10px;
       cursor: pointer;
     }
-    button.primary {
-      background: var(--emerald);
-      color: #03150e;
-      border-color: transparent;
-    }
-    button.amber {
-      background: var(--amber);
-      color: #160d00;
-      border-color: transparent;
-    }
-    button.danger {
-      background: rgba(239,68,68,0.12);
-      color: #fca5a5;
-      border-color: rgba(239,68,68,0.45);
-    }
-    button.ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-    }
+    button.primary { background: var(--emerald); color: #02140d; border-color: transparent; }
+    button.amber { background: var(--amber); color: #160d00; border-color: transparent; }
+    button.danger { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     input, select {
       width: 100%;
-      background: var(--bg-elev);
+      background: rgba(7, 11, 18, 0.8);
       color: var(--text);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-soft);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
-      margin-top: 6px;
+      margin-top: 5px;
     }
+    html[data-theme="light"] input, html[data-theme="light"] select { background: #f1f5f9; }
     label.field-lbl {
       display: block;
-      font-size: 11px;
+      font-family: var(--mono);
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
@@ -389,50 +408,72 @@
       margin-top: 10px;
     }
 
-    /* Seletor de cores do perfil */
-    .color-grid {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .color-swatch {
+    /* SELETOR DE CORES */
+    .color-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 9px; }
+    .swatch {
       width: 34px;
       height: 34px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 2px solid transparent;
-      cursor: pointer;
       padding: 0;
+      cursor: pointer;
     }
-    .color-swatch.active {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 2px var(--amber);
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--cyan), 0 0 12px currentColor;
       transform: scale(1.06);
     }
 
-    /* Menu inferior flutuante com '+' grande central */
+    /* PILLS */
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line-soft);
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .pill.ok { color: var(--emerald); border-color: rgba(0,229,160,0.45); background: rgba(0,229,160,0.1); }
+    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
+    .pill.rev { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.1); }
+
+    .list-item {
+      border-bottom: 1px solid var(--line-soft);
+      padding: 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* BARRA INFERIOR FIXA COM '+' GRANDE GLOW NO CENTRO */
     .bottom-nav {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
       bottom: 10px;
-      width: calc(100% - 20px);
-      max-width: 492px;
-      height: 64px;
-      background: rgba(16, 24, 39, 0.94);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--line);
-      border-radius: 20px;
+      width: calc(100% - 18px);
+      max-width: 444px;
+      height: 66px;
+      background: rgba(11, 17, 29, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 22px;
       display: grid;
-      grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+      grid-template-columns: 1fr 1fr 82px 1fr 1fr;
       align-items: center;
       padding: 0 6px;
       z-index: 40;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
-    html[data-theme="light"] .bottom-nav {
-      background: rgba(255, 255, 255, 0.95);
-    }
+    html[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.95); }
     .nav-btn {
       background: transparent;
       border: none;
@@ -447,72 +488,52 @@
       padding: 6px 2px;
       border-radius: 12px;
     }
-    .nav-btn.active {
-      color: var(--amber);
-    }
     .nav-btn svg { width: 20px; height: 20px; }
-    .fab-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    .nav-btn.active { color: var(--cyan); }
+    .nav-btn.active-amber { color: var(--amber); }
+    .fab-slot {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
       height: 100%;
+      padding-bottom: 6px;
     }
     .fab-plus {
       position: absolute;
-      top: -22px;
-      width: 60px;
-      height: 60px;
+      top: -24px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      border: 3px solid var(--panel);
-      background: linear-gradient(135deg, #00e5a0, #38bdf8);
-      color: #041510;
-      font-size: 32px;
-      font-weight: 900;
+      border: 2.5px solid #00e5a0;
+      background: radial-gradient(circle at 30% 30%, #10322b, #081817);
+      color: #00e5a0;
+      font-size: 34px;
+      font-weight: 300;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 229, 160, 0.42);
       padding: 0;
+      box-shadow: 0 0 0 4px rgba(0, 229, 160, 0.14), 0 0 24px rgba(0, 229, 160, 0.45);
     }
-    .fab-plus:active { transform: scale(0.95); }
-
-    /* Pills & listas */
-    .pill {
-      display: inline-block;
+    .fab-lbl {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 8.5px;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
       color: var(--muted);
       letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
-    .pill.ok { color: var(--emerald); border-color: rgba(0,229,160,0.45); background: rgba(0,229,160,0.08); }
-    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
-    .pill.rev { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
 
-    .list-item {
-      border-bottom: 1px solid var(--line);
-      padding: 10px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-    }
-    .list-item:last-child { border-bottom: none; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .hidden { display: none !important; }
-
-    /* Modais */
+    /* MODAIS */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.74);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -522,258 +543,294 @@
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       max-height: 88vh;
       overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       border-radius: 18px;
       padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     .box {
-      background: var(--bg-elev);
+      background: rgba(7, 11, 18, 0.65);
       border: 1px dashed var(--line);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       margin-top: 10px;
       font-size: 13px;
+    }
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip-btn {
+      padding: 8px 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      border-radius: 8px;
+      background: var(--panel-2);
     }
     .qr-box {
       display: flex;
       justify-content: center;
-      align-items: center;
       background: #fff;
       padding: 10px;
       border-radius: 12px;
       margin-top: 10px;
     }
-    .toast {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--panel);
-      border: 1px solid var(--emerald);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-      z-index: 80;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
-      max-width: 90%;
-      text-align: center;
-    }
-    .member-select-btn {
+    .member-btn {
       width: 100%;
       text-align: left;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 12px;
-      background: var(--bg-elev);
-      border: 1px solid var(--line);
+      background: rgba(7, 11, 18, 0.6);
+      border: 1px solid var(--line-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
     }
-    .member-select-btn.selected { border-color: var(--amber); }
+    .member-btn.selected { border-color: var(--amber); }
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--panel-solid);
+      border: 1px solid var(--emerald);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+      z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      max-width: 90%;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- TOPO LIMPO -->
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-title">PASSEIO CHIC</span>
+      <div>
+        <div class="brand-title">PASSEIO CHIC</div>
         <span class="brand-sub">[ OPERAÇÃO 2027 ]</span>
       </div>
-      <button id="topAvatarBtn" class="top-avatar-btn hidden" title="Abrir Perfil"></button>
+      <div class="top-actions hidden" id="topActions">
+        <button class="icon-circle-btn" id="quickThemeBtn" title="Tema claro/escuro">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="top-avatar-btn" id="topAvatarBtn" title="Abrir Perfil"></button>
+      </div>
     </header>
 
-    <!-- TELA DE LOGIN -->
+    <!-- LOGIN -->
     <section id="authView" class="card">
       <span class="pill warn">QUEM É VOCÊ?</span>
       <p style="color:var(--muted); font-size:13px; margin:8px 0 12px;">
-        Escolha seu perfil para entrar. PIN inicial: 4 dígitos do nascimento (DDMM).
+        Escolha seu perfil para entrar. PIN inicial: DDMM do nascimento.
       </p>
       <div id="memberList"></div>
       <div id="loginBox" class="box hidden">
         <strong id="loginTitle"></strong>
         <label class="field-lbl">Login / Usuário (opcional)</label>
         <input type="text" id="loginUserInput" placeholder="Seu login ou deixe em branco" />
-        <label class="field-lbl">PIN / Senha (4 dígitos)</label>
-        <input type="password" id="pinInput" maxlength="12" placeholder="Ex: 1902" />
-        <button class="primary" id="loginBtn" style="width:100%; margin-top:12px;">Entrar</button>
+        <label class="field-lbl">PIN / Senha</label>
+        <input type="password" id="pinInput" maxlength="12" placeholder="Ex: 0112" />
+        <button class="primary" id="loginBtn" style="width:100%; margin-top:12px;">Entrar na Operação</button>
       </div>
     </section>
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main id="mainShell" class="hidden">
 
-      <!-- TELA 1: INÍCIO (MINHA META + CARRO COM FUMAÇA + META COLETIVA) -->
+      <!-- TELA 1: INÍCIO (IDÊNTICA À IMAGEM 1) -->
       <section id="homeView">
         <div class="kpi-grid-3">
-          <div class="kpi-cell">
+          <div class="kpi-card">
             <div class="kpi-lbl" style="color:var(--cyan);"><span class="kpi-dot" style="background:var(--cyan);"></span>Saldo</div>
             <div class="kpi-val" id="myBalance">R$ 0,00</div>
           </div>
-          <div class="kpi-cell">
+          <div class="kpi-card">
             <div class="kpi-lbl" style="color:var(--amber);"><span class="kpi-dot" style="background:var(--amber);"></span>Mensal</div>
             <div class="kpi-val" id="myMonthly">R$ 0,00</div>
           </div>
-          <div class="kpi-cell">
+          <div class="kpi-card">
             <div class="kpi-lbl" style="color:var(--violet);"><span class="kpi-dot" style="background:var(--violet);"></span>Sua Meta</div>
             <div class="kpi-val" id="myGoalText">R$ 0,00</div>
           </div>
         </div>
 
         <div class="card car-stage">
-          <div class="car-svg-wrap">
-            <!-- Fumaça saindo exatamente da ponta da barra do carro -->
-            <div class="car-smoke-emitter" id="carSmokeEmitter" style="left:0%;">
-              <span class="smoke-puff" style="--dx:-44px; --dy:-22px; --sc:2.1; --dur:1.3s; --delay:0s;"></span>
-              <span class="smoke-puff" style="--dx:-56px; --dy:-8px; --sc:2.5; --dur:1.6s; --delay:0.35s;"></span>
-              <span class="smoke-puff" style="--dx:-36px; --dy:-32px; --sc:1.8; --dur:1.2s; --delay:0.7s;"></span>
-              <span class="smoke-puff" style="--dx:-62px; --dy:-18px; --sc:2.4; --dur:1.8s; --delay:1.0s;"></span>
+          <div class="car-wrap">
+            <div class="car-glow-bg"></div>
+            <!-- Fumaça acompanhando a ponta da barra do carro -->
+            <div class="smoke-emitter" id="carSmokeEmitter" style="left:0%;">
+              <span class="puff" style="--dx:-46px; --dy:-20px; --sc:2.1; --dur:1.3s; --delay:0s;"></span>
+              <span class="puff" style="--dx:-60px; --dy:-6px; --sc:2.6; --dur:1.6s; --delay:0.3s;"></span>
+              <span class="puff" style="--dx:-38px; --dy:-34px; --sc:1.9; --dur:1.25s; --delay:0.6s;"></span>
+              <span class="puff" style="--dx:-68px; --dy:-18px; --sc:2.5; --dur:1.75s; --delay:0.95s;"></span>
             </div>
 
-            <svg viewBox="0 0 360 228" width="100%" style="display:block; height:auto;" xmlns="http://www.w3.org/2000/svg">
+            <!-- SUV NEON COM BAGAGEIRO, MALAS E GRADIENTE MULTICOR -->
+            <svg viewBox="0 0 420 245" width="100%" style="display:block; height:auto; position:relative; z-index:2;" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="carMultiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#3b82f6" />
-                  <stop offset="20%" stop-color="#22c55e" />
-                  <stop offset="35%" stop-color="#eab308" />
-                  <stop offset="50%" stop-color="#f97316" />
-                  <stop offset="65%" stop-color="#ef4444" />
-                  <stop offset="85%" stop-color="#a855f7" />
+                <linearGradient id="neonCarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="22%" stop-color="#22c55e" />
+                  <stop offset="45%" stop-color="#facc15" />
+                  <stop offset="65%" stop-color="#f97316" />
+                  <stop offset="82%" stop-color="#ef4444" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+                <linearGradient id="neonStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="30%" stop-color="#00e5a0" />
+                  <stop offset="55%" stop-color="#facc15" />
+                  <stop offset="78%" stop-color="#fb7185" />
                   <stop offset="100%" stop-color="#c084fc" />
                 </linearGradient>
-                <clipPath id="carClipRect">
-                  <rect id="carFillRect" x="0" y="0" width="0" height="228" />
+                <filter id="neonGlow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feGaussianBlur stdDeviation="3.2" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <clipPath id="suvProgressClip">
+                  <rect id="carFillRect" x="0" y="0" width="0" height="245" />
                 </clipPath>
-                <clipPath id="carSilhouette">
-                  <path d="M 20 198 C 12 184, 10 162, 24 148 C 34 139, 48 135, 58 133 C 72 114, 98 112, 138 112 L 198 112 C 226 112, 248 122, 260 144 C 290 147, 326 154, 340 168 C 348 176, 350 188, 344 198 L 20 198 Z" />
-                  <circle cx="94" cy="198" r="27" />
-                  <circle cx="294" cy="198" r="27" />
-                  <path d="M 24 114 Q 170 120 318 96 Q 240 122 36 121 Z" />
-                  <path d="M 46 119 C 42 128, 34 134, 28 134 C 34 136, 48 131, 56 120 Z" />
-                  <rect x="74" y="66" width="90" height="46" rx="8" />
-                  <circle cx="155" cy="44" r="21" />
-                  <rect x="184" y="38" width="58" height="72" rx="8" />
-                  <rect x="156" y="86" width="46" height="28" rx="5" />
+                <clipPath id="suvBodyClip">
+                  <!-- Carroceria SUV esportivo -->
+                  <path d="M 38 182 C 30 166, 30 132, 46 116 C 58 104, 88 94, 126 78 C 154 66, 206 66, 250 76 L 308 112 C 344 118, 376 128, 386 146 C 392 158, 392 174, 382 184 L 38 182 Z" />
+                  <!-- Malas no rack -->
+                  <rect x="132" y="34" width="64" height="32" rx="7" />
+                  <rect x="200" y="42" width="54" height="24" rx="5" />
+                  <!-- Rodas -->
+                  <circle cx="112" cy="184" r="34" />
+                  <circle cx="318" cy="184" r="34" />
                 </clipPath>
               </defs>
 
-              <g clip-path="url(#carSilhouette)">
-                <rect x="0" y="0" width="360" height="228" fill="rgba(143,161,189,0.14)" />
-                <g clip-path="url(#carClipRect)">
-                  <rect x="0" y="0" width="360" height="228" fill="url(#carMultiGrad)" />
+              <!-- Fundo escuro da silhueta -->
+              <g clip-path="url(#suvBodyClip)">
+                <rect x="0" y="0" width="420" height="245" fill="rgba(148, 163, 184, 0.14)" />
+                <g clip-path="url(#suvProgressClip)">
+                  <rect x="0" y="0" width="420" height="245" fill="url(#neonCarGrad)" opacity="0.92" />
+                  <!-- Faixa de brilho interno superior -->
+                  <rect x="0" y="62" width="420" height="44" fill="rgba(255,255,255,0.12)" />
                 </g>
               </g>
 
-              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="206" y="14" width="18" height="24" rx="2" stroke-width="3" />
-                <path d="M204 14h22" stroke-width="5" />
-                <rect x="184" y="38" width="58" height="72" rx="8" stroke-width="3.2" />
-                <path d="M184 52h58" stroke-width="2.4" />
-                <rect x="196" y="62" width="34" height="40" rx="5" stroke-width="2" />
-                <circle cx="155" cy="44" r="21" stroke-width="3" />
-                <path d="M155 23 C145 33, 145 55, 155 65" stroke-width="2" />
-                <path d="M155 23 C165 33, 165 55, 155 65" stroke-width="2" />
-                <path d="M135 44 C146 38, 164 38, 175 44" stroke-width="2" />
-                <path d="M98 66 V59 Q98 54 104 54 H134 Q140 54 140 59 V66" stroke-width="3" />
-                <rect x="74" y="66" width="90" height="46" rx="8" stroke-width="3.2" />
-                <line x1="94" y1="66" x2="94" y2="112" stroke-width="2.6" />
-                <line x1="144" y1="66" x2="144" y2="112" stroke-width="2.6" />
-                <path d="M168 86 V81 H190 V86" stroke-width="2.6" />
-                <rect x="156" y="86" width="46" height="28" rx="5" stroke-width="2.6" />
-                <path d="M24 114 Q170 120 318 96 Q240 122 36 121 Z" stroke-width="2.6" fill="currentColor" opacity="0.9" />
-                <path d="M46 119 C42 128, 34 134, 28 134 C 34 136, 48 131, 56 120 Z" fill="currentColor" />
-                <path d="M20 198 C12 184, 10 162, 24 148 C34 139, 48 135, 58 133 C72 114, 98 112, 138 112 L198 112 C226 112, 248 122, 260 144 C290 147, 326 154, 340 168 C348 176, 350 188, 344 198 L20 198 Z" stroke-width="3.6" />
-                <path d="M84 152 C88 132, 98 126, 120 126 H152 V152 Z" stroke-width="2.4" />
-                <path d="M162 126 H214 C228 126, 238 136, 244 152 H162 Z" stroke-width="2.4" />
-                <line x1="157" y1="122" x2="157" y2="198" stroke-width="2.8" />
-                <rect x="132" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
-                <rect x="163" y="160" width="19" height="5.5" rx="2.5" stroke-width="2" />
-                <circle cx="94" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
-                <circle cx="94" cy="198" r="18" stroke-width="2" />
-                <circle cx="94" cy="198" r="10" fill="currentColor" />
-                <circle cx="294" cy="198" r="27" stroke-width="4" fill="var(--panel)" />
-                <circle cx="294" cy="198" r="18" stroke-width="2" />
-                <circle cx="294" cy="198" r="10" fill="currentColor" />
+              <!-- Contorno neon com brilho -->
+              <g fill="none" stroke="url(#neonStrokeGrad)" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)">
+                <!-- Bagageiro e malas -->
+                <path d="M 118 68 L 300 68" stroke-width="3.5" />
+                <rect x="132" y="34" width="64" height="32" rx="7" stroke-width="3" />
+                <line x1="150" y1="34" x2="150" y2="66" stroke-width="2" />
+                <line x1="178" y1="34" x2="178" y2="66" stroke-width="2" />
+                <path d="M 154 34 V26 Q154 22 158 22 H170 Q174 22 174 26 V34" stroke-width="2.6" />
+                <rect x="200" y="42" width="54" height="24" rx="5" stroke-width="2.8" />
+                <line x1="218" y1="42" x2="218" y2="66" stroke-width="2" />
+                <line x1="238" y1="42" x2="238" y2="66" stroke-width="2" />
+                <!-- Carroceria SUV -->
+                <path d="M 38 182 C 30 166, 30 132, 46 116 C 58 104, 88 94, 126 78 C 154 66, 206 66, 250 76 L 308 112 C 344 118, 376 128, 386 146 C 392 158, 392 174, 382 184 L 38 182 Z" stroke-width="3.6" />
+                <!-- Janelas -->
+                <path d="M 96 108 C 112 88, 134 80, 174 80 H 196 V 112 H 96 Z" stroke-width="2.5" fill="rgba(7,11,18,0.45)" />
+                <path d="M 206 80 H 244 C 266 80, 286 92, 298 112 H 206 Z" stroke-width="2.5" fill="rgba(7,11,18,0.45)" />
+                <!-- Linha de porta & maçanetas -->
+                <line x1="201" y1="78" x2="201" y2="178" stroke-width="2.2" />
+                <path d="M 164 126 H 184" stroke-width="3" />
+                <path d="M 222 126 H 242" stroke-width="3" />
+                <!-- Farol & lanterna -->
+                <path d="M 358 128 Q 378 134 384 146" stroke-width="3.5" />
+                <path d="M 38 130 Q 48 132 54 138" stroke-width="3.5" />
+                <!-- Roda traseira -->
+                <circle cx="112" cy="184" r="34" stroke-width="4" fill="#070b12" />
+                <circle cx="112" cy="184" r="22" stroke-width="2.5" />
+                <circle cx="112" cy="184" r="8" stroke-width="2.5" />
+                <line x1="112" y1="162" x2="112" y2="206" stroke-width="2" />
+                <line x1="90" y1="184" x2="134" y2="184" stroke-width="2" />
+                <!-- Roda dianteira -->
+                <circle cx="318" cy="184" r="34" stroke-width="4" fill="#070b12" />
+                <circle cx="318" cy="184" r="22" stroke-width="2.5" />
+                <circle cx="318" cy="184" r="8" stroke-width="2.5" />
+                <line x1="318" y1="162" x2="318" y2="206" stroke-width="2" />
+                <line x1="296" y1="184" x2="340" y2="184" stroke-width="2" />
               </g>
 
-              <text id="carPctInside" x="180" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="25" fill="#ffffff" stroke="rgba(0,0,0,0.78)" stroke-width="4.5" paint-order="stroke">0%</text>
+              <!-- Porcentagem gigante no centro -->
+              <text id="carPctInside" x="210" y="156" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="38" fill="#ffffff" stroke="rgba(0,0,0,0.72)" stroke-width="6" paint-order="stroke">0%</text>
             </svg>
           </div>
           <div class="car-sub" id="carSubText">R$ 0,00 / R$ 0,00</div>
-          <div id="overGoalBadge" class="over-badge hidden">Meta ultrapassada!</div>
+          <div class="car-op-tag" id="carStatusTag">[ OPERAÇÃO EM CURSO // RUMO AO PASSEIO ]</div>
         </div>
 
         <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <strong style="font-size:13px; letter-spacing:0.6px; text-transform:uppercase;">Meta Coletiva</strong>
-            <span id="familyPctBadge" class="pill ok">0%</span>
+          <div class="hud-header">
+            <strong style="font-size:12px; letter-spacing:0.7px; text-transform:uppercase;">Meta Coletiva // <span id="familyGoalTitle">R$ 7.000,00</span></strong>
+            <span class="cd-pill" id="cdInline">00M : 00D : 00H</span>
           </div>
-          <div class="cd-grid">
-            <div class="cd-box"><div class="cd-num" id="cdMonths">00</div><div class="cd-lbl">Meses</div></div>
-            <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Dias</div></div>
-            <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Horas</div></div>
+          <div class="seg-track">
+            <div class="seg-fill" id="familyBar"></div>
           </div>
-          <div style="margin-top:12px;">
-            <div class="hud-track">
-              <div class="hud-fill" id="familyBar" style="width:0%; background:#3b82f6;"></div>
-            </div>
-            <div class="row" style="justify-content:space-between; margin-top:6px; font-family:var(--mono); font-size:12px;">
-              <strong id="familyTotal">R$ 0,00</strong>
-              <span id="familyGoalLabel" style="color:var(--muted);">R$ 7.000,00</span>
-            </div>
+          <div class="row" style="justify-content:space-between; margin-top:7px; font-family:var(--mono); font-size:12px;">
+            <strong id="familyTotal">R$ 0,00 / R$ 7.000,00</strong>
+            <span id="familyPctBadge" style="color:var(--emerald); font-weight:800;">0%</span>
           </div>
         </div>
       </section>
 
-      <!-- TELA 2: RANKING (CORRIDA DA META) -->
+      <!-- TELA 2: RANKING / CORRIDA DA META (IDÊNTICA À IMAGEM 2) -->
       <section id="rankingView" class="hidden">
         <div class="card">
-          <span class="pill warn">CORRIDA DA META</span>
-          <div class="row" style="justify-content:space-between; margin-top:8px;">
+          <div class="pill warn" style="margin-bottom:8px;">META COLETIVA: <span id="rankGoalLabel">R$ 7.000,00</span></div>
+          <div class="rank-hero">
+            <div class="rank-hero-pct" id="rankTotalPct">0%</div>
             <div>
-              <div style="font-family:var(--mono); font-size:26px; font-weight:900;" id="rankTotalPct">0%</div>
-              <div style="font-size:12px; color:var(--muted);" id="rankTotalSub">R$ 0,00 de R$ 7.000,00</div>
+              <div style="font-weight:800; font-size:15px;">CONCLUÍDO</div>
+              <div style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="rankTotalSub">R$ 0,00 arrecadados</div>
             </div>
           </div>
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:1px; margin:12px 2px 8px;">
+          RANKING DE OPERADORES // CORRIDA DA META
         </div>
         <div id="rankingList"></div>
       </section>
 
-      <!-- TELA 3: HISTÓRICO / ADMIN -->
+      <!-- TELA 3: HISTÓRICO / ADMIN (SEM PRÉVIA, SÓ "ABRIR DOCUMENTO") -->
       <section id="historyView" class="hidden">
         <div class="card">
           <div class="row" style="justify-content:space-between;">
-            <strong id="histTitle" style="font-size:14px; text-transform:uppercase; letter-spacing:0.6px;">Minhas Transferências</strong>
+            <strong id="histTitle" style="font-size:13px; text-transform:uppercase; letter-spacing:0.7px;">Histórico de Transferências</strong>
             <span class="pill" id="histCount">0</span>
           </div>
           <div id="historyList" style="margin-top:8px;"></div>
         </div>
 
-        <!-- Painel extra exclusivo do Admin -->
         <div id="adminControlsCard" class="card hidden">
-          <span class="pill warn">ADMIN // CONFIGURAÇÃO DA OPERAÇÃO</span>
-          <label class="field-lbl">Meta total coletiva (R$)</label>
+          <span class="pill warn">ADMIN // CONFIGURAÇÕES</span>
+          <label class="field-lbl">Meta coletiva (R$)</label>
           <input type="number" id="cfgGoal" />
           <label class="field-lbl">Data da viagem</label>
           <input type="date" id="cfgDate" />
-          <label class="field-lbl">Chave Pix fixa (PicPay PF)</label>
+          <label class="field-lbl">Chave Pix fixa</label>
           <input type="text" id="cfgPixKey" />
-          <label class="field-lbl">Nome do recebedor</label>
+          <label class="field-lbl">Recebedor</label>
           <input type="text" id="cfgMerchantName" />
-          <label class="field-lbl">Cidade do recebedor</label>
+          <label class="field-lbl">Cidade</label>
           <input type="text" id="cfgMerchantCity" />
           <button class="amber" id="saveCfgBtn" style="width:100%; margin-top:12px;">Salvar Configurações</button>
 
-          <hr style="border:none; border-top:1px solid var(--line); margin:16px 0;" />
-
+          <hr style="border:none; border-top:1px solid var(--line-soft); margin:16px 0;" />
           <span class="pill">PARTICIPANTES</span>
           <input type="text" id="newName" placeholder="Nome curto" />
           <input type="text" id="newFullName" placeholder="Nome completo" />
@@ -783,53 +840,50 @@
         </div>
       </section>
 
-      <!-- TELA 4: PERFIL DO OPERADOR -->
+      <!-- TELA 4: PERFIL (IDÊNTICA À IMAGEM 3) -->
       <section id="profileView" class="hidden">
         <div class="card">
           <div class="row" style="gap:12px; align-items:center;">
             <div id="profileAvatarPreview"></div>
             <div style="flex:1;">
               <div style="font-size:18px; font-weight:900;" id="profileFullNameDisplay">-</div>
-              <div style="font-family:var(--mono); font-size:11px; color:var(--amber);" id="profileRoleDisplay">OPERADOR</div>
+              <div style="font-family:var(--mono); font-size:11px; color:var(--amber);" id="profileRoleDisplay">[ OPERADOR ]</div>
               <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="profileContribDisplay"></div>
             </div>
           </div>
-          <label class="field-lbl">Foto de perfil</label>
+          <label class="field-lbl">Atualizar foto de perfil</label>
           <input type="file" id="profilePhotoInput" accept="image/*" />
         </div>
 
         <div class="card">
-          <span class="pill">ACESSO & DADOS</span>
+          <span class="pill">ACESSO & SEGURANÇA</span>
+          <label class="field-lbl">Login / Usuário</label>
+          <input type="text" id="profLogin" placeholder="Ex: joaopedro.ops" />
+          <label class="field-lbl">Novo PIN / Senha</label>
+          <input type="password" id="profPassword" maxlength="12" placeholder="Deixe vazio para manter" />
           <label class="field-lbl">Nome curto de exibição</label>
           <input type="text" id="profShortName" />
           <label class="field-lbl">Nome completo</label>
           <input type="text" id="profFullName" />
-          <label class="field-lbl">Login / Usuário</label>
-          <input type="text" id="profLogin" placeholder="Ex: joaopedro.ops" />
-          <label class="field-lbl">Nova senha / PIN</label>
-          <input type="password" id="profPassword" maxlength="12" placeholder="Deixe vazio para manter" />
           <button class="primary" id="saveProfileBtn" style="width:100%; margin-top:12px;">Salvar Perfil</button>
         </div>
 
         <div class="card">
-          <span class="pill">SUA COR NO RANKING</span>
+          <span class="pill">SUA COR NA CORRIDA DA META</span>
           <p style="font-size:12px; color:var(--muted); margin:6px 0 0;">
-            Escolha a cor da sua barra e das faíscas na Corrida da Meta:
+            Escolha sua cor para a barra e as faíscas no ranking:
           </p>
-          <div class="color-grid" id="profileColorGrid"></div>
+          <div class="color-row" id="profileColorGrid"></div>
         </div>
 
         <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <button id="toggleThemeBtn" style="flex:1;">Tema Claro / Escuro</button>
-            <button class="danger" id="logoutBtn" style="flex:1;">Sair</button>
-          </div>
+          <button class="danger" id="logoutBtn" style="width:100%;">Sair da Conta</button>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <!-- BARRA INFERIOR FIXA COM '+' GRANDE NO MEIO -->
   <nav class="bottom-nav hidden" id="bottomNav">
     <button class="nav-btn active" data-view="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
@@ -839,8 +893,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>
       <span>Ranking</span>
     </button>
-    <div class="fab-wrap">
+    <div class="fab-slot">
       <button class="fab-plus" id="fabAddBalance" title="Adicionar Saldo">+</button>
+      <span class="fab-lbl">Adicionar Saldo</span>
     </div>
     <button class="nav-btn" data-view="history">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
@@ -856,12 +911,21 @@
   <div class="modal-bg" id="pixModal">
     <div class="modal">
       <div id="pixStep1">
-        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <h3 style="margin:0;">Adicionar Saldo</h3>
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:var(--amber);">ADICIONAR SALDO</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--muted);">DEFINIR VALOR DE CONTRIBUIÇÃO</div>
+          </div>
           <button class="ghost" id="closePixModal">✕</button>
         </div>
         <label class="field-lbl">Seu valor (R$)</label>
-        <input type="number" id="pixOwnAmount" min="0" step="0.01" value="0" />
+        <input type="number" id="pixOwnAmount" min="0" step="0.01" value="0" style="font-family:var(--mono); font-size:20px; font-weight:900; text-align:center;" />
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" onclick="setQuickAmount(50)">R$ 50</button>
+          <button type="button" class="chip-btn" onclick="setQuickAmount(100)">R$ 100</button>
+          <button type="button" class="chip-btn" onclick="setQuickAmount(250)">R$ 250</button>
+          <button type="button" class="chip-btn" onclick="setQuickAmount(500)">R$ 500</button>
+        </div>
         <div class="box">
           <div class="row" style="justify-content:space-between;">
             <strong>Pagar por outra pessoa</strong>
@@ -875,7 +939,7 @@
           <div id="thirdAddedList" style="margin-top:8px;"></div>
           <div id="pixSummary" style="margin-top:8px; font-family:var(--mono);"></div>
         </div>
-        <button class="primary" id="goPixKeyBtn" style="width:100%; margin-top:12px;">Gerar Pix Único</button>
+        <button class="primary" id="goPixKeyBtn" style="width:100%; margin-top:12px;">CONFIRMAR E GERAR PIX</button>
       </div>
 
       <div id="pixStep2" class="hidden">
@@ -895,7 +959,7 @@
           <button type="button" id="backToStep2Btn">← Voltar</button>
         </div>
         <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">
-          O sistema checa automaticamente a <strong>data de hoje</strong> e o <strong>valor</strong>. Se bater, aprova na hora e contabiliza direto. Se houver divergência, fica para análise do Admin.
+          O sistema valida <strong>data</strong> e <strong>valor</strong> automaticamente. Se bater, aprova na hora e contabiliza direto. Se houver divergência, fica para análise do Admin.
         </p>
         <input type="file" id="proofInput" accept=".pdf,image/*,.txt" />
         <button class="primary" id="submitProofBtn" style="width:100%; margin-top:12px;">Enviar e Validar</button>
@@ -906,9 +970,17 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_KEY = 'passeio_chic_v4';
-    const DEV_KEY = 'passeio_chic_user_v4';
-    const COLOR_OPTIONS = ['#3b82f6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#a855f7', '#00e5a0'];
+    const DB_KEY = 'passeio_chic_v5';
+    const DEV_KEY = 'passeio_chic_user_v5';
+    const COLOR_OPTIONS = [
+      { hex: '#38bdf8', label: 'AZUL' },
+      { hex: '#22c55e', label: 'VERDE' },
+      { hex: '#eab308', label: 'AMARELO' },
+      { hex: '#f97316', label: 'LARANJA' },
+      { hex: '#ef4444', label: 'VERMELHO' },
+      { hex: '#a855f7', label: 'ROXO' },
+      { hex: '#00e5a0', label: 'ESMERALDA' }
+    ];
 
     const seed = {
       config: {
@@ -944,62 +1016,55 @@
       toast._t = setTimeout(() => t.style.display = 'none', 2800);
     };
 
+    function colorLabel(hex) {
+      return (COLOR_OPTIONS.find(c => c.hex === hex) || { label: 'COR' }).label;
+    }
     function progressColor(pct) {
-      if (pct <= 20) return '#3b82f6';
+      if (pct <= 20) return '#38bdf8';
       if (pct <= 35) return '#22c55e';
       if (pct <= 50) return '#eab308';
       if (pct <= 60) return '#f97316';
       if (pct <= 80) return '#ef4444';
       return '#a855f7';
     }
-
     function avatarHtml(m, lg = false) {
       const cls = lg ? 'avatar avatar-lg' : 'avatar';
-      const border = m.color ? `border-color:${m.color};` : '';
+      const border = `border-color:${m.color || '#f59e0b'};`;
       if (m.photo) return `<img class="${cls}" style="${border}" src="${m.photo}" alt="${m.name}" />`;
       return `<span class="${cls}" style="${border}">${(m.name || '?').slice(0, 1).toUpperCase()}</span>`;
     }
-
-    function sparksHtml(color, count = 6) {
-      let out = '';
+    function sparksHtml(color, count = 7) {
+      let s = '';
       for (let i = 0; i < count; i++) {
-        const dy = ((i % 2 === 0 ? -1 : 1) * (4 + i * 2.5));
-        const dx = -(16 + i * 6);
-        const ang = (dy * 0.6).toFixed(1);
-        const dur = (0.34 + (i % 3) * 0.1).toFixed(2) + 's';
-        out += `<span class="sp" style="--sp-c:${color}; --dx:${dx}px; --dy:${dy}px; --ang:${ang}deg; --dur:${dur}; --delay:${(i*0.07).toFixed(2)}s;"></span>`;
+        const dy = (i % 2 === 0 ? -1 : 1) * (3 + i * 2.4);
+        const dx = -(18 + i * 6);
+        const ang = (dy * 0.65).toFixed(1);
+        const dur = (0.32 + (i % 3) * 0.1).toFixed(2) + 's';
+        s += `<span class="sp" style="--sc:${color}; --dx:${dx}px; --dy:${dy}px; --ang:${ang}deg; --dur:${dur}; --delay:${(i*0.06).toFixed(2)}s;"></span>`;
       }
-      return out;
+      return s;
     }
 
-    function individualGoal() {
-      return Number(db.config.goal || 7000) / Math.max(1, db.members.length);
-    }
-
+    function individualGoal() { return Number(db.config.goal || 7000) / Math.max(1, db.members.length); }
     function memberBalance(id) {
-      let sum = 0;
-      db.payments.forEach(p => {
-        if (p.status !== 'PAID') return;
+      return db.payments.reduce((sum, p) => {
+        if (p.status !== 'PAID') return sum;
         const item = (p.items || []).find(i => i.memberId === id);
-        if (item) sum += Number(item.amount || 0);
-      });
-      return sum;
+        return sum + (item ? Number(item.amount || 0) : 0);
+      }, 0);
     }
-
     function monthsRemaining() {
       const diffDays = Math.max(1, Math.ceil((new Date(db.config.targetDate + 'T23:59:59') - new Date()) / 86400000));
       return diffDays <= 31 ? diffDays / 30 : Math.max(1, Math.round(diffDays / 30.4375));
     }
-
     function updateCountdown() {
-      const now = new Date();
-      const target = new Date(db.config.targetDate + 'T23:59:59');
-      const diffMs = Math.max(0, target - now);
+      const diffMs = Math.max(0, new Date(db.config.targetDate + 'T23:59:59') - new Date());
       const totalHours = Math.floor(diffMs / 3600000);
       const totalDays = Math.floor(totalHours / 24);
-      document.getElementById('cdMonths').textContent = String(Math.floor(totalDays / 30)).padStart(2, '0');
-      document.getElementById('cdDays').textContent = String(totalDays % 30).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(totalHours % 24).padStart(2, '0');
+      const m = String(Math.floor(totalDays / 30)).padStart(2, '0');
+      const d = String(totalDays % 30).padStart(2, '0');
+      const h = String(totalHours % 24).padStart(2, '0');
+      document.getElementById('cdInline').textContent = `${m}M : ${d}D : ${h}H`;
     }
     setInterval(updateCountdown, 60000);
 
@@ -1009,7 +1074,7 @@
       list.innerHTML = '';
       db.members.forEach(m => {
         const btn = document.createElement('button');
-        btn.className = 'member-select-btn' + (selectedLoginId === m.id ? ' selected' : '');
+        btn.className = 'member-btn' + (selectedLoginId === m.id ? ' selected' : '');
         btn.innerHTML = `<span class="row">${avatarHtml(m)}<strong>${m.name}</strong></span><span class="pill">${m.isAdmin ? 'ADMIN' : 'OPERADOR'}</span>`;
         btn.onclick = () => {
           selectedLoginId = m.id;
@@ -1042,22 +1107,29 @@
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('mainShell').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('topActions').classList.remove('hidden');
       const topBtn = document.getElementById('topAvatarBtn');
-      topBtn.classList.remove('hidden');
       topBtn.innerHTML = u.photo ? `<img src="${u.photo}" alt="${u.name}" />` : (u.name || '?').slice(0, 1).toUpperCase();
-      topBtn.style.borderColor = u.color || 'var(--amber)';
+      topBtn.style.borderColor = u.color || '#f59e0b';
       document.getElementById('navHistoryLabel').textContent = u.isAdmin ? 'Admin' : 'Histórico';
       setView('home');
     }
 
     document.getElementById('topAvatarBtn').onclick = () => setView('profile');
+    document.getElementById('quickThemeBtn').onclick = () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    };
 
     function setView(view) {
       ['home', 'ranking', 'history', 'profile'].forEach(v => {
         document.getElementById(v + 'View').classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('#bottomNav .nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.view === view);
+        b.classList.remove('active', 'active-amber');
+        if (b.dataset.view === view) {
+          b.classList.add(view === 'ranking' || view === 'profile' ? 'active-amber' : 'active');
+        }
       });
       if (view === 'home') renderHome();
       if (view === 'ranking') renderRanking();
@@ -1079,59 +1151,59 @@
       document.getElementById('myMonthly').textContent = fmt(monthly);
       document.getElementById('myGoalText').textContent = fmt(goal);
 
-      // Barra interna do carro + fumaça posicionada exatamente na ponta da barra
-      document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 360));
+      document.getElementById('carFillRect').setAttribute('width', String((pct / 100) * 420));
       document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
       document.getElementById('carSubText').textContent = `${fmt(bal)} / ${fmt(goal)} • ${rawPct.toFixed(0)}% da sua meta`;
-      document.getElementById('overGoalBadge').classList.toggle('hidden', rawPct <= 100);
+      document.getElementById('carStatusTag').textContent = rawPct > 100
+        ? '[ META ULTRAPASSADA // RUMO AO PASSEIO ]'
+        : '[ OPERAÇÃO EM CURSO // RUMO AO PASSEIO ]';
 
       const smoke = document.getElementById('carSmokeEmitter');
-      smoke.style.left = `${Math.max(4, pct)}%`;
+      smoke.style.left = `${Math.max(6, Math.min(94, pct))}%`;
       smoke.style.display = pct > 0 ? 'block' : 'none';
 
-      // Meta Coletiva
       updateCountdown();
       const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
       const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
       const famPct = Math.min(100, famRawPct);
-      document.getElementById('familyTotal').textContent = fmt(famTotal);
-      document.getElementById('familyGoalLabel').textContent = fmt(db.config.goal);
+      document.getElementById('familyGoalTitle').textContent = fmt(db.config.goal);
+      document.getElementById('familyTotal').textContent = `${fmt(famTotal)} / ${fmt(db.config.goal)}`;
       document.getElementById('familyPctBadge').textContent = `${famRawPct.toFixed(0)}%`;
-      const fb = document.getElementById('familyBar');
-      fb.style.width = `${famPct}%`;
-      fb.style.backgroundColor = progressColor(famRawPct);
+      document.getElementById('familyBar').style.width = `${famPct}%`;
     }
 
-    // RANKING (barra limpa + faísca, sem flecha)
+    // RANKING
     function renderRanking() {
       const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
       const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
+      document.getElementById('rankGoalLabel').textContent = fmt(db.config.goal);
       document.getElementById('rankTotalPct').textContent = `${famRawPct.toFixed(0)}%`;
-      document.getElementById('rankTotalSub').textContent = `${fmt(famTotal)} de ${fmt(db.config.goal)}`;
+      document.getElementById('rankTotalSub').textContent = `(${fmt(famTotal)} arrecadados)`;
 
       const goal = individualGoal();
       const sorted = [...db.members].map(m => {
         const bal = memberBalance(m.id);
         const rawP = (bal / Math.max(1, goal)) * 100;
-        const p = Math.min(100, rawP);
-        return { m, bal, rawP, p };
+        return { m, bal, rawP, p: Math.min(100, rawP) };
       }).sort((a, b) => b.rawP - a.rawP);
 
       document.getElementById('rankingList').innerHTML = sorted.map(({ m, bal, rawP, p }, idx) => {
-        const barColor = m.color || progressColor(rawP);
-        const status = rawP > 100 ? `ULTRAPASSADA (${rawP.toFixed(0)}%)` : rawP >= 100 ? 'META BATIDA!' : `${rawP.toFixed(0)}%`;
-        const sparks = p > 0 ? `<div class="spark-emitter">${sparksHtml(barColor, 6)}</div>` : '';
-        return `<div class="rank-item">
-          <div class="rank-head">
+        const c = m.color || progressColor(rawP);
+        const lbl = colorLabel(c);
+        const status = rawP > 100 ? `${rawP.toFixed(0)}% • META BATIDA!` : `${rawP.toFixed(0)}%`;
+        const sparks = p > 0 ? `<div class="spark-emitter">${sparksHtml(c, 7)}</div>` : '';
+        return `<div class="rank-card">
+          <div class="rank-top">
             <span class="rank-pos">#${idx + 1}</span>
             ${avatarHtml(m)}
             <div style="flex:1; min-width:0;">
-              <div style="font-weight:800; font-size:14px;">${m.name}</div>
-              <div style="font-family:var(--mono); font-size:11px; color:var(--muted);">${fmt(bal)} • <span style="color:${barColor}; font-weight:700;">${status}</span></div>
+              <div style="font-weight:900; font-size:15px;">${m.name}</div>
+              <div style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">${fmt(bal)} <span style="color:${c}; font-weight:800;">(${status})</span></div>
             </div>
+            <span class="color-badge" style="color:${c};">[${lbl}]</span>
           </div>
-          <div class="rank-bar-track">
-            <div class="rank-bar-fill" style="width:${p}%; background:${barColor}; box-shadow:0 0 12px ${barColor}55;">
+          <div class="rank-bar-bg">
+            <div class="rank-bar-fill" style="width:${p}%; background:${c}; box-shadow:0 0 14px ${c}88;">
               ${sparks}
             </div>
           </div>
@@ -1139,8 +1211,8 @@
       }).join('');
     }
 
-    // HISTÓRICO / ADMIN (sem prévia/miniatura — só botão "Abrir documento")
-    function openProofDocument(id) {
+    // HISTÓRICO / ADMIN
+    window.openProofDocument = (id) => {
       const p = db.payments.find(x => x.id === id);
       if (!p || !p.proofDataUrl) return toast('Nenhum arquivo anexado.');
       const win = window.open();
@@ -1156,8 +1228,7 @@
         a.download = p.proofName || `comprovante-${p.id}`;
         a.click();
       }
-    }
-    window.openProofDocument = openProofDocument;
+    };
 
     function renderHistory() {
       const u = db.members.find(x => x.id === currentUserId);
@@ -1178,16 +1249,11 @@
           const payer = db.members.find(m => m.id === p.payerId)?.name || 'Operador';
           const statusCls = p.status === 'PAID' ? 'ok' : p.status === 'REVOKED' ? 'rev' : 'warn';
           const statusTxt = p.status === 'PAID' ? 'APROVADO' : p.status === 'REVOKED' ? 'REVOGADO' : 'EM ANÁLISE';
-          const docBtn = p.proofDataUrl
-            ? `<button type="button" onclick="openProofDocument('${p.id}')">Abrir documento</button>`
-            : '';
+          const docBtn = p.proofDataUrl ? `<button type="button" onclick="openProofDocument('${p.id}')">Abrir documento</button>` : '';
           let adminBtns = '';
           if (isAdmin) {
-            if (p.status === 'PAID') {
-              adminBtns = `<button type="button" class="danger" onclick="revokePayment('${p.id}')">Revogar</button>`;
-            } else if (p.status === 'REVIEW_NEEDED' || p.status === 'PENDING') {
-              adminBtns = `<button type="button" class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>`;
-            }
+            if (p.status === 'PAID') adminBtns = `<button type="button" class="danger" onclick="revokePayment('${p.id}')">Revogar</button>`;
+            else if (p.status === 'REVIEW_NEEDED' || p.status === 'PENDING') adminBtns = `<button type="button" class="primary" onclick="approvePayment('${p.id}')">Aprovar</button>`;
           }
           return `<div class="list-item" style="flex-direction:column; align-items:stretch;">
             <div class="row" style="justify-content:space-between;">
@@ -1197,10 +1263,7 @@
               </div>
               <span class="pill ${statusCls}">${statusTxt}</span>
             </div>
-            <div class="row" style="justify-content:flex-end; margin-top:4px;">
-              ${docBtn}
-              ${adminBtns}
-            </div>
+            <div class="row" style="justify-content:flex-end; margin-top:4px;">${docBtn}${adminBtns}</div>
           </div>`;
         }).join('');
       }
@@ -1211,7 +1274,6 @@
         document.getElementById('cfgPixKey').value = db.config.pixKey;
         document.getElementById('cfgMerchantName').value = db.config.merchantName;
         document.getElementById('cfgMerchantCity').value = db.config.merchantCity;
-
         document.getElementById('adminMembers').innerHTML = db.members.map(m => `
           <div class="list-item">
             <span class="row">${avatarHtml(m)}<span><strong>${m.name}</strong><br><small style="color:var(--muted);">${m.fullName}</small></span></span>
@@ -1243,7 +1305,7 @@
       const [, mm, dd] = birth.split('-');
       const m = {
         id: 'u' + Date.now(), name, fullName, login: name.toLowerCase().replace(/\s+/g, ''),
-        birth, pin: `${dd}${mm}`, isAdmin: false, photo: '', color: COLOR_OPTIONS[db.members.length % COLOR_OPTIONS.length]
+        birth, pin: `${dd}${mm}`, isAdmin: false, photo: '', color: COLOR_OPTIONS[db.members.length % COLOR_OPTIONS.length].hex
       };
       db.members.push(m);
       sbInsertMember(m);
@@ -1286,7 +1348,7 @@
       renderHistory();
       renderHome();
       renderRanking();
-      toast('Pagamento revogado e valor retirado.');
+      toast('Pagamento revogado.');
     };
 
     // PERFIL
@@ -1297,7 +1359,7 @@
       const goal = individualGoal();
       document.getElementById('profileAvatarPreview').innerHTML = avatarHtml(u, true);
       document.getElementById('profileFullNameDisplay').textContent = u.fullName;
-      document.getElementById('profileRoleDisplay').textContent = u.isAdmin ? 'ADMIN // OPERADOR' : 'OPERADOR';
+      document.getElementById('profileRoleDisplay').textContent = u.isAdmin ? '[ ADMIN // OPERADOR ]' : '[ OPERADOR ]';
       document.getElementById('profileContribDisplay').textContent = `Saldo: ${fmt(bal)} de ${fmt(goal)}`;
 
       document.getElementById('profShortName').value = u.name || '';
@@ -1305,41 +1367,38 @@
       document.getElementById('profLogin').value = u.login || '';
       document.getElementById('profPassword').value = '';
 
-      const grid = document.getElementById('profileColorGrid');
-      grid.innerHTML = COLOR_OPTIONS.map(c => `
-        <button type="button" class="color-swatch ${(u.color || '#a855f7') === c ? 'active' : ''}"
-          style="background:${c};" onclick="selectUserColor('${c}')"></button>
+      document.getElementById('profileColorGrid').innerHTML = COLOR_OPTIONS.map(c => `
+        <button type="button" class="swatch ${(u.color || '#a855f7') === c.hex ? 'active' : ''}"
+          style="background:${c.hex}; color:${c.hex};" onclick="selectUserColor('${c.hex}')"></button>
       `).join('');
     }
 
-    window.selectUserColor = (color) => {
+    window.selectUserColor = (hex) => {
       const u = db.members.find(x => x.id === currentUserId);
       if (!u) return;
-      u.color = color;
+      u.color = hex;
       save();
       sbUpdateMember(u);
       renderProfile();
-      const topBtn = document.getElementById('topAvatarBtn');
-      topBtn.style.borderColor = color;
+      document.getElementById('topAvatarBtn').style.borderColor = hex;
       toast('Cor atualizada!');
     };
 
     document.getElementById('profilePhotoInput').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      const r = new FileReader();
+      r.onload = () => {
         const u = db.members.find(x => x.id === currentUserId);
         if (!u) return;
-        u.photo = reader.result;
+        u.photo = r.result;
         save();
         sbUpdateMember(u);
         renderProfile();
-        const topBtn = document.getElementById('topAvatarBtn');
-        topBtn.innerHTML = `<img src="${u.photo}" alt="${u.name}" />`;
-        toast('Foto de perfil atualizada!');
+        document.getElementById('topAvatarBtn').innerHTML = `<img src="${u.photo}" alt="${u.name}" />`;
+        toast('Foto atualizada!');
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(file);
     };
 
     document.getElementById('saveProfileBtn').onclick = () => {
@@ -1359,22 +1418,21 @@
       toast('Perfil atualizado!');
     };
 
-    document.getElementById('toggleThemeBtn').onclick = () => {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-    };
-
     document.getElementById('logoutBtn').onclick = () => {
       localStorage.removeItem(DEV_KEY);
       currentUserId = null;
       document.getElementById('bottomNav').classList.add('hidden');
-      document.getElementById('topAvatarBtn').classList.add('hidden');
+      document.getElementById('topActions').classList.add('hidden');
       document.getElementById('mainShell').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
       renderAuth();
     };
 
-    // FLUXO PIX + VALIDAÇÃO AUTOMÁTICA
+    // PIX
+    window.setQuickAmount = (v) => {
+      document.getElementById('pixOwnAmount').value = String(v);
+      renderPixSummary();
+    };
     function crc16(str) {
       let crc = 0xFFFF;
       for (let i = 0; i < str.length; i++) {
@@ -1384,7 +1442,6 @@
       return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
     }
     const tlv = (id, val) => id + String(val.length).padStart(2, '0') + val;
-
     function buildPixPayload(amount) {
       const key = (db.config.pixKey || '').trim();
       const name = (db.config.merchantName || 'PASSEIO CHIC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().slice(0, 25);
@@ -1394,12 +1451,11 @@
       const base = tlv('00', '01') + tlv('26', merchantAccount) + tlv('52', '0000') + tlv('53', '986') + tlv('54', amt) + tlv('58', 'BR') + tlv('59', name) + tlv('60', city) + tlv('62', tlv('05', '***')) + '6304';
       return base + crc16(base);
     }
-
     function drawQrFallback(canvas, text) {
       const ctx = canvas.getContext('2d');
       const size = 21;
       const cell = Math.floor(canvas.width / size);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       let h = 2166136261;
       for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1419,13 +1475,11 @@
         }
       }
     }
-
     function currentCartTotal() {
       const own = Math.max(0, Number(document.getElementById('pixOwnAmount').value || 0));
       const thirds = thirdItems.reduce((s, x) => s + Number(x.amount || 0), 0);
       return Number((own + thirds).toFixed(2));
     }
-
     document.getElementById('fabAddBalance').onclick = () => {
       thirdItems = [];
       draftPix = null;
@@ -1442,7 +1496,6 @@
     };
     document.getElementById('closePixModal').onclick = () => document.getElementById('pixModal').classList.remove('open');
     document.getElementById('toggleThird').onclick = () => document.getElementById('thirdArea').classList.toggle('hidden');
-
     document.getElementById('addThirdToPix').onclick = () => {
       const id = document.getElementById('thirdMemberSelect').value;
       const amt = Number(document.getElementById('thirdValue').value);
@@ -1451,13 +1504,12 @@
       document.getElementById('thirdValue').value = '';
       renderPixSummary();
     };
-
     function renderPixSummary() {
       document.getElementById('thirdAddedList').innerHTML = thirdItems.map((x, idx) => {
         const m = db.members.find(mem => mem.id === x.memberId);
         return `<div class="list-item"><span>${m.name}</span><span>${fmt(x.amount)} <button type="button" class="ghost" onclick="removeThird(${idx})">✕</button></span></div>`;
       }).join('');
-      document.getElementById('pixSummary').innerHTML = `Total único do Pix: <strong>${fmt(currentCartTotal())}</strong>`;
+      document.getElementById('pixSummary').innerHTML = `Total único: <strong>${fmt(currentCartTotal())}</strong>`;
     }
     window.removeThird = (idx) => { thirdItems.splice(idx, 1); renderPixSummary(); };
     document.getElementById('pixOwnAmount').oninput = renderPixSummary;
@@ -1469,7 +1521,6 @@
       const items = [];
       if (own > 0) items.push({ memberId: currentUserId, amount: own });
       thirdItems.forEach(x => items.push({ ...x }));
-
       draftPix = {
         id: 'PIX-' + Math.floor(1000 + Math.random() * 9000),
         payerId: currentUserId,
@@ -1488,7 +1539,6 @@
       document.getElementById('pixStep1').classList.add('hidden');
       document.getElementById('pixStep2').classList.remove('hidden');
     };
-
     document.getElementById('backToStep1Btn').onclick = () => {
       document.getElementById('pixStep2').classList.add('hidden');
       document.getElementById('pixStep1').classList.remove('hidden');
@@ -1513,22 +1563,18 @@
       return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
     function fileToDataUrl(file) {
-      return new Promise((resolve) => {
+      return new Promise(resolve => {
         const r = new FileReader();
         r.onload = () => resolve(r.result);
         r.readAsDataURL(file);
       });
     }
-
     document.getElementById('submitProofBtn').onclick = async () => {
       const file = document.getElementById('proofInput').files[0];
       if (!file || !draftPix) return toast('Selecione o comprovante.');
-
       const fileHash = await hashFile(file);
       const dataUrl = await fileToDataUrl(file);
       const isDuplicate = db.usedProofHashes.includes(fileHash);
-
-      // Leitura de texto quando disponível para conferir data e valor automaticamente
       const rawText = ((file.type === 'text/plain' ? await file.text() : '') + ' ' + file.name).replace(',', '.');
       const expectedAmt = draftPix.total.toFixed(2);
       const hasWrongAmount = /\b\d+[.,]\d{2}\b/.test(rawText) && !rawText.includes(expectedAmt);
@@ -1536,20 +1582,16 @@
 
       draftPix.proofName = file.name;
       draftPix.proofDataUrl = dataUrl;
-
       if (!isDuplicate && !hasWrongAmount && !hasWrongDate) {
-        // Aprovado automaticamente — contabiliza direto para o usuário sem precisar do admin
         draftPix.status = 'PAID';
         draftPix.autoApproved = true;
         db.usedProofHashes.push(fileHash);
-        toast('Aprovado automaticamente! Valor contabilizado na sua meta.');
+        toast('Aprovado automaticamente! Valor contabilizado.');
       } else {
-        // Divergência — fica para análise do admin
         draftPix.status = 'REVIEW_NEEDED';
         draftPix.autoApproved = false;
         toast('Divergência detectada: enviado para análise do Admin.');
       }
-
       db.payments.unshift(draftPix);
       save();
       sbSavePayment(draftPix, draftPix.status === 'PAID' ? fileHash : null);
@@ -1574,14 +1616,12 @@
       'Content-Type': 'application/json',
       'Prefer': 'return=representation'
     };
-
     async function sbFetch(path, options = {}) {
       const res = await fetch(`${SUPABASE_REST_URL}/${path}`, { ...options, headers: { ...sbHeaders, ...(options.headers || {}) } });
       if (!res.ok) throw new Error(await res.text());
       const txt = await res.text();
       return txt ? JSON.parse(txt) : null;
     }
-
     async function syncFromSupabase() {
       try {
         const [cfgRows, memRows, payRows, itemRows] = await Promise.all([
@@ -1629,7 +1669,6 @@
         if (currentUserId && db.members.some(m => m.id === currentUserId)) openSession();
       } catch (e) { console.warn('Supabase offline fallback:', e.message); }
     }
-
     async function sbUpsertConfig() {
       try {
         await sbFetch('viagem_config?id=eq.1', {
