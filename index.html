@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PASSEIO CHIC // OPERAÇÃO 2027</title>
+  <title>PASSEIO CHIC</title>
   <style>
     :root {
       --bg: #070b12;
@@ -37,6 +37,11 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    @keyframes auroraShift {
+      0% { background-position: 0% 50%, 100% 20%, 50% 100%; }
+      50% { background-position: 100% 50%, 0% 80%, 50% 0%; }
+      100% { background-position: 0% 50%, 100% 20%, 50% 100%; }
+    }
     body {
       margin: 0;
       font-family: var(--sans);
@@ -44,12 +49,11 @@
       min-height: 100vh;
       background-color: var(--bg);
       background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
-        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.14), transparent 52%),
-        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.12), transparent 40%),
-        radial-gradient(circle at 15% 75%, rgba(0, 229, 160, 0.08), transparent 42%);
-      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.18), transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(0, 229, 160, 0.14), transparent 50%);
+      background-size: 160% 160%;
+      animation: auroraShift 16s ease-in-out infinite;
     }
 
     .app {
@@ -1683,6 +1687,171 @@
       letter-spacing: 0.3px;
     }
 
+
+    /* FLIGHT STATUS CARD (ADAPTADO DE 21st.dev PARA PASSEIO CHIC) */
+    .flight-card {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34);
+      margin-bottom: 12px;
+    }
+    .flight-top {
+      padding: 16px 16px 14px;
+    }
+    .flight-hero-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #070b12;
+      animation: flightSlideIn 0.7s ease-out both;
+    }
+    @keyframes flightSlideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .flight-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .flight-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .flight-right {
+      text-align: right;
+    }
+    .flight-code {
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--text);
+      margin: 0;
+    }
+    .flight-route {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .flight-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .flight-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(0, 229, 160, 0.7);
+    }
+    .flight-bottom {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+    html[data-theme="light"] .flight-bottom {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .flight-bottom-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+    .flight-boarding-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .flight-countdown-pulse {
+      color: #ef4444;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      animation: flightPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes flightPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .flight-progress-wrap {
+      position: relative;
+      width: 100%;
+      margin: 16px 0 12px;
+    }
+    .flight-progress-track {
+      height: 6px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+    }
+    html[data-theme="light"] .flight-progress-track {
+      background: rgba(248, 250, 252, 0.22);
+    }
+    .flight-progress-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 6px;
+      width: 0%;
+      background: #0f172a;
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(.22,1,.36,1);
+    }
+    html[data-theme="light"] .flight-progress-fill {
+      background: #f8fafc;
+    }
+    .flight-progress-knob {
+      position: absolute;
+      top: -5px;
+      left: 0%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2.5px solid #f1f5f9;
+      transform: translateX(-50%);
+      transition: left 0.8s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    html[data-theme="light"] .flight-progress-knob {
+      background: #f8fafc;
+      border-color: #0f172a;
+    }
+    .flight-bottom-times {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
   </style>
 </head>
 <body>
@@ -1691,7 +1860,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">PASSEIO CHIC</div>
-        <span class="brand-sub">[ OPERAÇÃO 2027 ]</span>
+        
       </div>
       <div class="top-actions hidden" id="topActions">
         <button class="icon-circle-btn" id="quickThemeBtn" title="Tema claro/escuro">
@@ -1738,35 +1907,62 @@
           </div>
         </div>
 
-        <div class="card car-stage">
-          <div class="road-stage" id="carStage" style="--pct: 0%;">
-            <div class="road-loop-track">
-              <img src="estrada-loop.jpg" alt="Estrada em looping">
-              <img src="estrada-loop.jpg" alt="" aria-hidden="true">
+        <div class="flight-card">
+          <div class="flight-top">
+            <div class="flight-hero-stage road-stage" id="carStage" style="--pct: 0%;">
+              <div class="road-loop-track">
+                <img src="estrada-loop.jpg" alt="Estrada em looping">
+                <img src="estrada-loop.jpg" alt="" aria-hidden="true">
+              </div>
+              <div class="car-fixed-wrap">
+                <img class="car-gray" src="suv-recorte.png" alt="SUV meta">
+                <img class="car-color" src="suv-recorte.png" alt="SUV progresso colorido">
+                <img class="roda-fixa rear" src="roda.png?v=3" alt="Roda traseira">
+                <img class="roda-fixa front" src="roda.png?v=3" alt="Roda dianteira">
+              </div>
+              <div class="car-pct-badge" id="carPctInside">0%</div>
             </div>
-            <div class="car-fixed-wrap">
-              <img class="car-gray" src="suv-recorte.png" alt="SUV meta">
-              <img class="car-color" src="suv-recorte.png" alt="SUV progresso colorido">
-              <img class="roda-fixa rear" src="roda.png" alt="Roda traseira">
-              <img class="roda-fixa front" src="roda.png" alt="Roda dianteira">
-            </div>
-            <div class="car-pct-badge" id="carPctInside">0%</div>
-          </div>
-          <div class="car-sub" id="carSubText">R$ 0,00 / R$ 0,00</div>
-          
-        </div>
 
-        <div class="card">
-          <div class="hud-header">
-            <strong style="font-size:12px; letter-spacing:0.7px; text-transform:uppercase;">Meta Coletiva // <span id="familyGoalTitle">R$ 7.000,00</span></strong>
-            <span class="cd-pill" id="cdInline">00M : 00D : 00H</span>
+            <div class="flight-meta-row">
+              <div class="flight-brand">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M13 5l7 7-7 7"/></svg>
+                <span>PASSEIO CHIC</span>
+              </div>
+              <div class="flight-right">
+                <p class="flight-code" id="flightCode">PC-2027 • 0%</p>
+                <div class="flight-route">
+                  <span>SAO</span>
+                  <span>→</span>
+                  <span>META</span>
+                </div>
+                <div class="flight-status">
+                  <span class="flight-status-dot"></span>
+                  <span id="flightStatusText">No prazo</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="seg-track">
-            <div class="seg-fill" id="familyBar"></div>
-          </div>
-          <div class="row" style="justify-content:space-between; margin-top:7px; font-family:var(--mono); font-size:12px;">
-            <strong id="familyTotal">R$ 0,00 / R$ 7.000,00</strong>
-            <span id="familyPctBadge" style="color:var(--emerald); font-weight:800;">0%</span>
+
+          <div class="flight-bottom">
+            <div class="flight-bottom-top">
+              <div class="flight-boarding-wrap">
+                <strong>Sua Meta</strong>
+                <span class="flight-countdown-pulse" id="cdInline">00M : 00D : 00H</span>
+              </div>
+              <span style="font-family:var(--mono); font-size:11.5px; font-weight:700;" id="flightCloseDate">20/11/2027</span>
+            </div>
+
+            <div class="flight-progress-wrap">
+              <div class="flight-progress-track"></div>
+              <div class="flight-progress-fill" id="myBar"></div>
+              <div class="flight-progress-knob" id="myBarKnob" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+            </div>
+
+            <div class="flight-bottom-times">
+              <span id="myBarVal">R$ 0,00</span>
+              <span id="carSubText" style="font-weight:700;">0%</span>
+              <span id="myBarGoal">R$ 0,00</span>
+            </div>
           </div>
         </div>
       </section>
@@ -1774,17 +1970,18 @@
       <!-- TELA 2: RANKING / CORRIDA DA META (IDÊNTICA À IMAGEM 2) -->
       <section id="rankingView" class="hidden">
         <div class="card">
-          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-            <div class="pill warn">META COLETIVA: <span id="rankGoalLabel">R$ 7.000,00</span></div>
-            <span class="cd-pill" id="cdRankInline">00M : 00D : 00H</span>
+          <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div class="pill warn" style="font-size:10px;">META GERAL: <span id="rankGoalLabel">R$ 7.000,00</span> • <span id="rankTotalPct">0%</span></div>
           </div>
-          <div class="rank-hero">
-            <div class="rank-hero-pct" id="rankTotalPct">0%</div>
-            <div>
-              <div style="font-weight:800; font-size:15px;">CONCLUÍDO</div>
-              <div style="font-family:var(--mono); font-size:12px; color:var(--muted);" id="rankTotalSub">R$ 0,00 arrecadados</div>
-            </div>
+          <div id="cdRankInline" style="font-family:var(--mono); font-size:30px; font-weight:900; letter-spacing:2px; color:var(--amber); text-align:center; margin:4px 0 10px; text-shadow:0 0 16px rgba(245,158,11,0.3);">00M : 00D : 00H</div>
+          <div class="seg-track">
+            <div class="seg-fill" id="familyBar"></div>
           </div>
+          <div class="row" style="justify-content:space-between; margin-top:7px; font-family:var(--mono); font-size:12px;">
+            <strong id="familyTotal">R$ 0,00 / R$ 7.000,00</strong>
+            <span id="familyPctBadge" style="color:var(--emerald); font-weight:800;">0%</span>
+          </div>
+          <div style="font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:4px;" id="rankTotalSub">R$ 0,00 arrecadados</div>
         </div>
         <div class="card">
           <span class="pill">CONTRIBUIÇÃO POR PESSOA</span>
@@ -1970,9 +2167,10 @@
         <input type="file" id="proofInput" class="file-input-hidden" accept=".pdf,image/*,.txt" />
         <label for="proofInput" class="file-upload-btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          <span>Anexar comprovante (PDF ou Imagem)</span>
+          <span>Anexar comprovante (PDF, Imagem ou TXT)</span>
         </label>
         <div class="file-upload-name" id="proofFileName">Nenhum arquivo selecionado</div>
+        <div class="box hidden" id="proofDiagBox" style="font-family:var(--mono); font-size:11px; line-height:1.5;"></div>
         <button class="primary" id="submitProofBtn" style="width:100%; margin-top:12px;">Enviar e Validar</button>
       </div>
     </div>
@@ -2292,25 +2490,43 @@
       const carFixed = document.querySelector('#carStage .car-fixed-wrap');
       if (carFixed) carFixed.style.setProperty('--pct', `${pct}%`);
       document.getElementById('carPctInside').textContent = `${rawPct.toFixed(0)}%`;
-      document.getElementById('carSubText').textContent = `${fmt(bal)} / ${fmt(goal)} • ${rawPct.toFixed(0)}% da sua meta`;
+      document.getElementById('carSubText').textContent = `${rawPct.toFixed(0)}%`;
 
       updateCountdown();
-      const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
-      const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
-      const famPct = Math.min(100, famRawPct);
-      document.getElementById('familyGoalTitle').textContent = fmt(db.config.goal);
-      document.getElementById('familyTotal').textContent = `${fmt(famTotal)} / ${fmt(db.config.goal)}`;
-      document.getElementById('familyPctBadge').textContent = `${famRawPct.toFixed(0)}%`;
-      document.getElementById('familyBar').style.width = `${famPct}%`;
+      const myBar = document.getElementById('myBar');
+      if (myBar) myBar.style.width = `${pct}%`;
+      const myBarKnob = document.getElementById('myBarKnob');
+      if (myBarKnob) {
+        myBarKnob.style.left = `${pct}%`;
+        myBarKnob.setAttribute('aria-valuenow', String(Math.round(rawPct)));
+      }
+      const myBarVal = document.getElementById('myBarVal');
+      if (myBarVal) myBarVal.textContent = fmt(bal);
+      const myBarGoal = document.getElementById('myBarGoal');
+      if (myBarGoal) myBarGoal.textContent = fmt(goal);
+      const fCode = document.getElementById('flightCode');
+      if (fCode) fCode.textContent = `PC-2027 • ${rawPct.toFixed(0)}%`;
+      const fClose = document.getElementById('flightCloseDate');
+      if (fClose && db.config.targetDate) {
+        const [yy, mm, dd] = db.config.targetDate.split('-');
+        fClose.textContent = `${dd}/${mm}/${yy}`;
+      }
     }
 
     // RANKING
     function renderRanking() {
       const famTotal = db.members.reduce((s, m) => s + memberBalance(m.id), 0);
       const famRawPct = (famTotal / Math.max(1, db.config.goal)) * 100;
+      const famPct = Math.min(100, famRawPct);
       document.getElementById('rankGoalLabel').textContent = fmt(db.config.goal);
       document.getElementById('rankTotalPct').textContent = `${famRawPct.toFixed(0)}%`;
       document.getElementById('rankTotalSub').textContent = `(${fmt(famTotal)} arrecadados)`;
+      const fBar = document.getElementById('familyBar');
+      if (fBar) fBar.style.width = `${famPct}%`;
+      const fTot = document.getElementById('familyTotal');
+      if (fTot) fTot.textContent = `${fmt(famTotal)} / ${fmt(db.config.goal)}`;
+      const fBadge = document.getElementById('familyPctBadge');
+      if (fBadge) fBadge.textContent = `${famRawPct.toFixed(0)}%`;
 
       const goal = individualGoal();
       const sorted = [...db.members].map(m => {
@@ -2705,28 +2921,177 @@
         r.readAsDataURL(file);
       });
     }
+    const MONTH_MAP = {
+      jan: '01', janeiro: '01',
+      fev: '02', fevereiro: '02',
+      mar: '03', marco: '03', 'março': '03',
+      abr: '04', abril: '04',
+      mai: '05', maio: '05',
+      jun: '06', junho: '06',
+      jul: '07', julho: '07',
+      ago: '08', agosto: '08',
+      set: '09', setembro: '09',
+      out: '10', outubro: '10',
+      nov: '11', novembro: '11',
+      dez: '12', dezembro: '12'
+    };
+
+    function parseBRLNumber(raw) {
+      if (!raw) return NaN;
+      let clean = String(raw).replace(/R\$|BRL/gi, '').replace(/\s+/g, '').trim();
+      if (clean.includes(',') && clean.includes('.')) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+      }
+      const n = Number(clean);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function extractAmountsFromText(text) {
+      const found = [];
+      const regex = /(?:R\$|BRL)\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2})?)/gi;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const val = parseBRLNumber(m[1]);
+        if (Number.isFinite(val)) found.push(val);
+      }
+      return found;
+    }
+
+    function extractDatesFromText(text) {
+      const dates = new Set();
+      const lower = text.toLowerCase();
+
+      // dd/mm/aaaa, dd-mm-aaaa, dd.mm.aaaa, dd/mm/aa
+      const numRegex = /\b([0-3]?[0-9])[\/\-.]([01]?[0-9])[\/\-.]([0-9]{4}|[0-9]{2})\b/g;
+      let m;
+      while ((m = numRegex.exec(lower)) !== null) {
+        const dd = m[1].padStart(2, '0');
+        const mm = m[2].padStart(2, '0');
+        let yyyy = m[3];
+        if (yyyy.length === 2) yyyy = '20' + yyyy;
+        dates.add(`${yyyy}-${mm}-${dd}`);
+      }
+
+      // yyyy-mm-dd
+      const isoRegex = /\b(20[0-9]{2})-([01][0-9])-([0-3][0-9])\b/g;
+      while ((m = isoRegex.exec(lower)) !== null) {
+        dates.add(`${m[1]}-${m[2]}-${m[3]}`);
+      }
+
+      // Abreviação ou nome de mês em PT-BR: "28 dez 2026", "28 de dez de 2026", "28/dez/2026"
+      const monthKeys = Object.keys(MONTH_MAP).join('|');
+      const monthRegex = new RegExp(`\b([0-3]?[0-9])\s*(?:de\s*|[\/\-.\s]+)(${monthKeys})\.?\s*(?:de\s*|[\/\-.\s]+)(20[0-9]{2})\b`, 'gi');
+      while ((m = monthRegex.exec(lower)) !== null) {
+        const dd = m[1].padStart(2, '0');
+        const mm = MONTH_MAP[m[2].toLowerCase()];
+        const yyyy = m[3];
+        if (mm) dates.add(`${yyyy}-${mm}-${dd}`);
+      }
+
+      return Array.from(dates);
+    }
+
+    async function loadScriptOnce(src) {
+      if (document.querySelector(`script[src="${src}"]`)) return true;
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function extractTextFromPdf(file) {
+      const ok = await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      if (ok && window.pdfjsLib) {
+        try {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let out = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            out += content.items.map(it => it.str).join(' ') + '\n';
+          }
+          if (out.trim()) return out;
+        } catch (_) {}
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        return new TextDecoder('latin1').decode(buf);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function extractTextFromImage(file, diagBox) {
+      const ok = await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      if (!ok || !window.Tesseract) return '';
+      try {
+        if (diagBox) {
+          diagBox.classList.remove('hidden');
+          diagBox.textContent = 'Lendo imagem com OCR (por/eng)...';
+        }
+        const res = await window.Tesseract.recognize(file, 'por+eng');
+        return (res && res.data && res.data.text) ? res.data.text : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
     document.getElementById('submitProofBtn').onclick = async () => {
       const file = document.getElementById('proofInput').files[0];
       if (!file || !draftPix) return toast('Selecione o comprovante.');
+      const diagBox = document.getElementById('proofDiagBox');
       const fileHash = await hashFile(file);
       const dataUrl = await fileToDataUrl(file);
       const isDuplicate = db.usedProofHashes.includes(fileHash);
-      const rawText = ((file.type === 'text/plain' ? await file.text() : '') + ' ' + file.name).replace(',', '.');
-      const expectedAmt = draftPix.total.toFixed(2);
-      const hasWrongAmount = /\b\d+[.,]\d{2}\b/.test(rawText) && !rawText.includes(expectedAmt);
-      const hasWrongDate = /\b\d{4}-\d{2}-\d{2}\b/.test(rawText) && !rawText.includes(draftPix.date);
+
+      let rawText = '';
+      if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) {
+        rawText = await file.text();
+      } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        rawText = await extractTextFromPdf(file);
+      } else if (file.type.startsWith('image/')) {
+        rawText = await extractTextFromImage(file, diagBox);
+      }
+
+      const detectedAmounts = extractAmountsFromText(rawText);
+      const detectedDates = extractDatesFromText(rawText);
+
+      const amountMatched = detectedAmounts.some(v => Math.abs(v - Number(draftPix.total)) <= 0.02);
+      const dateMatched = detectedDates.includes(draftPix.date);
+
+      if (diagBox) {
+        diagBox.classList.remove('hidden');
+        const amtTxt = detectedAmounts.length ? detectedAmounts.map(fmt).join(', ') : 'não encontrado';
+        const dtTxt = detectedDates.length ? detectedDates.map(d => d.split('-').reverse().join('/')).join(', ') : 'não encontrada';
+        diagBox.innerHTML = `Valores lidos (R$): <strong>${amtTxt}</strong><br>Datas lidas: <strong>${dtTxt}</strong>`;
+      }
 
       draftPix.proofName = file.name;
       draftPix.proofDataUrl = dataUrl;
-      if (!isDuplicate && !hasWrongAmount && !hasWrongDate) {
+      if (!isDuplicate && amountMatched && dateMatched) {
         draftPix.status = 'PAID';
         draftPix.autoApproved = true;
         db.usedProofHashes.push(fileHash);
-        toast('Aprovado automaticamente! Valor contabilizado.');
+        toast('Comprovante validado (R$ e data conferidos)!');
       } else {
         draftPix.status = 'REVIEW_NEEDED';
         draftPix.autoApproved = false;
-        toast('Divergência detectada: enviado para análise do Admin.');
+        const motivo = isDuplicate
+          ? 'Comprovante duplicado'
+          : !amountMatched && !dateMatched
+            ? 'Valor (R$) e data não conferidos'
+            : !amountMatched
+              ? 'Valor em R$ não confere'
+              : 'Data não confere';
+        toast(`${motivo}: enviado para análise do Admin.`);
       }
       db.payments.unshift(draftPix);
       save();
