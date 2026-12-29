@@ -2170,6 +2170,7 @@
           <span>Anexar comprovante (PDF, Imagem ou TXT)</span>
         </label>
         <div class="file-upload-name" id="proofFileName">Nenhum arquivo selecionado</div>
+        <div class="box hidden" id="proofStatusBox" style="font-size:12px; border-style:solid; border-color:rgba(0,229,160,0.45); background:rgba(0,229,160,0.08); color:var(--emerald);"></div>
         <div class="box hidden" id="proofDiagBox" style="font-family:var(--mono); font-size:11px; line-height:1.5;"></div>
         <button class="primary" id="submitProofBtn" style="width:100%; margin-top:12px;">Enviar e Validar</button>
       </div>
@@ -2609,6 +2610,7 @@
               <div>
                 <strong>${payer}</strong> • <span style="font-family:var(--mono);">${fmt(p.total)}</span>
                 <div style="font-size:11px; color:var(--muted);">${p.date} • ${p.id}${p.autoApproved ? ' • Automático' : ''}</div>
+                ${p.proofName ? `<div style="font-size:11px; color:var(--emerald); margin-top:2px;">📎 Arquivo enviado: <strong>${p.proofName}</strong></div>` : ''}
               </div>
               <span class="pill ${statusCls}">${statusTxt}</span>
             </div>
@@ -3074,13 +3076,19 @@
         diagBox.innerHTML = `Valores lidos (R$): <strong>${amtTxt}</strong><br>Datas lidas: <strong>${dtTxt}</strong>`;
       }
 
+      const statusBox = document.getElementById('proofStatusBox');
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.innerHTML = `✅ <strong>Arquivo enviado:</strong> ${file.name}`;
+      }
+
       draftPix.proofName = file.name;
       draftPix.proofDataUrl = dataUrl;
       if (!isDuplicate && amountMatched && dateMatched) {
         draftPix.status = 'PAID';
         draftPix.autoApproved = true;
         db.usedProofHashes.push(fileHash);
-        toast('Comprovante validado (R$ e data conferidos)!');
+        toast(`Arquivo enviado (${file.name}) e aprovado!`);
       } else {
         draftPix.status = 'REVIEW_NEEDED';
         draftPix.autoApproved = false;
@@ -3091,15 +3099,17 @@
             : !amountMatched
               ? 'Valor em R$ não confere'
               : 'Data não confere';
-        toast(`${motivo}: enviado para análise do Admin.`);
+        toast(`Arquivo enviado (${file.name}) • ${motivo}: em análise.`);
       }
       db.payments.unshift(draftPix);
       save();
-      sbSavePayment(draftPix, draftPix.status === 'PAID' ? fileHash : null);
-      document.getElementById('pixModal').classList.remove('open');
+      await sbSavePayment(draftPix, draftPix.status === 'PAID' ? fileHash : null);
       renderHome();
       renderRanking();
       renderHistory();
+      setTimeout(() => {
+        document.getElementById('pixModal').classList.remove('open');
+      }, 1200);
     };
 
     renderAuth();
@@ -3223,6 +3233,9 @@
             data_esperada: p.date,
             status: p.status === 'REVOKED' ? 'CANCELLED' : p.status,
             comprovante_hash: proofHash,
+            comprovante_nome: p.proofName || null,
+            comprovante_url: p.proofDataUrl || null,
+            aprovado_auto: Boolean(p.autoApproved),
             confirmado_em: p.status === 'PAID' ? new Date().toISOString() : null
           })
         });
