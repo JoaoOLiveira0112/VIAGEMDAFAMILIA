@@ -904,6 +904,37 @@
       clip-path: inset(0 calc(100% - var(--pct, 0%)) 0 0);
       transition: clip-path 0.6s ease;
     }
+    
+    /* RODAS GIRANDO SEM MOVER O CARRO */
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .wheel-spinner {
+      position: absolute;
+      bottom: 8.6%;
+      width: 17.8%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      animation: wheelSpin 0.55s linear infinite;
+      will-change: transform;
+      background:
+        radial-gradient(circle at center, rgba(7,11,18,0.92) 0 18%, transparent 19%),
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(226,232,240,0.68) 0deg 10deg,
+          transparent 10deg 72deg
+        );
+      -webkit-mask-image: radial-gradient(circle at center, transparent 0 14%, #000 15% 68%, transparent 72%);
+      mask-image: radial-gradient(circle at center, transparent 0 14%, #000 15% 68%, transparent 72%);
+      opacity: 0.52;
+      mix-blend-mode: screen;
+    }
+    .wheel-spinner.rear  { left: 16.4%; }
+    .wheel-spinner.front { left: 71.1%; }
+
     .car-pct-badge {
       position: absolute;
       bottom: 12px;
@@ -1726,6 +1757,8 @@
             <div class="car-fixed-wrap">
               <img class="car-gray" src="suv-recorte.png" alt="SUV meta">
               <img class="car-color" src="suv-recorte.png" alt="SUV progresso colorido">
+              <span class="wheel-spinner rear" aria-hidden="true"></span>
+              <span class="wheel-spinner front" aria-hidden="true"></span>
             </div>
             <div class="car-pct-badge" id="carPctInside">0%</div>
           </div>
