@@ -691,6 +691,7 @@
               <div class="tx-list" id="txList"></div>
             </div>
           </div>
+          <button type="button" class="btn-keep" id="logoutProfileBtn" style="width:100%;border-color:rgba(251,113,133,0.45);color:var(--rose);background:rgba(251,113,133,0.08);">Sair do perfil</button>
         </div>
 
         <!-- ADMIN -->
@@ -881,11 +882,17 @@
 
     <!-- DOCK FIXO -->
     <nav class="dock-menu" id="dockMenu">
-      <button type="button" class="dock-btn active" data-tab="inicio"><span>Início</span></button>
+      <button type="button" class="dock-btn active" data-tab="inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Início</span>
+      </button>
       <button type="button" class="dock-pix-fab" id="openPixFab" title="Fazer Pix">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
       </button>
-      <button type="button" class="dock-btn" data-tab="ranking"><span>Ranking</span></button>
+      <button type="button" class="dock-btn" data-tab="ranking">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Ranking</span>
+      </button>
     </nav>
   </main>
 
@@ -946,30 +953,65 @@
     const formatBRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const parseBRL = s => { const n = parseFloat(String(s || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
 
+
+
+    const DEFAULT_SB_CFG = {
+      url: 'https://sumdtnwqsppkrwlncenc.supabase.co',
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1bWR0bndxc3Bwa3J3bG5jZW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4Njc2MzgsImV4cCI6MjExMDQ0MzYzOH0.89cQ09wy8M7x2mWpGKU8R3DxLNOpl9pFGqP6mGUOB34'
+    };
+
+    function getSupabaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
+        if (saved && saved.url && saved.anonKey) return saved;
+      } catch (e) {}
+      return DEFAULT_SB_CFG;
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
       if (supabaseClient) {
-        supabaseClient.from('passeio_state').upsert({ id: 'main', payload: dbState, updated_at: new Date().toISOString() }).then(() => {}).catch(() => {});
+        supabaseClient
+          .from('passeio_state')
+          .upsert({ id: 'main', payload: dbState, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+          .then(({ error }) => {
+            if (error) {
+              console.warn('[Supabase upsert]', error.message);
+              document.getElementById('rankDbStatus').textContent = '● Local (RLS/Tabela)';
+            } else {
+              document.getElementById('rankDbStatus').textContent = '● Supabase OK';
+            }
+          })
+          .catch(err => console.warn('[Supabase network]', err));
       }
       updateKpis();
     }
 
     async function initSupabase() {
-      let cfg = null;
-      try { cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (e) {}
+      const cfg = getSupabaseConfig();
       if (cfg && cfg.url && cfg.anonKey && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
-          const { data, error } = await supabaseClient.from('passeio_state').select('payload').eq('id', 'main').single();
-          if (!error && data && data.payload) {
+          const { data, error } = await supabaseClient.from('passeio_state').select('payload').eq('id', 'main').maybeSingle();
+          if (error) {
+            console.warn('[Supabase select]', error.message);
+            document.getElementById('dbBadgeLogin').textContent = 'Supabase (verificar tabela)';
+            document.getElementById('rankDbStatus').textContent = '● Local (RLS/Tabela)';
+            document.getElementById('dbConfigSummary').textContent = `URL configurada (${cfg.url}) • Aviso: ${error.message}`;
+            return false;
+          }
+          if (data && data.payload) {
             Object.assign(dbState, data.payload);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+          } else {
+            await supabaseClient.from('passeio_state').upsert({ id: 'main', payload: dbState, updated_at: new Date().toISOString() }, { onConflict: 'id' });
           }
           document.getElementById('dbBadgeLogin').textContent = 'Supabase Conectado';
-          document.getElementById('rankDbStatus').textContent = '● Supabase';
+          document.getElementById('rankDbStatus').textContent = '● Supabase OK';
           document.getElementById('dbConfigSummary').textContent = `Conectado: ${cfg.url}`;
           return true;
         } catch (err) {
+          console.warn('[Supabase init]', err);
           document.getElementById('dbBadgeLogin').textContent = 'Modo Local (Offline)';
         }
       }
@@ -1135,11 +1177,13 @@
         const n = norm(text);
         const vals = extractValues(text);
         const dates = extractDates(text);
-        const matches = dbState.pendingQrs.filter(q =>
-          new RegExp(`\\b${firstName(q.nome)}\\b`).test(n) &&
-          vals.some(v => Math.abs(v - q.valor) < 0.01) &&
-          dates.includes(q.data)
-        );
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const matches = dbState.pendingQrs.filter(q => {
+          const nameOk = !q.nome || new RegExp(`\\b${firstName(q.nome)}\\b`).test(n) || n.includes(norm(q.nome));
+          const valOk = vals.some(v => Math.abs(v - Number(q.valor)) <= 0.02);
+          const dateOk = dates.length === 0 ? (q.data === todayIso) : dates.includes(q.data);
+          return (nameOk && valOk && dateOk) || (valOk && Math.abs(totalValor - Number(q.valor)) <= 0.02 && dates.includes(q.data));
+        });
 
         if (matches.length === 1) {
           const [ok] = dbState.pendingQrs.splice(dbState.pendingQrs.findIndex(q => q.id === matches[0].id), 1);
@@ -1239,8 +1283,9 @@
     document.getElementById('enterBtn').addEventListener('click', () => {
       const val = document.getElementById('passwordInput').value.trim();
       const u = getLoggedUser();
-      if (!val || (u.senha && val !== u.senha && val.length < 4)) {
-        document.getElementById('passError').textContent = 'Senha incorreta (primeiro acesso: DDMM).';
+      const expectedPass = String(u.senha || u.nascimento || '').trim();
+      if (!val || (expectedPass && val !== expectedPass)) {
+        document.getElementById('passError').textContent = 'Senha incorreta. Primeiro acesso: data de nascimento DDMM.';
         return;
       }
       logAccess(u.nome, 'Login realizado');
@@ -1518,7 +1563,7 @@
     });
 
     document.getElementById('openDbConfigBtn').addEventListener('click', () => {
-      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+      const cfg = getSupabaseConfig();
       document.getElementById('sbUrlInput').value = cfg.url || '';
       document.getElementById('sbKeyInput').value = cfg.anonKey || '';
       document.getElementById('dbConfigModal').classList.add('open');
@@ -1564,9 +1609,10 @@
       if (!nome) return;
       const parts = nome.split(/\s+/);
       const pal = BAR_PALETTES[dbState.members.length % BAR_PALETTES.length];
+      const ddmm = birth.replace(/\D/g, '').padStart(4, '0').slice(0, 4);
       dbState.members.push({
-        id: 'm' + Date.now(), nome, iniciais: (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase(),
-        senha: birth, bg: pal.grad, barGrad: pal.grad, sparkColor: pal.spark, pagoNum: 0, historico: []
+        id: 'm' + Date.now(), nome, nascimento: ddmm, iniciais: (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase(),
+        senha: ddmm, bg: pal.grad, barGrad: pal.grad, sparkColor: pal.spark, pagoNum: 0, historico: []
       });
       document.getElementById('newMemberName').value = '';
       document.getElementById('newMemberBirth').value = '';
@@ -1718,6 +1764,33 @@
     });
     ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn','closeDbConfigBtn'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById(id).closest('.popup-backdrop').classList.remove('open'));
+    });
+
+    document.getElementById('logoutProfileBtn').addEventListener('click', () => {
+      closeProfileSheet();
+      closePixModal();
+      dockMenu.classList.remove('visible', 'is-entering');
+      document.getElementById('roadScreen').classList.remove('active');
+      document.getElementById('rankingScreen').classList.remove('active');
+      document.getElementById('loginScreen').classList.remove('active');
+      document.getElementById('passwordPanel').classList.remove('open');
+      document.getElementById('passwordInput').value = '';
+      dbState.loggedUserId = null;
+      saveState();
+
+      const splash = document.getElementById('splashScreen');
+      document.getElementById('dbBarFill').style.width = '35%';
+      document.getElementById('splashStatus').textContent = 'Saindo do perfil...';
+      splash.classList.remove('done');
+      setTimeout(() => {
+        document.getElementById('dbBarFill').style.width = '100%';
+        document.getElementById('splashStatus').textContent = 'Pronto!';
+      }, 450);
+      setTimeout(() => {
+        splash.classList.add('done');
+        initLoginList();
+        document.getElementById('loginScreen').classList.add('active');
+      }, 1150);
     });
 
     /* ================= STARTUP ================= */
