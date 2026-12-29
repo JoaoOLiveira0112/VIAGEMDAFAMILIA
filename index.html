@@ -910,9 +910,10 @@
       from { transform: translate(-50%, -50%) rotate(0deg); }
       to   { transform: translate(-50%, -50%) rotate(360deg); }
     }
-    .roda-fixa {
+    .car-fixed-wrap img.roda-fixa {
       position: absolute;
       width: 17.5%;
+      height: auto;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       pointer-events: none;
@@ -920,8 +921,8 @@
       animation: rodaGirando 0.65s linear infinite;
       will-change: transform;
     }
-    .roda-fixa.rear  { left: 24.4%; top: 74.5%; }
-    .roda-fixa.front { left: 77.6%; top: 74.5%; }
+    .car-fixed-wrap img.roda-fixa.rear  { left: 24.4%; top: 74.5%; }
+    .car-fixed-wrap img.roda-fixa.front { left: 77.6%; top: 74.5%; }
 
     .car-pct-badge {
       position: absolute;
