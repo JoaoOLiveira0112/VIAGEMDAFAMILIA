@@ -905,59 +905,23 @@
       transition: clip-path 0.6s ease;
     }
     
-    /* RODAS REAIS DO PRÓPRIO SUV-RECORTE.PNG GIRANDO */
-    @keyframes wheelSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
+    /* RODAS FIXAS (roda.png) GIRANDO NO PRÓPRIO EIXO */
+    @keyframes rodaGirando {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
     }
-    .car-wheel-real {
+    .roda-fixa {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: auto;
-      display: block;
+      width: 17.5%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
       pointer-events: none;
       z-index: 4;
-      animation: wheelSpin 0.65s linear infinite;
+      animation: rodaGirando 0.65s linear infinite;
       will-change: transform;
     }
-    .car-wheel-real.rear {
-      clip-path: circle(var(--wr-r, 9.2%) at var(--wr-x, 24.4%) var(--wr-y, 74.5%));
-      transform-origin: var(--wr-x, 24.4%) var(--wr-y, 74.5%);
-    }
-    .car-wheel-real.front {
-      clip-path: circle(var(--wf-r, 9.2%) at var(--wf-x, 77.6%) var(--wf-y, 74.5%));
-      transform-origin: var(--wf-x, 77.6%) var(--wf-y, 74.5%);
-    }
-    .wheel-calibrator {
-      position: fixed;
-      left: 50%;
-      top: 12px;
-      transform: translateX(-50%);
-      z-index: 9999;
-      background: rgba(7, 11, 18, 0.94);
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 12px;
-      width: min(94vw, 380px);
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      color: #f1f5f9;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
-    }
-    .wheel-calibrator label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin: 4px 0;
-    }
-    .wheel-calibrator input[type="range"] {
-      width: 58%;
-      margin: 0;
-      padding: 0;
-    }
+    .roda-fixa.rear  { left: 24.4%; top: 74.5%; }
+    .roda-fixa.front { left: 77.6%; top: 74.5%; }
 
     .car-pct-badge {
       position: absolute;
@@ -1781,8 +1745,8 @@
             <div class="car-fixed-wrap">
               <img class="car-gray" src="suv-recorte.png" alt="SUV meta">
               <img class="car-color" src="suv-recorte.png" alt="SUV progresso colorido">
-              <img class="car-wheel-real rear" src="suv-recorte.png" alt="" aria-hidden="true">
-              <img class="car-wheel-real front" src="suv-recorte.png" alt="" aria-hidden="true">
+              <img class="roda-fixa rear" src="roda.png" alt="Roda traseira">
+              <img class="roda-fixa front" src="roda.png" alt="Roda dianteira">
             </div>
             <div class="car-pct-badge" id="carPctInside">0%</div>
           </div>
@@ -2914,50 +2878,6 @@
         await sbFetch(`viagem_pagamentos?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) });
       } catch (e) { console.warn(e.message); }
     }
-  </script>
-  <div class="wheel-calibrator" id="wheelCal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="color:#38bdf8;">AJUSTAR EIXO DAS RODAS</strong>
-      <button type="button" id="copyWheelCss" style="padding:3px 8px;font-size:10px;background:#00e5a0;color:#02140d;border:none;border-radius:6px;">Copiar valores</button>
-    </div>
-    <label>Traseira X <span id="vWrx">24.4%</span><input type="range" id="wrx" min="10" max="40" step="0.1" value="24.4"></label>
-    <label>Traseira Y <span id="vWry">74.5%</span><input type="range" id="wry" min="55" max="90" step="0.1" value="74.5"></label>
-    <label>Dianteira X <span id="vWfx">77.6%</span><input type="range" id="vWfx" min="60" max="92" step="0.1" value="77.6"></label>
-    <label>Dianteira Y <span id="vWfy">74.5%</span><input type="range" id="vWfy" min="55" max="90" step="0.1" value="74.5"></label>
-    <label>Raio (tam.) <span id="vWr">9.2%</span><input type="range" id="wr" min="5" max="15" step="0.1" value="9.2"></label>
-    <div style="display:flex;gap:6px;margin-top:6px;">
-      <button type="button" onclick="document.getElementById('wheelCal').remove()" style="flex:1;padding:4px;font-size:10px;">Fechar</button>
-    </div>
-  </div>
-  <script>
-    (function(){
-      const root = document.documentElement;
-      const bind = (id, varName, lblId) => {
-        const el = document.getElementById(id);
-        const lbl = document.getElementById(lblId);
-        const upd = () => {
-          root.style.setProperty(varName, el.value + '%');
-          lbl.textContent = el.value + '%';
-        };
-        el.addEventListener('input', upd);
-        upd();
-      };
-      bind('wrx', '--wr-x', 'vWrx');
-      bind('wry', '--wr-y', 'vWry');
-      bind('wfx', '--wf-x', 'vWfx');
-      bind('wfy', '--wf-y', 'vWfy');
-      const wrEl = document.getElementById('wr');
-      wrEl.addEventListener('input', () => {
-        root.style.setProperty('--wr-r', wrEl.value + '%');
-        root.style.setProperty('--wf-r', wrEl.value + '%');
-        document.getElementById('vWr').textContent = wrEl.value + '%';
-      });
-      document.getElementById('copyWheelCss').onclick = async () => {
-        const txt = `Traseira: X=${document.getElementById('wrx').value}% Y=${document.getElementById('wry').value}% | Dianteira: X=${document.getElementById('vWfx').textContent} Y=${document.getElementById('wfy').value}% | Raio=${wrEl.value}%`;
-        try { await navigator.clipboard.writeText(txt); } catch(_) {}
-        alert('Copiado! Cole aqui no chat:\n' + txt);
-      };
-    })();
   </script>
 </body>
 </html>
