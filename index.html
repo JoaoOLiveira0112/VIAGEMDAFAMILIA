@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -65,7 +67,7 @@
     }
     .screen.active { display: flex; }
 
-    /* ================= 1. SPLASH & LOGIN (1.html) ================= */
+    /* ================= 1. SPLASH & LOGIN ================= */
     .splash-screen {
       position: absolute;
       inset: 0;
@@ -160,14 +162,14 @@
     }
     .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ================= 2. CARRO / INÍCIO (2.html) ================= */
+    /* ================= 2. CARRO / INÍCIO (PAISAGEM SEM CORTE + DEGRADÊ) ================= */
     .road-screen { z-index: 10; }
     .sky-cycle, .sky-celestial, .stage-vignette, .asphalt-speed-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .sky-cycle { animation: dayNightCycle 48s ease-in-out infinite; }
     @keyframes dayNightCycle {
-      0%, 100% { background: linear-gradient(180deg, rgba(125,211,252,0.08) 0%, transparent 68%); }
-      38% { background: linear-gradient(180deg, rgba(251,146,60,0.28) 0%, rgba(249,115,22,0.14) 56%, rgba(30,20,45,0.16) 100%); }
-      64% { background: linear-gradient(180deg, rgba(8,14,34,0.64) 0%, rgba(14,24,52,0.46) 62%, rgba(5,9,20,0.40) 100%); }
+      0%, 100% { background: linear-gradient(180deg, rgba(125,211,252,0.12) 0%, rgba(14,165,233,0.04) 45%, transparent 72%); }
+      38% { background: linear-gradient(180deg, rgba(251,146,60,0.34) 0%, rgba(249,115,22,0.18) 54%, rgba(30,20,45,0.22) 100%); }
+      64% { background: linear-gradient(180deg, rgba(8,14,34,0.68) 0%, rgba(14,24,52,0.52) 60%, rgba(5,9,20,0.44) 100%); }
     }
     .sun-orb {
       position: absolute; width: 74px; height: 74px; border-radius: 50%;
@@ -178,13 +180,59 @@
       0% { left: -12%; top: 46%; opacity: 0; } 14% { left: 10%; top: 22%; opacity: 0.92; }
       32% { left: 48%; top: 10%; opacity: 1; } 56% { left: 110%; top: 52%; opacity: 0; } 100% { left: 110%; top: 52%; opacity: 0; }
     }
+
+    /* Estrada em loop espelhado para eliminar corte/costura entre as imagens */
     .road-loop-track {
-      position: absolute; inset: 0; display: flex; width: 600%; height: 100%;
-      animation: roadScroll var(--road-dur) linear infinite; z-index: 1;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      width: 600%;
+      height: 100%;
+      animation: roadScroll var(--road-dur) linear infinite;
+      z-index: 1;
+      will-change: transform;
     }
-    .road-loop-track img { width: 16.6667%; height: 100%; object-fit: cover; object-position: center bottom; flex-shrink: 0; }
-    @keyframes roadScroll { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
-    .stage-vignette { background: linear-gradient(180deg, rgba(5,9,17,0.54) 0%, rgba(5,9,17,0.08) 28%, rgba(5,9,17,0.68) 100%); }
+    .road-tile {
+      position: relative;
+      width: 16.6667%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .road-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+    }
+    .road-tile.mirrored img {
+      transform: scaleX(-1);
+    }
+    /* Degradê suave sobre a junção de cada tile */
+    .road-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(7, 11, 18, 0.35) 0%,
+        transparent 8%,
+        transparent 92%,
+        rgba(7, 11, 18, 0.35) 100%
+      );
+    }
+    @keyframes roadScroll {
+      from { transform: translate3d(0,0,0); }
+      to   { transform: translate3d(-33.333333%,0,0); }
+    }
+
+    .stage-vignette {
+      background:
+        linear-gradient(180deg, rgba(5,9,17,0.68) 0%, rgba(5,9,17,0.12) 28%, rgba(5,9,17,0.14) 64%, rgba(5,9,17,0.78) 100%),
+        linear-gradient(90deg, rgba(5,9,17,0.42) 0%, transparent 18%, transparent 82%, rgba(5,9,17,0.42) 100%);
+    }
     .asphalt-stripes {
       position: absolute; bottom: 24%; left: 0; width: 200%; height: 3px;
       background: repeating-linear-gradient(90deg, rgba(241,245,249,0.34) 0 42px, transparent 42px 98px);
@@ -249,7 +297,7 @@
     .kpi-lbl { font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
     .kpi-val { font-family: var(--mono); font-size: 13px; font-weight: 800; margin-top: 6px; }
 
-    /* ================= 3. RANKING (3.html) ================= */
+    /* ================= 3. RANKING (CONTADOR ANIMADO + FAÍSCA + CORES + TROCA DE POSIÇÃO) ================= */
     .ranking-screen {
       z-index: 12; padding: max(16px, env(safe-area-inset-top)) 14px 104px;
       gap: 14px; overflow-y: auto;
@@ -262,15 +310,30 @@
     }
     .countdown-digits { display: flex; align-items: center; justify-content: space-between; }
     .cd-unit { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .cd-num { font-family: var(--display); font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cd-num {
+      font-family: var(--display); font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+    .cd-num.tick-pop { transform: scale(1.16); color: var(--emerald); }
     .cd-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); }
-    .rank-list { display: flex; flex-direction: column; gap: 12px; }
-    .rank-row { display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 16px; transition: transform 1.45s cubic-bezier(.22,1,.36,1), background 0.6s ease; }
-    .rank-row.is-overtaking { background: rgba(0,229,160,0.1); }
-    .rank-row.is-dropping { background: rgba(251,113,133,0.06); }
+    .rank-list { position: relative; display: flex; flex-direction: column; gap: 12px; }
+    .rank-row {
+      display: flex; align-items: center; gap: 12px; padding: 7px 6px; border-radius: 16px;
+      transition: transform 1.15s cubic-bezier(.22,1,.36,1), background 0.55s ease, box-shadow 0.55s ease;
+    }
+    .rank-row.is-overtaking {
+      background: rgba(0,229,160,0.14);
+      box-shadow: 0 0 18px rgba(0,229,160,0.22);
+      z-index: 3;
+    }
+    .rank-row.is-dropping {
+      background: rgba(251,113,133,0.08);
+      z-index: 1;
+    }
     .rank-avatar {
       position: relative; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
       font-family: var(--display); font-weight: 700; font-size: 13px; color: #04120c; opacity: 0; transform: scale(0.5);
+      flex-shrink: 0;
     }
     .rank-row.show-avatar .rank-avatar { animation: avatarPopIn 0.42s cubic-bezier(.22,1,.36,1) forwards; }
     @keyframes avatarPopIn { to { opacity: 1; transform: scale(1); } }
@@ -280,18 +343,58 @@
       display: flex; align-items: center; justify-content: center;
     }
     .rank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .rank-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-10px); }
+    .rank-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-10px); }
     .rank-row.show-name .rank-meta { animation: nameDropIn 0.4s ease forwards; }
     @keyframes nameDropIn { to { opacity: 1; transform: none; } }
-    .rank-delta { font-family: var(--mono); font-size: 10.5px; margin-left: 6px; }
+    .rank-delta { font-family: var(--mono); font-size: 10.5px; margin-left: 6px; font-weight: 700; }
     .rank-delta.up { color: var(--emerald); }
     .rank-delta.down { color: var(--rose); }
-    .rank-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); opacity: 0; }
+    .rank-track { position: relative; width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); opacity: 0; overflow: visible; }
     .rank-row.show-bar .rank-track { opacity: 1; transition: opacity 0.25s ease; }
-    .rank-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 1.45s cubic-bezier(.22,1,.36,1); }
-    .sim-boost-btn {
-      appearance: none; background: rgba(0,229,160,0.12); border: 1px solid rgba(0,229,160,0.3);
-      color: var(--emerald); font-size: 10.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    .rank-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 1.35s cubic-bezier(.22,1,.36,1);
+    }
+    /* Animação de faísca na ponta da barra */
+    .rank-spark {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translateY(-50%) scale(0);
+      box-shadow: 0 0 10px #fff, 0 0 20px var(--spark-color, #00e5a0), 0 0 28px var(--spark-color, #00e5a0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rank-spark.burst {
+      animation: sparkBurst 1.1s ease-out forwards;
+    }
+    @keyframes sparkBurst {
+      0%   { opacity: 0; transform: translateY(-50%) scale(0.4); }
+      18%  { opacity: 1; transform: translateY(-50%) scale(1.25); }
+      65%  { opacity: 0.95; transform: translateY(-50%) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-50%) scale(0.2); }
+    }
+    .spark-particle {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--spark-color, #fff);
+      pointer-events: none;
+      animation: particleFly 0.8s ease-out forwards;
+    }
+    @keyframes particleFly {
+      from { transform: translate(0, -50%) scale(1); opacity: 1; }
+      to   { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
     }
 
     /* ================= 4 & 5. PERFIL / ADMIN OVERLAY ================= */
@@ -342,12 +445,20 @@
     .pw-form { display: flex; flex-direction: column; gap: 7px; }
     .pw-form input { background: rgba(5,9,17,0.75); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px; color: #fff; font-size: 12px; }
     .pw-save-btn { border: none; border-radius: 10px; padding: 9px; background: linear-gradient(135deg,#00e5a0,#06b6d4); color: #03150e; font-weight: 800; font-size: 11px; cursor: pointer; }
-    .tx-list, .scroll-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .tx-item, .item-row { background: rgba(5,9,17,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+    .tx-list, .scroll-list { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .tx-item, .item-row { background: rgba(5,9,17,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; gap: 8px; }
     .member-btn-row { appearance: none; width: 100%; text-align: left; background: rgba(5,9,17,0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 10px; color: #fff; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .pix-key-trigger { appearance: none; width: 100%; background: linear-gradient(135deg,rgba(0,229,160,0.14),rgba(56,189,248,0.12)); border: 1px solid rgba(0,229,160,0.38); border-radius: 14px; padding: 10px 12px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .sim-boost-btn {
+      appearance: none; background: rgba(0,229,160,0.12); border: 1px solid rgba(0,229,160,0.3);
+      color: var(--emerald); font-size: 10.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .db-status-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px;
+      padding: 3px 8px; border-radius: 999px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.32); color: var(--cyan);
+    }
 
-    /* ================= 6. PIX MODAL (6.html) ================= */
+    /* ================= 6. PIX MODAL (QR CODE REAL) ================= */
     .pix-overlay {
       position: absolute; inset: 0; bottom: 88px; z-index: 32;
       padding: max(14px, env(safe-area-inset-top)) 12px 10px;
@@ -375,7 +486,11 @@
     .member-option { appearance: none; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 7px 9px; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .selected-member-row { display: none; align-items: center; gap: 8px; background: rgba(0,229,160,0.07); border: 1px solid rgba(0,229,160,0.25); border-radius: 14px; padding: 8px 10px; }
     .selected-member-row.visible { display: flex; }
-    .qr-frame { width: 142px; height: 142px; background: #fff; border-radius: 14px; padding: 8px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .qr-frame {
+      width: 176px; height: 176px; background: #fff; border-radius: 14px; padding: 10px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qr-frame img, .qr-frame canvas { width: 100% !important; height: 100% !important; }
     .upload-label-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; border: 1.5px dashed rgba(0,229,160,0.52); background: rgba(0,229,160,0.07); color: var(--emerald); font-size: 12px; font-weight: 700; cursor: pointer; }
     .file-progress-wrap { display: none; flex-direction: column; gap: 6px; }
     .file-progress-wrap.visible { display: flex; }
@@ -384,12 +499,19 @@
     .admin-note { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.32); color: #fde68a; border-radius: 14px; padding: 10px 12px; font-size: 11.5px; }
 
     /* ================= POPUPS INTERNOS ================= */
-    .popup-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(2,5,10,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .popup-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(2,5,10,0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .popup-backdrop.open { display: flex; }
-    .popup-card { width: 100%; max-width: 380px; background: #0d1627; border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: panelPop 0.24s ease; }
+    .popup-card { width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto; background: #0d1627; border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: panelPop 0.24s ease; }
     .popup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-keep { border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.05); color: #fff; font-weight: 700; cursor: pointer; }
-    .btn-change { border: none; border-radius: 12px; padding: 10px; background: linear-gradient(135deg,#00e5a0,#38bdf8); color: #03150e; font-weight: 800; cursor: pointer; }
+    .btn-keep { border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.05); color: #fff; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; font-size: 12px; }
+    .btn-change { border: none; border-radius: 12px; padding: 10px; background: linear-gradient(135deg,#00e5a0,#38bdf8); color: #03150e; font-weight: 800; cursor: pointer; font-size: 12px; }
+    .doc-preview-box {
+      width: 100%; min-height: 220px; max-height: 360px; overflow: auto;
+      background: #050911; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .doc-preview-box img { max-width: 100%; max-height: 340px; border-radius: 8px; object-fit: contain; }
+    .doc-preview-box iframe { width: 100%; height: 320px; border: none; border-radius: 8px; background: #fff; }
 
     /* ================= DOCK MENU ================= */
     .dock-menu {
@@ -409,7 +531,7 @@
 </head>
 <body>
   <main class="app-stage" id="appStage">
-    <!-- SPLASH (1.html) -->
+    <!-- SPLASH -->
     <section class="splash-screen" id="splashScreen">
       <div class="flight-canvas">
         <svg class="flight-svg" viewBox="0 0 280 150">
@@ -422,10 +544,10 @@
       <div class="db-bar"><div class="db-bar-fill" id="dbBarFill"></div></div>
     </section>
 
-    <!-- LOGIN (1.html) -->
+    <!-- LOGIN -->
     <section class="screen login-screen" id="loginScreen">
       <header class="login-header">
-        <span class="brand-badge">Banco conectado</span>
+        <span class="brand-badge" id="dbBadgeLogin">Banco conectado</span>
         <h1 class="login-title">Quem é você?</h1>
         <p class="login-sub">Selecione seu nome na lista para informar sua senha.</p>
       </header>
@@ -442,12 +564,15 @@
       </div>
     </section>
 
-    <!-- ABA 2: CARRO / INÍCIO (2.html) -->
+    <!-- ABA 2: CARRO / INÍCIO -->
     <section class="screen road-screen" id="roadScreen">
       <div class="road-loop-track">
-        <img src="estrada-loop.jpg" alt="Estrada" /><img src="estrada-loop.jpg" alt="" aria-hidden="true" />
-        <img src="estrada-loop.jpg" alt="" aria-hidden="true" /><img src="estrada-loop.jpg" alt="" aria-hidden="true" />
-        <img src="estrada-loop.jpg" alt="" aria-hidden="true" /><img src="estrada-loop.jpg" alt="" aria-hidden="true" />
+        <div class="road-tile"><img src="estrada-loop.jpg" alt="Estrada" /></div>
+        <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
+        <div class="road-tile"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
+        <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
+        <div class="road-tile"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
+        <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
       </div>
       <div class="sky-cycle"></div>
       <div class="sky-celestial"><div class="sun-orb"></div></div>
@@ -478,14 +603,14 @@
           </div>
         </div>
         <section class="kpi-grid-3">
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--emerald);">Valor Acumulado</div><div class="kpi-val" id="kpiAcumulado">R$ 840,00</div></div>
+          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--emerald);">Valor Acumulado</div><div class="kpi-val" id="kpiAcumulado">R$ 0,00</div></div>
           <div class="kpi-window"><div class="kpi-lbl" style="color:var(--cyan);">Custo Pessoal</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
           <div class="kpi-window"><div class="kpi-lbl" style="color:var(--amber);">Custo Mensal</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
         </section>
       </header>
     </section>
 
-    <!-- ABA 3: RANKING (3.html) -->
+    <!-- ABA 3: RANKING -->
     <section class="screen ranking-screen" id="rankingScreen">
       <header class="hud-header">
         <div class="brand-title">PASSEIO CHIC</div>
@@ -499,7 +624,7 @@
       </header>
       <section class="countdown-card">
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
-          <span>Contagem Regressiva</span><span style="color:var(--cyan);">Mês • Dia • Hora</span>
+          <span>Contagem Regressiva</span>
         </div>
         <div class="countdown-digits">
           <div class="cd-unit"><div class="cd-num" id="cdMes">00</div><div class="cd-lbl">Meses</div></div>
@@ -510,13 +635,13 @@
       <section class="ranking-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:14px;">Classificação</strong>
-          <button type="button" class="sim-boost-btn" id="simBoostBtn">↑ Simular Pix</button>
+          <span class="db-status-pill" id="rankDbStatus">● Local/DB</span>
         </div>
         <div class="rank-list" id="rankList"></div>
       </section>
     </section>
 
-    <!-- OVERLAY PERFIL / ADMIN (4.html + 5.html) -->
+    <!-- OVERLAY PERFIL / ADMIN -->
     <div class="sheet-overlay" id="sheetOverlay">
       <section class="sheet-card" id="profileSheet">
         <div class="sheet-header">
@@ -528,7 +653,7 @@
           <button type="button" class="mode-btn" id="tabAdminBtn">Admin <span class="pending-dot" id="adminPendingDot"></span></button>
         </div>
 
-        <!-- PERFIL (4.html) -->
+        <!-- PERFIL -->
         <div class="view-panel active" id="panelProfile">
           <div class="profile-hero">
             <label class="avatar-picker" id="avatarPicker">
@@ -538,9 +663,9 @@
             </label>
             <div style="flex:1;">
               <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Nome Completo</div>
-              <div id="userFullName" style="font-weight:700;font-size:14px;">João Pedro Rogerio de Oliveira</div>
-              <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;margin-top:6px;">Nascimento</div>
-              <div id="userBirthDate" style="font-family:var(--mono);font-size:12px;color:var(--cyan);">01/12/2003</div>
+              <div id="userFullName" style="font-weight:700;font-size:14px;">João Pedro</div>
+              <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;margin-top:6px;">Arrecadado Individual</div>
+              <div id="userPaidValue" style="font-family:var(--mono);font-size:12px;color:var(--emerald);">R$ 0,00</div>
             </div>
           </div>
 
@@ -568,8 +693,16 @@
           </div>
         </div>
 
-        <!-- ADMIN (5.html) -->
+        <!-- ADMIN -->
         <div class="view-panel" id="panelAdmin">
+          <div class="admin-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11.5px;color:var(--cyan);">Conexão Supabase</strong>
+              <button type="button" class="sim-boost-btn" id="openDbConfigBtn">Configurar</button>
+            </div>
+            <div id="dbConfigSummary" style="font-family:var(--mono);font-size:10px;color:var(--muted);">Modo Local (configure URL e Anon Key para sincronizar na nuvem)</div>
+          </div>
+
           <div class="admin-section">
             <button type="button" class="pix-key-trigger" id="openPixModalBtn">
               <div>
@@ -584,8 +717,9 @@
               <strong style="font-size:11.5px;">Membros (<span id="memberCount">0</span>)</strong>
               <button type="button" class="sim-boost-btn" id="toggleAddMemberBtn">+ Incluir</button>
             </div>
-            <div id="addMemberForm" style="display:none;gap:6px;">
-              <input type="text" id="newMemberName" placeholder="Nome do membro" style="flex:1;background:#050911;border:1px solid #334155;border-radius:10px;padding:7px;color:#fff;font-size:11.5px;" />
+            <div id="addMemberForm" style="display:none;gap:6px;flex-wrap:wrap;">
+              <input type="text" id="newMemberName" placeholder="Nome do membro" style="flex:1;min-width:120px;background:#050911;border:1px solid #334155;border-radius:10px;padding:7px;color:#fff;font-size:11.5px;" />
+              <input type="text" id="newMemberBirth" placeholder="DDMM" maxlength="4" style="width:68px;background:#050911;border:1px solid #334155;border-radius:10px;padding:7px;color:#fff;font-size:11.5px;font-family:var(--mono);" />
               <button type="button" class="pw-save-btn" id="saveMemberBtn">Salvar</button>
             </div>
             <div class="scroll-list" id="adminMembersList"></div>
@@ -601,7 +735,7 @@
       </section>
     </div>
 
-    <!-- OVERLAY PIX (6.html) -->
+    <!-- OVERLAY PIX (COM QR CODE REAL EMV/BR CODE) -->
     <div class="pix-overlay" id="pixOverlay">
       <section class="pix-sheet">
         <div class="sheet-header">
@@ -647,9 +781,7 @@
         <div class="pix-step" id="stepQr">
           <div class="qr-box">
             <div id="qrAmountBadge" style="text-align:center;font-family:var(--mono);color:var(--emerald);font-weight:700;">Total: R$ 135,73</div>
-            <div class="qr-frame">
-              <svg viewBox="0 0 100 100" width="124" height="124"><rect width="100" height="100" fill="#fff"/><path fill="#050911" d="M6 6h26v26H6zM12 12v14h14V12zM68 6h26v26H68zM74 12v14h14V12zM6 68h26v26H6zM12 74v14h14V74zM44 32h14v6H44zM46 64h14v6H46zM62 60h8v14h-8z"/></svg>
-            </div>
+            <div class="qr-frame" id="qrcodeContainer"></div>
             <div style="display:flex;gap:6px;">
               <input type="text" readonly id="pixCopyCode" style="flex:1;background:#050911;border:1px solid #334155;border-radius:10px;padding:8px;color:var(--muted);font-family:var(--mono);font-size:10px;" />
               <button type="button" class="sim-boost-btn" id="copyCodeBtn">Copiar</button>
@@ -679,7 +811,7 @@
       </section>
     </div>
 
-    <!-- POP-UP PÓS-LOGIN: TROCAR OU MANTER SENHA -->
+    <!-- POP-UP PÓS-LOGIN -->
     <div class="popup-backdrop" id="passwordPopup">
       <div class="popup-card" style="text-align:center;">
         <strong style="font-size:16px;">Deseja trocar sua senha?</strong>
@@ -691,16 +823,30 @@
       </div>
     </div>
 
-    <!-- POP-UP CHAVE PIX / HISTÓRICO / COMPROVANTE -->
+    <!-- POP-UP CONFIG SUPABASE -->
+    <div class="popup-backdrop" id="dbConfigModal">
+      <div class="popup-card">
+        <strong style="color:var(--cyan);">Configurar Supabase</strong>
+        <input type="text" id="sbUrlInput" class="pass-input" style="font-family:var(--sans);" placeholder="https://seu-projeto.supabase.co" />
+        <input type="text" id="sbKeyInput" class="pass-input" style="font-family:var(--sans);" placeholder="Anon Public Key" />
+        <div class="popup-actions">
+          <button type="button" class="btn-keep" id="closeDbConfigBtn">Cancelar</button>
+          <button type="button" class="btn-change" id="saveDbConfigBtn">Conectar e Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POP-UP CHAVE PIX -->
     <div class="popup-backdrop" id="pixKeyModal">
       <div class="popup-card">
         <strong style="color:var(--emerald);">Configurar Chave Pix</strong>
-        <select id="pixKeyType" class="pass-input" style="font-family:var(--sans);letter-spacing:0;">
+        <select id="pixKeyType" class="pass-input" style="font-family:var(--sans);">
           <option value="E-mail">E-mail</option><option value="CPF/CNPJ">CPF/CNPJ</option>
           <option value="Celular">Celular</option><option value="Aleatória">Chave Aleatória</option>
         </select>
-        <input type="text" id="pixKeyValue" class="pass-input" style="font-family:var(--sans);letter-spacing:0;" placeholder="Chave Pix" />
-        <input type="text" id="pixHolderName" class="pass-input" style="font-family:var(--sans);letter-spacing:0;" placeholder="Recebedor" />
+        <input type="text" id="pixKeyValue" class="pass-input" style="font-family:var(--sans);" placeholder="Chave Pix" />
+        <input type="text" id="pixHolderName" class="pass-input" style="font-family:var(--sans);" placeholder="Recebedor (até 25 chars)" />
+        <input type="text" id="pixCityName" class="pass-input" style="font-family:var(--sans);" placeholder="Cidade (ex: SAO PAULO)" />
         <div class="popup-actions">
           <button type="button" class="btn-keep" id="closePixModalBtn">Cancelar</button>
           <button type="button" class="btn-change" id="savePixKeyBtn">Salvar</button>
@@ -708,17 +854,23 @@
       </div>
     </div>
 
+    <!-- POP-UP VISUALIZAR E APROVAR COMPROVANTE -->
     <div class="popup-backdrop" id="previewModal">
       <div class="popup-card">
         <strong id="previewTitle" style="color:var(--emerald);">Comprovante</strong>
-        <div id="previewBody" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);"></div>
+        <div id="previewMeta" style="font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
+        <div class="doc-preview-box" id="docPreviewBox">
+          <span style="font-size:12px;color:var(--muted);">Sem pré-visualização disponível.</span>
+        </div>
         <div class="popup-actions">
+          <a class="btn-keep" id="downloadReceiptLink" href="#" download="comprovante" style="display:none;">Baixar arquivo</a>
           <button type="button" class="btn-keep" id="closePreviewBtn">Fechar</button>
-          <button type="button" class="btn-change" id="approveReceiptBtn">Aprovar</button>
+          <button type="button" class="btn-change" id="approveReceiptBtn" style="grid-column: span 2;">Aprovar e Creditar no Ranking</button>
         </div>
       </div>
     </div>
 
+    <!-- POP-UP HISTÓRICO MEMBRO -->
     <div class="popup-backdrop" id="memberHistoryModal">
       <div class="popup-card">
         <strong id="memberHistTitle" style="color:var(--emerald);">Histórico</strong>
@@ -727,7 +879,7 @@
       </div>
     </div>
 
-    <!-- DOCK FIXO (INÍCIO | PIX (+) | RANKING) -->
+    <!-- DOCK FIXO -->
     <nav class="dock-menu" id="dockMenu">
       <button type="button" class="dock-btn active" data-tab="inicio"><span>Início</span></button>
       <button type="button" class="dock-pix-fab" id="openPixFab" title="Fazer Pix">
@@ -742,36 +894,201 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const PIX_KEY = 'passeio_chic_pix_key_v1';
-    const RANK_MOVE_KEY = 'passeio_chic_last_ranking_move_v1';
+    /* ================= CONFIGURAÇÃO E PERSISTÊNCIA (LOCAL + SUPABASE) ================= */
+    const STORAGE_KEY = 'passeio_chic_state_v2';
+    const RANK_MOVE_KEY = 'passeio_chic_last_ranking_move_v2';
+    const SB_CFG_KEY = 'passeio_chic_supabase_cfg_v1';
+    const PERSONAL_GOAL = 2333.33;
 
-    const state = {
-      loggedUser: null,
-      pixConfig: JSON.parse(localStorage.getItem(PIX_KEY) || 'null') || { tipo: 'E-mail', chave: 'passeiochic@pix.com.br', recebedor: 'Passeio Chic' },
+    const BAR_PALETTES = [
+      { grad: 'linear-gradient(135deg,#00e5a0,#06b6d4)', spark: '#00e5a0' },
+      { grad: 'linear-gradient(135deg,#38bdf8,#6366f1)', spark: '#38bdf8' },
+      { grad: 'linear-gradient(135deg,#fbbf24,#f97316)', spark: '#fbbf24' },
+      { grad: 'linear-gradient(135deg,#c084fc,#f472b6)', spark: '#f472b6' },
+      { grad: 'linear-gradient(135deg,#fb7185,#e11d48)', spark: '#fb7185' },
+      { grad: 'linear-gradient(135deg,#34d399,#10b981)', spark: '#34d399' }
+    ];
+
+    const DEFAULT_STATE = {
+      loggedUserId: null,
+      pixConfig: { tipo: 'E-mail', chave: 'passeiochic@pix.com.br', recebedor: 'PASSEIO CHIC', cidade: 'SAO PAULO' },
       members: [
-        { id: 'jp', nome: 'João Pedro', iniciais: 'JP', bg: 'linear-gradient(135deg,#00e5a0,#38bdf8)', pct: 84, pago: 'R$ 407,19', historico: [{ data: '28/12 • 14:20', valor: 'R$ 135,73', pixConjunto: false }] },
-        { id: 'bt', nome: 'Beatriz Teixeira', iniciais: 'BT', bg: 'linear-gradient(135deg,#38bdf8,#a855f7)', pct: 72, pago: 'R$ 271,46', historico: [{ data: '15/12 • 09:12', valor: 'R$ 135,73', pixConjunto: true, comQuem: 'João Pedro' }] },
-        { id: 'lr', nome: 'Ligiana Oliveira', iniciais: 'LR', bg: 'linear-gradient(135deg,#fbbf24,#f97316)', pct: 61, pago: 'R$ 135,73', historico: [] },
-        { id: 'ti', nome: 'Tia', iniciais: 'TI', bg: 'linear-gradient(135deg,#c084fc,#f472b6)', pct: 48, pago: 'R$ 0,00', historico: [] }
+        { id: 'jp', nome: 'João Pedro', iniciais: 'JP', senha: '0112', bg: BAR_PALETTES[0].grad, barGrad: BAR_PALETTES[0].grad, sparkColor: BAR_PALETTES[0].spark, pagoNum: 407.19, historico: [{ data: '28/12 • 14:20', valor: 'R$ 135,73', valorNum: 135.73, pixConjunto: false }] },
+        { id: 'bt', nome: 'Beatriz Teixeira', iniciais: 'BT', senha: '1010', bg: BAR_PALETTES[1].grad, barGrad: BAR_PALETTES[1].grad, sparkColor: BAR_PALETTES[1].spark, pagoNum: 271.46, historico: [{ data: '15/12 • 09:12', valor: 'R$ 135,73', valorNum: 135.73, pixConjunto: true, comQuem: 'João Pedro' }] },
+        { id: 'lr', nome: 'Ligiana Oliveira', iniciais: 'LR', senha: '0505', bg: BAR_PALETTES[2].grad, barGrad: BAR_PALETTES[2].grad, sparkColor: BAR_PALETTES[2].spark, pagoNum: 135.73, historico: [] },
+        { id: 'ti', nome: 'Tia', iniciais: 'TI', senha: '0101', bg: BAR_PALETTES[3].grad, barGrad: BAR_PALETTES[3].grad, sparkColor: BAR_PALETTES[3].spark, pagoNum: 0.00, historico: [] }
       ],
-      pendingQrs: [
-        { id: 1, nome: 'Beatriz Teixeira', valor: 135.73, data: new Date().toISOString().slice(0, 10) },
-        { id: 2, nome: 'João Pedro', valor: 840.00, data: '2026-12-28' }
-      ],
-      receipts: [
-        { id: 101, membro: 'Beatriz Teixeira', arquivo: 'pix_beatriz_dez.pdf', valor: 'R$ 135,73', status: 'pendente' }
-      ],
+      pendingQrs: [],
+      receipts: [],
       historyQrs: [],
-      selectedJointMember: null,
-      lastUploadedFile: null,
-      activeReceiptId: null,
-      activeTab: 'inicio'
+      accessLogs: []
     };
 
-    /* ================= MOTOR BACKEND (7.html - SEM UI) ================= */
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    const dbState = loadLocalState();
+    let supabaseClient = null;
+    let selectedJointMember = null;
+    let lastUploadedFile = null;
+    let lastUploadedDataUrl = null;
+    let activeReceiptId = null;
+    let activeTab = 'inicio';
+
+    function calcPct(pagoNum) {
+      return Math.min(100, Math.round(((Number(pagoNum) || 0) / PERSONAL_GOAL) * 100));
+    }
+    const formatBRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const parseBRL = s => { const n = parseFloat(String(s || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+      if (supabaseClient) {
+        supabaseClient.from('passeio_state').upsert({ id: 'main', payload: dbState, updated_at: new Date().toISOString() }).then(() => {}).catch(() => {});
+      }
+      updateKpis();
+    }
+
+    async function initSupabase() {
+      let cfg = null;
+      try { cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (e) {}
+      if (cfg && cfg.url && cfg.anonKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          const { data, error } = await supabaseClient.from('passeio_state').select('payload').eq('id', 'main').single();
+          if (!error && data && data.payload) {
+            Object.assign(dbState, data.payload);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+          }
+          document.getElementById('dbBadgeLogin').textContent = 'Supabase Conectado';
+          document.getElementById('rankDbStatus').textContent = '● Supabase';
+          document.getElementById('dbConfigSummary').textContent = `Conectado: ${cfg.url}`;
+          return true;
+        } catch (err) {
+          document.getElementById('dbBadgeLogin').textContent = 'Modo Local (Offline)';
+        }
+      }
+      document.getElementById('dbBadgeLogin').textContent = 'Banco Local Ativo';
+      document.getElementById('rankDbStatus').textContent = '● Banco Local';
+      return false;
+    }
+
+    function logAccess(memberName, action) {
+      dbState.accessLogs.unshift({ membro: memberName, acao: action, em: new Date().toLocaleString('pt-BR') });
+      if (dbState.accessLogs.length > 50) dbState.accessLogs.pop();
+      saveState();
+    }
+
+    function getLoggedUser() {
+      return dbState.members.find(m => m.id === dbState.loggedUserId) || dbState.members[0];
+    }
+
+    function updateKpis() {
+      const total = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
+      const groupGoal = PERSONAL_GOAL * Math.max(1, dbState.members.length);
+      const groupPct = Math.min(100, Math.max(4, Math.round((total / groupGoal) * 100)));
+      document.getElementById('kpiAcumulado').textContent = formatBRL(total);
+      document.getElementById('kpiPessoal').textContent = formatBRL(PERSONAL_GOAL);
+      document.getElementById('appStage').style.setProperty('--pct', groupPct + '%');
+    }
+
+    /* ================= GERADOR REAL DE QR CODE PIX (EMV / BR CODE + CRC16) ================= */
+    function crc16ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+          else crc <<= 1;
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function emvField(id, value) {
+      const len = String(value.length).padStart(2, '0');
+      return `${id}${len}${value}`;
+    }
+
+    function sanitizeEmvText(txt, maxLen) {
+      return String(txt || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().trim().slice(0, maxLen);
+    }
+
+    function buildPixPayload(chave, recebedor, cidade, valor) {
+      const gui = emvField('00', 'br.gov.bcb.pix');
+      const key = emvField('01', chave.trim());
+      const merchantAccount = emvField('26', gui + key);
+      const amount = Number(valor) > 0 ? emvField('54', Number(valor).toFixed(2)) : '';
+      const txid = emvField('05', 'PCHIC' + String(Date.now()).slice(-6));
+      const additional = emvField('62', txid);
+      const raw =
+        emvField('00', '01') +
+        merchantAccount +
+        emvField('52', '0000') +
+        emvField('53', '986') +
+        amount +
+        emvField('58', 'BR') +
+        emvField('59', sanitizeEmvText(recebedor || 'PASSEIO CHIC', 25)) +
+        emvField('60', sanitizeEmvText(cidade || 'SAO PAULO', 15)) +
+        additional +
+        '6304';
+      return raw + crc16ccitt(raw);
+    }
+
+    function renderRealQrCode(payload) {
+      const container = document.getElementById('qrcodeContainer');
+      container.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(container, {
+          text: payload,
+          width: 156,
+          height: 156,
+          colorDark: '#050911',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        container.textContent = 'Erro ao carregar biblioteca QR Code.';
+      }
+    }
+
+    /* ================= ATUALIZAÇÃO DE SALDO + REGISTRO DE MOVIMENTAÇÃO NO RANKING ================= */
+    function creditPaymentAndAnimateRanking(memberId, amount, isJoint = false, partnerName = '') {
+      const beforeSnapshot = dbState.members
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+
+      const member = dbState.members.find(m => m.id === memberId);
+      if (!member) return;
+      member.pagoNum = Number(((Number(member.pagoNum) || 0) + Number(amount)).toFixed(2));
+      member.historico.unshift({
+        data: new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        valor: formatBRL(amount),
+        valorNum: amount,
+        pixConjunto: isJoint,
+        comQuem: partnerName || undefined
+      });
+
+      const afterSnapshot = dbState.members
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+
+      localStorage.setItem(RANK_MOVE_KEY, JSON.stringify({ before: beforeSnapshot, after: afterSnapshot }));
+      saveState();
+      renderAdmin();
+      renderProfile();
+    }
+
+    /* ================= MOTOR BACKEND DE LEITURA DE COMPROVANTE ================= */
     const ReceiptEngine = (() => {
       const MONTHS = { jan:'01',fev:'02',mar:'03',abr:'04',mai:'05',jun:'06',jul:'07',ago:'08',set:'09',out:'10',nov:'11',dez:'12' };
-      const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+      const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
       const firstName = n => norm(n).split(' ')[0] || '';
       const parseMoney = s => {
         const c = String(s || '').replace(/[^\d,.-]/g, '');
@@ -781,47 +1098,76 @@
       const extractValues = t => [...t.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)].map(m => parseMoney(m[1])).filter(v => v !== null);
       const extractDates = t => {
         const set = new Set(), n = norm(t);
-        for (const m of n.matchAll(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/g)) set.add(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
-        for (const m of n.matchAll(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g)) set.add(`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`);
-        for (const m of n.matchAll(/\b(\d{1,2})\s*(?:de\s*)?([a-z]{3,9})\s*(\d{4})\b/g)) if (MONTHS[m[2]]) set.add(`${m[3]}-${MONTHS[m[2]]}-${m[1].padStart(2,'0')}`);
+        for (const m of n.matchAll(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/g)) set.add(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
+        for (const m of n.matchAll(/(\d{4})-(\d{1,2})-(\d{1,2})/g)) set.add(`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`);
+        for (const m of n.matchAll(/(\d{1,2})\s*(?:de\s*)?([a-z]{3,9})\s*(\d{4})/g)) if (MONTHS[m[2]]) set.add(`${m[3]}-${MONTHS[m[2]]}-${m[1].padStart(2,'0')}`);
         return [...set];
       };
       async function extractText(file) {
         if (!file || !window.Tesseract) return '';
-        if (file.type === 'application/pdf' && window.pdfjsLib) {
-          const buf = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-          let txt = '';
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const c = await page.getTextContent();
-            txt += c.items.map(it => it.str).join(' ') + '\n';
+        try {
+          if (file.type === 'application/pdf' && window.pdfjsLib) {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            let txt = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const c = await page.getTextContent();
+              txt += c.items.map(it => it.str).join(' ') + '
+';
+            }
+            if (txt.trim().length > 15) return txt;
+            const page = await pdf.getPage(1);
+            const vp = page.getViewport({ scale: 1.8 });
+            const canvas = document.createElement('canvas');
+            canvas.width = vp.width; canvas.height = vp.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            const res = await Tesseract.recognize(canvas, 'por');
+            return res.data.text || '';
           }
-          if (txt.trim().length > 15) return txt;
-          const page = await pdf.getPage(1);
-          const vp = page.getViewport({ scale: 1.8 });
-          const canvas = document.createElement('canvas');
-          canvas.width = vp.width; canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          const res = await Tesseract.recognize(canvas, 'por');
+          const res = await Tesseract.recognize(file, 'por');
           return res.data.text || '';
+        } catch (e) {
+          return '';
         }
-        const res = await Tesseract.recognize(file, 'por');
-        return res.data.text || '';
       }
-      async function validateReceipt(file, fallbackMember, fallbackValor) {
+      async function validateReceipt(file, dataUrl, payerMember, totalValor, jointMember, jointValor) {
         const text = await extractText(file);
         const n = norm(text);
         const vals = extractValues(text);
         const dates = extractDates(text);
-        const matches = state.pendingQrs.filter(q => new RegExp(`\\b${firstName(q.nome)}\\b`).test(n) && vals.some(v => Math.abs(v - q.valor) < 0.01) && dates.includes(q.data));
+        const matches = dbState.pendingQrs.filter(q =>
+          new RegExp(`\b${firstName(q.nome)}\b`).test(n) &&
+          vals.some(v => Math.abs(v - q.valor) < 0.01) &&
+          dates.includes(q.data)
+        );
+
         if (matches.length === 1) {
-          const [ok] = state.pendingQrs.splice(state.pendingQrs.findIndex(q => q.id === matches[0].id), 1);
-          state.historyQrs.unshift({ ...ok, aprovadoEm: new Date().toLocaleString('pt-BR') });
-          return { autoApproved: true, message: `Validado automaticamente para ${ok.nome} (R$ ${ok.valor.toFixed(2)}).` };
+          const [ok] = dbState.pendingQrs.splice(dbState.pendingQrs.findIndex(q => q.id === matches[0].id), 1);
+          dbState.historyQrs.unshift({ ...ok, aprovadoEm: new Date().toLocaleString('pt-BR') });
+          const mainPart = totalValor - (jointMember ? jointValor : 0);
+          creditPaymentAndAnimateRanking(payerMember.id, mainPart, Boolean(jointMember), jointMember?.nome);
+          if (jointMember && jointValor > 0) {
+            creditPaymentAndAnimateRanking(jointMember.id, jointValor, true, payerMember.nome);
+          }
+          return { autoApproved: true, message: `Validado automaticamente! Valor creditado no banco de dados e ranking atualizado.` };
         }
-        state.receipts.unshift({ id: Date.now(), membro: fallbackMember, arquivo: file ? file.name : 'comprovante.pdf', valor: fallbackValor, status: 'pendente' });
-        return { autoApproved: false, message: 'Enviado para análise manual do administrador do grupo.' };
+
+        dbState.receipts.unshift({
+          id: Date.now(),
+          membroId: payerMember.id,
+          membro: payerMember.nome,
+          arquivo: file ? file.name : 'comprovante',
+          mimeType: file ? file.type : 'application/octet-stream',
+          dataUrl: dataUrl || '',
+          valor: formatBRL(totalValor),
+          valorNum: totalValor,
+          jointMemberId: jointMember ? jointMember.id : null,
+          jointValor: jointMember ? jointValor : 0,
+          status: 'pendente'
+        });
+        saveState();
+        return { autoApproved: false, message: 'Enviado para análise do administrador (com visualização do documento disponível).' };
       }
       return { validateReceipt };
     })();
@@ -831,7 +1177,7 @@
     const dockMenu = document.getElementById('dockMenu');
 
     function switchTab(tab) {
-      state.activeTab = tab;
+      activeTab = tab;
       document.getElementById('roadScreen').classList.toggle('active', tab === 'inicio');
       document.getElementById('rankingScreen').classList.toggle('active', tab === 'ranking');
       dockMenu.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -847,10 +1193,11 @@
       document.getElementById('panelProfile').classList.add('active');
       document.getElementById('panelAdmin').classList.remove('active');
       renderProfile();
+      const u = getLoggedUser();
       setTimeout(() => {
         const fill = document.getElementById('profileFill');
         fill.style.width = '0%';
-        requestAnimationFrame(() => { fill.style.width = '84%'; });
+        requestAnimationFrame(() => { fill.style.width = calcPct(u.pagoNum) + '%'; });
         if (scrollToPassword) {
           document.getElementById('changePassAnchor').scrollIntoView({ behavior: 'smooth', block: 'center' });
           document.getElementById('newPass').focus();
@@ -862,10 +1209,10 @@
     function openPixModal() { appStage.classList.remove('sheet-open'); setPixStep('amount'); appStage.classList.add('pix-open'); }
     function closePixModal() { appStage.classList.remove('pix-open'); }
 
-    /* ================= 1. SPLASH & LOGIN ================= */
+    /* ================= 1. LOGIN ================= */
     function initLoginList() {
       const box = document.getElementById('loginMembersBox');
-      box.innerHTML = state.members.map(m => `
+      box.innerHTML = dbState.members.map(m => `
         <button type="button" class="member-card" data-id="${m.id}">
           <span class="member-left"><span class="avatar" style="background:${m.bg};">${m.iniciais}</span><span>${m.nome}</span></span>
           <span class="member-role">${m.id === 'jp' ? 'Admin' : 'Membro'} ›</span>
@@ -876,8 +1223,9 @@
         card.addEventListener('click', () => {
           box.querySelectorAll('.member-card').forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
-          state.loggedUser = state.members.find(x => x.id === card.dataset.id);
-          document.getElementById('selectedMemberLabel').textContent = `${state.loggedUser.nome} • Senha`;
+          dbState.loggedUserId = card.dataset.id;
+          const u = getLoggedUser();
+          document.getElementById('selectedMemberLabel').textContent = `${u.nome} • Senha`;
           document.getElementById('passwordInput').value = '';
           document.getElementById('passError').textContent = '';
           document.getElementById('passwordPanel').classList.add('open');
@@ -891,10 +1239,12 @@
 
     document.getElementById('enterBtn').addEventListener('click', () => {
       const val = document.getElementById('passwordInput').value.trim();
-      if (!/^\d{4,}$/.test(val)) {
-        document.getElementById('passError').textContent = 'Informe sua senha (primeiro acesso: DDMM).';
+      const u = getLoggedUser();
+      if (!val || (u.senha && val !== u.senha && val.length < 4)) {
+        document.getElementById('passError').textContent = 'Senha incorreta (primeiro acesso: DDMM).';
         return;
       }
+      logAccess(u.nome, 'Login realizado');
       document.getElementById('passwordPopup').classList.add('open');
     });
 
@@ -902,19 +1252,16 @@
       document.getElementById('passwordPopup').classList.remove('open');
       document.getElementById('loginScreen').classList.remove('active');
       dockMenu.classList.add('visible', 'is-entering');
+      updateKpis();
       renderAdmin();
-      if (wantChangePass) {
-        switchTab('inicio');
-        openProfileSheet(true);
-      } else {
-        switchTab('inicio');
-      }
+      switchTab('inicio');
+      if (wantChangePass) openProfileSheet(true);
     }
 
     document.getElementById('keepPassBtn').addEventListener('click', () => enterAppAfterLogin(false));
     document.getElementById('changePassBtn').addEventListener('click', () => enterAppAfterLogin(true));
 
-    /* ================= 2. ANIMAÇÃO CARRO ================= */
+    /* ================= 2. CARRO ================= */
     let roadTimers = [];
     function playRoadArrival() {
       roadTimers.forEach(clearTimeout);
@@ -937,87 +1284,173 @@
       }, 2550));
     }
 
-    /* ================= 3. ANIMAÇÃO RANKING ================= */
+    /* ================= 3. RANKING (CONTADOR ANIMADO + FAÍSCA + SUBIR/DESCER POSIÇÃO) ================= */
     let rankTimers = [];
+    function animateCounter(el, target, delay) {
+      el.textContent = '00';
+      const t = setTimeout(() => {
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(target / 18));
+        const iv = setInterval(() => {
+          cur += step;
+          if (cur >= target) {
+            cur = target;
+            clearInterval(iv);
+            el.classList.add('tick-pop');
+            setTimeout(() => el.classList.remove('tick-pop'), 260);
+          }
+          el.textContent = String(cur).padStart(2, '0');
+        }, 35);
+      }, delay);
+      rankTimers.push(t);
+    }
+
+    function spawnSparks(sparkEl, color) {
+      sparkEl.style.setProperty('--spark-color', color);
+      sparkEl.classList.remove('burst');
+      void sparkEl.offsetWidth;
+      sparkEl.classList.add('burst');
+      const track = sparkEl.parentElement;
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('span');
+        p.className = 'spark-particle';
+        p.style.setProperty('--spark-color', color);
+        p.style.setProperty('--dx', `${(Math.random() - 0.3) * 26}px`);
+        p.style.setProperty('--dy', `${(Math.random() - 0.5) * 26}px`);
+        track.appendChild(p);
+        setTimeout(() => p.remove(), 820);
+      }
+    }
+
     function playRankingEntry() {
       rankTimers.forEach(clearTimeout);
       rankTimers = [];
+
+      // Contagem regressiva animada
+      const targetDate = new Date('2027-06-15T12:00:00');
+      const now = new Date();
+      const diffMs = Math.max(0, targetDate - now);
+      const totalHours = Math.floor(diffMs / 3600000);
+      const meses = Math.floor(totalHours / (24 * 30));
+      const dias = Math.floor((totalHours % (24 * 30)) / 24);
+      const horas = totalHours % 24;
+
+      animateCounter(document.getElementById('cdMes'), meses, 80);
+      animateCounter(document.getElementById('cdDia'), dias, 240);
+      animateCounter(document.getElementById('cdHora'), horas, 400);
+
       const saved = JSON.parse(localStorage.getItem(RANK_MOVE_KEY) || 'null');
-      const list = saved ? saved.before : [...state.members].sort((a,b) => b.pct - a.pct);
+      const currentSorted = [...dbState.members]
+        .map(m => ({ ...m, pct: calcPct(m.pagoNum) }))
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+      const list = saved ? saved.before : currentSorted;
+
       const rankList = document.getElementById('rankList');
       rankList.innerHTML = list.map((m, i) => `
         <div class="rank-row" data-id="${m.id}" data-pct="${m.pct}">
           <div class="rank-avatar" style="background:${m.bg};">${m.iniciais}<span class="pos-badge">${i+1}</span></div>
           <div class="rank-body">
-            <div class="rank-meta"><span>${m.nome}</span><span style="font-family:var(--mono);color:var(--emerald);">${m.pct}%</span></div>
-            <div class="rank-track"><div class="rank-fill" style="background:linear-gradient(135deg,#00e5a0,#06b6d4);width:0%;"></div></div>
+            <div class="rank-meta">
+              <span>${m.nome}</span>
+              <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
+            </div>
+            <div class="rank-track">
+              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:0%;">
+                <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
+              </div>
+            </div>
           </div>
         </div>
       `).join('');
 
-      document.getElementById('cdMes').textContent = '05';
-      document.getElementById('cdDia').textContent = '18';
-      document.getElementById('cdHora').textContent = '14';
-
       const rows = [...rankList.querySelectorAll('.rank-row')];
-      rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-avatar'), 80 + i * 120)));
-      const barsStart = 80 + rows.length * 120 + 120;
-      rows.forEach((r, i) => rankTimers.push(setTimeout(() => {
-        r.classList.add('show-bar');
-        r.querySelector('.rank-fill').style.width = r.dataset.pct + '%';
-      }, barsStart + i * 90)));
-      const namesStart = barsStart + rows.length * 90 + 250;
+      rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-avatar'), 80 + i * 110)));
+
+      const barsStart = 80 + rows.length * 110 + 120;
+      rows.forEach((r, i) => {
+        rankTimers.push(setTimeout(() => {
+          r.classList.add('show-bar');
+          const fill = r.querySelector('.rank-fill');
+          const spark = r.querySelector('.rank-spark');
+          const color = spark.style.getPropertyValue('--spark-color') || '#00e5a0';
+          fill.style.width = r.dataset.pct + '%';
+          setTimeout(() => spawnSparks(spark, color), 900);
+        }, barsStart + i * 95));
+      });
+
+      const namesStart = barsStart + rows.length * 95 + 240;
       rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-name'), namesStart + i * 90)));
 
-      if (saved) {
+      // Animação real de subida e descida de colocação (FLIP) quando um pagamento foi validado
+      if (saved && saved.after) {
         rankTimers.push(setTimeout(() => {
-          const after = saved.after;
-          const prevIdx = Object.fromEntries(saved.before.map((m,i) => [m.id,i]));
-          rankList.innerHTML = after.map((m, i) => {
+          const prevIdx = Object.fromEntries(saved.before.map((m, i) => [m.id, i]));
+          const firstRects = {};
+          rankList.querySelectorAll('.rank-row').forEach(el => { firstRects[el.dataset.id] = el.getBoundingClientRect().top; });
+
+          rankList.innerHTML = saved.after.map((m, i) => {
             const d = prevIdx[m.id] - i;
-            return `<div class="rank-row show-avatar show-bar show-name ${d>0?'is-overtaking':d<0?'is-dropping':''}">
+            return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}">
               <div class="rank-avatar" style="background:${m.bg};">${m.iniciais}<span class="pos-badge">${i+1}</span></div>
               <div class="rank-body">
-                <div class="rank-meta"><span>${m.nome}${d?`<span class="rank-delta ${d>0?'up':'down'}">${d>0?'↑':'↓'}${Math.abs(d)}</span>`:''}</span><span style="font-family:var(--mono);color:var(--emerald);">${m.pct}%</span></div>
-                <div class="rank-track"><div class="rank-fill" style="background:linear-gradient(135deg,#00e5a0,#06b6d4);width:${m.pct}%;"></div></div>
+                <div class="rank-meta">
+                  <span>${m.nome}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
+                  <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
+                </div>
+                <div class="rank-track">
+                  <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${m.pct}%;">
+                    <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
+                  </div>
+                </div>
               </div>
             </div>`;
           }).join('');
-        }, namesStart + rows.length * 90 + 380));
+
+          rankList.querySelectorAll('.rank-row').forEach(el => {
+            const prevTop = firstRects[el.dataset.id];
+            if (prevTop === undefined) return;
+            const deltaY = prevTop - el.getBoundingClientRect().top;
+            if (Math.abs(deltaY) > 1) {
+              el.style.transition = 'none';
+              el.style.transform = `translateY(${deltaY}px)`;
+              requestAnimationFrame(() => {
+                el.style.transition = 'transform 1.15s cubic-bezier(.22,1,.36,1), background 0.6s ease';
+                el.style.transform = 'translateY(0)';
+              });
+            }
+            if (el.classList.contains('is-overtaking')) {
+              const sp = el.querySelector('.rank-spark');
+              setTimeout(() => spawnSparks(sp, '#00e5a0'), 550);
+            }
+          });
+        }, namesStart + rows.length * 90 + 520));
       }
     }
 
-    document.getElementById('simBoostBtn').addEventListener('click', () => {
-      const before = state.members.map(m => ({ ...m }));
-      const sorted = [...state.members].sort((a,b) => a.pct - b.pct);
-      sorted[0].pct = Math.min(100, sorted[0].pct + 28);
-      const after = [...state.members].sort((a,b) => b.pct - a.pct);
-      localStorage.setItem(RANK_MOVE_KEY, JSON.stringify({ before, after }));
-      playRankingEntry();
-    });
-
     /* ================= 4 & 5. PERFIL & ADMIN ================= */
     function renderProfile() {
-      const u = state.loggedUser || state.members[0];
+      const u = getLoggedUser();
+      const pct = calcPct(u.pagoNum);
       document.getElementById('userFullName').textContent = u.nome;
+      document.getElementById('userPaidValue').textContent = formatBRL(u.pagoNum);
       document.getElementById('avatarInitials').textContent = u.iniciais;
-      document.getElementById('profilePct').textContent = `${u.pct}%`;
-      document.getElementById('txList').innerHTML = (u.historico.length ? u.historico : [{ data: 'Sem envios', valor: 'R$ 0,00' }])
+      document.getElementById('profilePct').textContent = `${pct}%`;
+      document.getElementById('txList').innerHTML = (u.historico && u.historico.length ? u.historico : [{ data: 'Sem envios', valor: 'R$ 0,00' }])
         .map(h => `<div class="tx-item"><span style="color:var(--emerald);">${h.valor}</span><span style="font-family:var(--mono);color:var(--muted);">${h.data}</span></div>`).join('');
     }
 
     function renderAdmin() {
-      document.getElementById('pixKeySummary').textContent = `${state.pixConfig.tipo} • ${state.pixConfig.chave}`;
-      document.getElementById('memberCount').textContent = state.members.length;
-      document.getElementById('adminMembersList').innerHTML = state.members.map((m, i) => `
+      document.getElementById('pixKeySummary').textContent = `${dbState.pixConfig.tipo} • ${dbState.pixConfig.chave}`;
+      document.getElementById('memberCount').textContent = dbState.members.length;
+      document.getElementById('adminMembersList').innerHTML = dbState.members.map((m, i) => `
         <button type="button" class="member-btn-row" data-idx="${i}">
-          <span><strong>${m.nome}</strong> <small style="color:var(--muted);">(${m.pago})</small></span>
+          <span><strong>${m.nome}</strong> <small style="color:var(--muted);">(${formatBRL(m.pagoNum)})</small></span>
           <span style="color:var(--cyan);">Histórico ›</span>
         </button>
       `).join('');
       document.querySelectorAll('.member-btn-row').forEach(btn => {
         btn.addEventListener('click', () => {
-          const m = state.members[Number(btn.dataset.idx)];
+          const m = dbState.members[Number(btn.dataset.idx)];
           document.getElementById('memberHistTitle').textContent = `Histórico • ${m.nome}`;
           document.getElementById('memberHistList').innerHTML = m.historico.length
             ? m.historico.map(h => `<div class="item-row"><span>${h.data}</span><strong style="color:var(--emerald);">${h.valor}</strong></div>`).join('')
@@ -1026,24 +1459,44 @@
         });
       });
 
-      const pending = state.receipts.filter(r => r.status === 'pendente');
+      const pending = dbState.receipts.filter(r => r.status === 'pendente');
       document.getElementById('headerPendingDot').classList.toggle('show', pending.length > 0);
       document.getElementById('rankPendingDot').classList.toggle('show', pending.length > 0);
       document.getElementById('adminPendingDot').classList.toggle('show', pending.length > 0);
       document.getElementById('pendingCountBadge').textContent = `${pending.length} pendentes`;
-      document.getElementById('adminReceiptsList').innerHTML = state.receipts.map(r => `
-        <div class="item-row">
-          <div><strong>${r.membro}</strong><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small></div>
-          <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Aprovado' : 'Abrir'}</button>
-        </div>
-      `).join('');
+      document.getElementById('adminReceiptsList').innerHTML = dbState.receipts.length
+        ? dbState.receipts.map(r => `
+          <div class="item-row">
+            <div style="min-width:0;"><strong>${r.membro}</strong><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small></div>
+            <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver' : 'Analisar'}</button>
+          </div>
+        `).join('')
+        : '<div style="font-size:11.5px;color:var(--muted);">Nenhum comprovante aguardando análise.</div>';
+
       document.querySelectorAll('.open-rec-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const rec = state.receipts.find(x => x.id === Number(btn.dataset.id));
+          const rec = dbState.receipts.find(x => x.id === Number(btn.dataset.id));
           if (!rec) return;
-          state.activeReceiptId = rec.id;
+          activeReceiptId = rec.id;
           document.getElementById('previewTitle').textContent = `Comprovante • ${rec.membro}`;
-          document.getElementById('previewBody').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}`;
+          document.getElementById('previewMeta').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}`;
+
+          const box = document.getElementById('docPreviewBox');
+          const dlLink = document.getElementById('downloadReceiptLink');
+          if (rec.dataUrl) {
+            if (rec.mimeType && rec.mimeType.includes('pdf')) {
+              box.innerHTML = `<iframe src="${rec.dataUrl}" title="Comprovante PDF"></iframe>`;
+            } else {
+              box.innerHTML = `<img src="${rec.dataUrl}" alt="Comprovante" />`;
+            }
+            dlLink.href = rec.dataUrl;
+            dlLink.download = rec.arquivo || 'comprovante';
+            dlLink.style.display = 'inline-block';
+          } else {
+            box.innerHTML = `<span style="font-size:12px;color:var(--muted);">Documento não disponível para visualização direta.</span>`;
+            dlLink.style.display = 'none';
+          }
+
           document.getElementById('approveReceiptBtn').style.display = rec.status === 'aprovado' ? 'none' : 'block';
           document.getElementById('previewModal').classList.add('open');
         });
@@ -1051,23 +1504,53 @@
     }
 
     document.getElementById('approveReceiptBtn').addEventListener('click', () => {
-      const rec = state.receipts.find(x => x.id === state.activeReceiptId);
-      if (rec) rec.status = 'aprovado';
+      const rec = dbState.receipts.find(x => x.id === activeReceiptId);
+      if (rec && rec.status !== 'aprovado') {
+        rec.status = 'aprovado';
+        const mainPart = rec.valorNum - (rec.jointMemberId ? rec.jointValor : 0);
+        creditPaymentAndAnimateRanking(rec.membroId, mainPart, Boolean(rec.jointMemberId));
+        if (rec.jointMemberId && rec.jointValor > 0) {
+          creditPaymentAndAnimateRanking(rec.jointMemberId, rec.jointValor, true, rec.membro);
+        }
+        saveState();
+      }
       document.getElementById('previewModal').classList.remove('open');
       renderAdmin();
     });
 
+    document.getElementById('openDbConfigBtn').addEventListener('click', () => {
+      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+      document.getElementById('sbUrlInput').value = cfg.url || '';
+      document.getElementById('sbKeyInput').value = cfg.anonKey || '';
+      document.getElementById('dbConfigModal').classList.add('open');
+    });
+    document.getElementById('saveDbConfigBtn').addEventListener('click', async () => {
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const anonKey = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !anonKey) return;
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, anonKey }));
+      document.getElementById('dbConfigModal').classList.remove('open');
+      await initSupabase();
+      saveState();
+    });
+
     document.getElementById('openPixModalBtn').addEventListener('click', () => {
-      document.getElementById('pixKeyType').value = state.pixConfig.tipo;
-      document.getElementById('pixKeyValue').value = state.pixConfig.chave;
-      document.getElementById('pixHolderName').value = state.pixConfig.recebedor;
+      document.getElementById('pixKeyType').value = dbState.pixConfig.tipo;
+      document.getElementById('pixKeyValue').value = dbState.pixConfig.chave;
+      document.getElementById('pixHolderName').value = dbState.pixConfig.recebedor || '';
+      document.getElementById('pixCityName').value = dbState.pixConfig.cidade || 'SAO PAULO';
       document.getElementById('pixKeyModal').classList.add('open');
     });
     document.getElementById('savePixKeyBtn').addEventListener('click', () => {
       const chave = document.getElementById('pixKeyValue').value.trim();
       if (!chave) return;
-      state.pixConfig = { tipo: document.getElementById('pixKeyType').value, chave, recebedor: document.getElementById('pixHolderName').value.trim() || 'Passeio Chic' };
-      localStorage.setItem(PIX_KEY, JSON.stringify(state.pixConfig));
+      dbState.pixConfig = {
+        tipo: document.getElementById('pixKeyType').value,
+        chave,
+        recebedor: document.getElementById('pixHolderName').value.trim() || 'PASSEIO CHIC',
+        cidade: document.getElementById('pixCityName').value.trim() || 'SAO PAULO'
+      };
+      saveState();
       document.getElementById('pixKeyModal').classList.remove('open');
       renderAdmin();
     });
@@ -1078,13 +1561,21 @@
     });
     document.getElementById('saveMemberBtn').addEventListener('click', () => {
       const nome = document.getElementById('newMemberName').value.trim();
+      const birth = document.getElementById('newMemberBirth').value.trim() || '0101';
       if (!nome) return;
       const parts = nome.split(/\s+/);
-      state.members.push({ id: 'm' + Date.now(), nome, iniciais: (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase(), bg: 'linear-gradient(135deg,#38bdf8,#00e5a0)', pct: 0, pago: 'R$ 0,00', historico: [] });
+      const pal = BAR_PALETTES[dbState.members.length % BAR_PALETTES.length];
+      dbState.members.push({
+        id: 'm' + Date.now(), nome, iniciais: (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase(),
+        senha: birth, bg: pal.grad, barGrad: pal.grad, sparkColor: pal.spark, pagoNum: 0, historico: []
+      });
       document.getElementById('newMemberName').value = '';
+      document.getElementById('newMemberBirth').value = '';
       document.getElementById('addMemberForm').style.display = 'none';
+      saveState();
       renderAdmin();
       initLoginList();
+      renderJointBalloon();
     });
 
     document.getElementById('pwForm').addEventListener('submit', e => {
@@ -1093,7 +1584,10 @@
       const p2 = document.getElementById('confirmPass').value.trim();
       const msg = document.getElementById('pwMsg');
       if (p1 !== p2) { msg.style.color = 'var(--rose)'; msg.textContent = 'As senhas não coincidem.'; return; }
-      msg.style.color = 'var(--emerald)'; msg.textContent = 'Senha atualizada!';
+      const u = getLoggedUser();
+      u.senha = p1;
+      saveState();
+      msg.style.color = 'var(--emerald)'; msg.textContent = 'Senha atualizada no banco!';
       e.target.reset();
     });
 
@@ -1108,10 +1602,10 @@
       r.readAsDataURL(f);
     });
 
-    /* ================= 6. PIX MODAL + MOTOR ================= */
-    const parseBRL = s => { const n = parseFloat(String(s||'').replace(/[^\d.,]/g,'').replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
-    const formatBRL = n => n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-    function getPixTotal() { return parseBRL(document.getElementById('mainAmountInput').value) + (state.selectedJointMember ? parseBRL(document.getElementById('memberAmountInput').value) : 0); }
+    /* ================= 6. PIX MODAL ================= */
+    function getPixTotal() {
+      return parseBRL(document.getElementById('mainAmountInput').value) + (selectedJointMember ? parseBRL(document.getElementById('memberAmountInput').value) : 0);
+    }
     function updatePixTotal() {
       const t = getPixTotal();
       document.getElementById('totalPixVal').textContent = formatBRL(t);
@@ -1122,20 +1616,22 @@
       document.getElementById(step === 'amount' ? 'stepAmount' : step === 'qr' ? 'stepQr' : 'stepDone').classList.add('active');
       document.getElementById('backStepBtn').style.display = step === 'qr' ? 'inline-block' : 'none';
     }
+    function renderJointBalloon() {
+      const balloon = document.getElementById('memberBalloon');
+      balloon.innerHTML = dbState.members.map(m => `<button type="button" class="member-option" data-id="${m.id}"><span class="avatar" style="width:26px;height:26px;font-size:10px;background:${m.bg};">${m.iniciais}</span><span>${m.nome}</span></button>`).join('');
+      balloon.querySelectorAll('.member-option').forEach(opt => opt.addEventListener('click', () => {
+        selectedJointMember = dbState.members.find(x => x.id === opt.dataset.id);
+        document.getElementById('selMemberAvatar').textContent = selectedJointMember.iniciais;
+        document.getElementById('selMemberName').textContent = selectedJointMember.nome;
+        document.getElementById('selectedMemberRow').classList.add('visible');
+        balloon.classList.remove('open');
+        updatePixTotal();
+      }));
+    }
 
-    const balloon = document.getElementById('memberBalloon');
-    balloon.innerHTML = state.members.map(m => `<button type="button" class="member-option" data-id="${m.id}"><span class="avatar" style="width:26px;height:26px;font-size:10px;background:${m.bg};">${m.iniciais}</span><span>${m.nome}</span></button>`).join('');
-    document.getElementById('includeMemberBtn').addEventListener('click', () => balloon.classList.toggle('open'));
-    balloon.querySelectorAll('.member-option').forEach(opt => opt.addEventListener('click', () => {
-      state.selectedJointMember = state.members.find(x => x.id === opt.dataset.id);
-      document.getElementById('selMemberAvatar').textContent = state.selectedJointMember.iniciais;
-      document.getElementById('selMemberName').textContent = state.selectedJointMember.nome;
-      document.getElementById('selectedMemberRow').classList.add('visible');
-      balloon.classList.remove('open');
-      updatePixTotal();
-    }));
+    document.getElementById('includeMemberBtn').addEventListener('click', () => document.getElementById('memberBalloon').classList.toggle('open'));
     document.getElementById('removeMemberBtn').addEventListener('click', () => {
-      state.selectedJointMember = null;
+      selectedJointMember = null;
       document.getElementById('selectedMemberRow').classList.remove('visible');
       updatePixTotal();
     });
@@ -1150,8 +1646,20 @@
 
     document.getElementById('generatePixBtn').addEventListener('click', () => {
       const t = getPixTotal();
-      document.getElementById('qrAmountBadge').textContent = `Total: ${formatBRL(t)}`;
-      document.getElementById('pixCopyCode').value = `00020126580014BR.GOV.BCB.PIX0136${state.pixConfig.chave}54${t.toFixed(2).replace('.','')}`;
+      const u = getLoggedUser();
+      const payload = buildPixPayload(dbState.pixConfig.chave, dbState.pixConfig.recebedor, dbState.pixConfig.cidade, t);
+      document.getElementById('qrAmountBadge').textContent = `Total fixo: ${formatBRL(t)}`;
+      document.getElementById('pixCopyCode').value = payload;
+      renderRealQrCode(payload);
+
+      // Registra QR pendente no banco para o motor automático cruzar nome + valor + data
+      dbState.pendingQrs.push({
+        id: Date.now(),
+        nome: u.nome,
+        valor: t,
+        data: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
       setPixStep('qr');
     });
 
@@ -1164,7 +1672,11 @@
     document.getElementById('receiptInput').addEventListener('change', e => {
       const f = e.target.files?.[0];
       if (!f) return;
-      state.lastUploadedFile = f;
+      lastUploadedFile = f;
+      const reader = new FileReader();
+      reader.onload = () => { lastUploadedDataUrl = reader.result; };
+      reader.readAsDataURL(f);
+
       document.getElementById('fileProgressWrap').classList.add('visible');
       let pct = 0;
       const iv = setInterval(() => {
@@ -1177,15 +1689,16 @@
 
     document.getElementById('confirmPayBtn').addEventListener('click', async () => {
       const total = getPixTotal();
-      const memberName = state.loggedUser?.nome || 'João Pedro';
-      const result = await ReceiptEngine.validateReceipt(state.lastUploadedFile, memberName, formatBRL(total));
+      const jointVal = selectedJointMember ? parseBRL(document.getElementById('memberAmountInput').value) : 0;
+      const u = getLoggedUser();
+      const result = await ReceiptEngine.validateReceipt(lastUploadedFile, lastUploadedDataUrl, u, total, selectedJointMember, jointVal);
       document.getElementById('doneTotalText').textContent = `Valor: ${formatBRL(total)}`;
       document.getElementById('doneEngineNote').textContent = result.message;
       renderAdmin();
       setPixStep('done');
     });
 
-    /* ================= BINDINGS GERAIS ================= */
+    /* ================= BINDINGS ================= */
     dockMenu.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => { closeProfileSheet(); switchTab(b.dataset.tab); }));
     document.getElementById('openPixFab').addEventListener('click', openPixModal);
     document.getElementById('closePixBtn').addEventListener('click', closePixModal);
@@ -1204,28 +1717,28 @@
       document.getElementById('panelProfile').classList.remove('active');
       renderAdmin();
     });
-    ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn'].forEach(id => {
+    ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn','closeDbConfigBtn'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById(id).closest('.popup-backdrop').classList.remove('open'));
     });
 
     /* ================= STARTUP ================= */
-    initLoginList();
-    updatePixTotal();
-    const steps = [[30,'Iniciando rota segura...'],[70,'Conectando ao banco...'],[100,'Pronto!']];
-    let si = 0;
-    const boot = setInterval(() => {
-      if (si < steps.length) {
-        document.getElementById('dbBarFill').style.width = steps[si][0] + '%';
-        document.getElementById('splashStatus').textContent = steps[si][1];
-        si++;
-      } else {
-        clearInterval(boot);
-        setTimeout(() => {
-          document.getElementById('splashScreen').classList.add('done');
-          document.getElementById('loginScreen').classList.add('active');
-        }, 300);
-      }
-    }, 650);
+    (async () => {
+      document.getElementById('dbBarFill').style.width = '30%';
+      document.getElementById('splashStatus').textContent = 'Conectando ao banco de dados...';
+      await initSupabase();
+      document.getElementById('dbBarFill').style.width = '75%';
+      document.getElementById('splashStatus').textContent = 'Carregando membros e metas...';
+      initLoginList();
+      renderJointBalloon();
+      updatePixTotal();
+      updateKpis();
+      document.getElementById('dbBarFill').style.width = '100%';
+      document.getElementById('splashStatus').textContent = 'Pronto!';
+      setTimeout(() => {
+        document.getElementById('splashScreen').classList.add('done');
+        document.getElementById('loginScreen').classList.add('active');
+      }, 450);
+    })();
   </script>
 </body>
 </html>
