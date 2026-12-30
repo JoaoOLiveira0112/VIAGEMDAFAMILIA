@@ -228,6 +228,40 @@
       to   { transform: translate3d(-33.333333%,0,0); }
     }
 
+
+    .plane-sky-orb {
+      position: absolute;
+      top: 28%;
+      left: -14%;
+      width: 44px;
+      height: 22px;
+      opacity: 0;
+      pointer-events: none;
+      animation: planeDayFly 48s linear infinite;
+    }
+    @keyframes planeDayFly {
+      0%   { left: -14%; top: 30%; opacity: 0; transform: rotate(-2deg); }
+      4%   { opacity: 0.9; }
+      28%  { left: 108%; top: 24%; opacity: 0.9; transform: rotate(-2deg); }
+      29%, 100% { left: 108%; top: 24%; opacity: 0; }
+    }
+    .satellite-sky-orb {
+      position: absolute;
+      top: 26%;
+      right: -14%;
+      width: 34px;
+      height: 24px;
+      opacity: 0;
+      pointer-events: none;
+      animation: satNightFly 48s linear infinite;
+    }
+    @keyframes satNightFly {
+      0%, 54% { right: -14%; top: 24%; opacity: 0; transform: rotate(8deg); }
+      58% { opacity: 0.88; }
+      88% { right: 108%; top: 32%; opacity: 0.88; transform: rotate(8deg); }
+      90%, 100% { right: 108%; top: 32%; opacity: 0; }
+    }
+
     .stage-vignette {
       background:
         linear-gradient(180deg, rgba(5,9,17,0.68) 0%, rgba(5,9,17,0.12) 28%, rgba(5,9,17,0.14) 64%, rgba(5,9,17,0.78) 100%),
@@ -1108,7 +1142,26 @@
         <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
       </div>
       <div class="sky-cycle"></div>
-      <div class="sky-celestial"><div class="sun-orb"></div></div>
+      <div class="sky-celestial">
+        <div class="sun-orb"></div>
+        <div class="plane-sky-orb" aria-hidden="true">
+          <svg viewBox="0 0 64 32" width="44" height="22" fill="none">
+            <path d="M4 18 L52 14 C56 14 60 15 62 17 C60 19 56 20 52 20 L14 21 Z" fill="#f8fafc"/>
+            <path d="M26 16 L18 5 L25 5 L38 15 Z" fill="#cbd5e1"/>
+            <path d="M10 18 L4 10 L9 10 L16 17 Z" fill="#94a3b8"/>
+            <circle cx="48" cy="17" r="1.4" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div class="satellite-sky-orb" aria-hidden="true">
+          <svg viewBox="0 0 48 32" width="34" height="24" fill="none">
+            <rect x="2" y="11" width="14" height="10" rx="1.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1"/>
+            <rect x="32" y="11" width="14" height="10" rx="1.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1"/>
+            <rect x="19" y="9" width="10" height="14" rx="2" fill="#e2e8f0"/>
+            <line x1="24" y1="23" x2="24" y2="29" stroke="#94a3b8" stroke-width="1.5"/>
+            <circle cx="24" cy="29.5" r="2" fill="#00e5a0"/>
+          </svg>
+        </div>
+      </div>
       <div class="stage-vignette"></div>
       <div class="asphalt-speed-layer"><div class="asphalt-stripes"></div></div>
     </div>
@@ -1262,9 +1315,9 @@
           </div>
         </div>
         <section class="kpi-grid-3">
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--emerald);">Valor Acumulado</div><div class="kpi-val" id="kpiAcumulado">R$ 0,00</div></div>
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--cyan);">Custo Pessoal</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--amber);">Custo Mensal</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
+          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--emerald);">Valor Geral</div><div class="kpi-val" id="kpiAcumulado">R$ 0,00</div></div>
+          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--cyan);">Valor por Pessoa</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
+          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--amber);">Valor por Mês</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
         </section>
       </header>
     </section>
@@ -1307,13 +1360,16 @@
           <div class="rank-list" id="rankList"></div>
         </div>
         <div class="ranking-divider"></div>
-        <div class="poll-chart-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--cyan);">Evolução Mensal</strong>
-            <span style="font-family:var(--mono);font-size:9.5px;color:var(--muted);">Posição por mês</span>
+        <div class="poll-chart-wrap" id="pollChartWrap">
+          <div style="display:flex;justify-content:flex-end;align-items:center;">
+            <button type="button" id="togglePollChartBtn" aria-label="Ocultar ou mostrar gráfico" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--cyan);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.25s ease;">
+              <svg id="togglePollArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
           </div>
-          <svg class="poll-chart-svg" id="pollChartSvg" viewBox="0 0 340 155" preserveAspectRatio="xMidYMid meet"></svg>
-          <div class="poll-legend" id="pollLegend"></div>
+          <div id="pollChartBody" style="overflow:hidden;transition:max-height 0.4s ease, opacity 0.3s ease;max-height:240px;opacity:1;">
+            <svg class="poll-chart-svg" id="pollChartSvg" viewBox="0 0 340 155" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="poll-legend" id="pollLegend" style="display:none;"></div>
+          </div>
         </div>
       </section>
     </section>
@@ -1339,7 +1395,7 @@
               <input type="file" id="avatarInput" accept="image/*" hidden />
             </label>
             <div style="flex:1;">
-              <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Nome Completo</div>
+              <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Nome</div>
               <div id="userFullName" style="font-weight:700;font-size:15px;">João Pedro</div>
               <div id="userPaidValue" style="font-family:var(--mono);font-size:12.5px;color:var(--emerald);margin-top:3px;">R$ 0,00</div>
               <div class="progress-track" style="margin-top:7px;height:7px;"><div class="progress-fill" id="profileFill"></div></div>
@@ -2255,7 +2311,7 @@
           <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
-              <span>${m.nome}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
+              <span>${(m.nome || '').split(' ')[0]}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
               <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
             </div>
             <div class="rank-track">
@@ -2296,24 +2352,22 @@
 
       const members = dbState.members || [];
       const count = Math.max(2, members.length);
-      const months = ['Set', 'Out', 'Nov', 'Dez'];
+      const months = ['Dez/26', 'Jan/27', 'Fev/27', 'Mar/27'];
 
-      // Monta série histórica mensal (última coluna reflete a posição real atual)
+      // Dados verdadeiros: como estamos no primeiro mês (Dez/26), todos os meses futuros
+      // ainda repetem a posição real atual até serem abastecidos ao longo dos meses.
       const currentOrder = [...members].sort((a, b) => (Number(b.pagoNum) || 0) - (Number(a.pagoNum) || 0));
       const rankNow = {};
       currentOrder.forEach((m, i) => { rankNow[m.id] = i + 1; });
 
       const series = members.map((m, idx) => {
-        const endPos = rankNow[m.id] || (idx + 1);
-        const startPos = Math.min(count, Math.max(1, ((idx + 1) % count) + 1));
-        const mid1 = Math.min(count, Math.max(1, Math.round((startPos + endPos) / 2)));
-        const mid2 = Math.min(count, Math.max(1, endPos === 1 ? 2 : endPos - 1));
+        const realPos = rankNow[m.id] || (idx + 1);
         const color = m.sparkColor || BAR_PALETTES[idx % BAR_PALETTES.length].spark;
         return {
           id: m.id,
-          nome: m.nome.split(' ')[0],
+          nome: (m.nome || '').split(' ')[0],
           color,
-          positions: [startPos, mid1, mid2, endPos]
+          positions: [realPos, realPos, realPos, realPos]
         };
       });
 
@@ -2378,7 +2432,7 @@
       rankTimers.forEach(clearTimeout);
       rankTimers = [];
 
-      const targetDate = new Date('2027-06-15T12:00:00');
+      const targetDate = new Date('2027-11-15T12:00:00');
       const now = new Date();
       const diffMs = Math.max(0, targetDate - now);
       const totalHours = Math.floor(diffMs / 3600000);
@@ -2426,7 +2480,7 @@
           <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
-              <span>${m.nome}</span>
+              <span>${(m.nome || '').split(' ')[0]}</span>
               <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
             </div>
             <div class="rank-track">
@@ -2782,7 +2836,7 @@
       closeSubsheet();
       closeProfileSheet();
       closePixModal();
-      switchTab('inicio');
+      switchTab(activeTab || 'inicio');
     }
 
     /* ================= BINDINGS ================= */
@@ -2797,6 +2851,20 @@
     document.getElementById('closeSubsheetBtn').addEventListener('click', closeSubsheet);
     document.getElementById('replayRoadBtn').addEventListener('click', playRoadArrival);
     document.getElementById('replayRankBtn').addEventListener('click', playRankingEntry);
+
+    const togglePollBtn = document.getElementById('togglePollChartBtn');
+    const pollChartBody = document.getElementById('pollChartBody');
+    const togglePollArrow = document.getElementById('togglePollArrow');
+    let pollCollapsed = false;
+    if (togglePollBtn && pollChartBody) {
+      togglePollBtn.addEventListener('click', () => {
+        pollCollapsed = !pollCollapsed;
+        pollChartBody.style.maxHeight = pollCollapsed ? '0px' : '240px';
+        pollChartBody.style.opacity = pollCollapsed ? '0' : '1';
+        if (togglePollArrow) togglePollArrow.style.transform = pollCollapsed ? 'rotate(-180deg)' : 'rotate(0deg)';
+      });
+    }
+
     document.getElementById('tabProfileBtn').addEventListener('click', () => { closeSubsheet(); openProfileSheet(false); });
     document.getElementById('tabAdminBtn').addEventListener('click', () => {
       closeSubsheet();
