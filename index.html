@@ -2319,7 +2319,7 @@
       document.getElementById('totalGoalInput').value = getTotalGoal().toFixed(2).replace('.', ',');
       updateGoalSplitPreview();
       document.getElementById('goalModal').classList.add('open');
-    });
+    );
     document.getElementById('totalGoalInput').addEventListener('input', updateGoalSplitPreview);
     document.getElementById('saveGoalBtn').addEventListener('click', () => {
       const val = parseBRL(document.getElementById('totalGoalInput').value);
