@@ -181,6 +181,115 @@
       32% { left: 48%; top: 10%; opacity: 1; } 56% { left: 110%; top: 52%; opacity: 0; } 100% { left: 110%; top: 52%; opacity: 0; }
     }
 
+    /* Lua minguante nascendo enquanto o sol se põe */
+    .moon-orb {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      box-shadow: -12px 6px 0 0 #f1f5f9;
+      filter: drop-shadow(0 0 12px rgba(241, 245, 249, 0.72));
+      opacity: 0;
+      pointer-events: none;
+      animation: moonArc 48s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
+    }
+    @keyframes moonArc {
+      0%, 42%  { left: -14%; top: 58%; opacity: 0; transform: rotate(-18deg); }
+      52%      { left: 12%; top: 26%; opacity: 0.92; transform: rotate(-14deg); }
+      72%      { left: 48%; top: 11%; opacity: 1; transform: rotate(-10deg); }
+      90%      { left: 94%; top: 34%; opacity: 0.85; transform: rotate(-6deg); }
+      100%     { left: 112%; top: 56%; opacity: 0; transform: rotate(-4deg); }
+    }
+
+    /* Farol do carro acendendo ao escurecer (sincronizado com ciclo 48s) */
+    .car-headlight-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      animation: headlightNight 48s ease-in-out infinite;
+    }
+    @keyframes headlightNight {
+      0%, 42%  { opacity: 0; }
+      54%      { opacity: 0.92; }
+      76%      { opacity: 1; }
+      92%      { opacity: 0.35; }
+      100%     { opacity: 0; }
+    }
+    .car-headlight-lamp {
+      position: absolute;
+      right: 6.2%;
+      top: 56.5%;
+      width: 14px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 55%, rgba(254, 240, 138, 0) 100%);
+      box-shadow: 0 0 18px 8px rgba(254, 249, 195, 0.85);
+    }
+    .car-headlight-beam {
+      position: absolute;
+      left: 91.5%;
+      top: 39%;
+      width: 68%;
+      height: 46%;
+      background: linear-gradient(90deg, rgba(254, 249, 195, 0.68) 0%, rgba(254, 240, 138, 0.28) 45%, rgba(254, 240, 138, 0) 100%);
+      clip-path: polygon(0% 34%, 100% 0%, 100% 100%, 0% 56%);
+      filter: blur(3px);
+    }
+
+    /* Botões de Excluir membro, Revogar comprovante e (+) no histórico */
+    .btn-del-member {
+      appearance: none;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.38);
+      color: var(--rose);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-del-member:active { transform: scale(0.95); }
+    .btn-revoke {
+      background: rgba(251, 113, 133, 0.14) !important;
+      border: 1px solid rgba(251, 113, 133, 0.48) !important;
+      color: var(--rose) !important;
+    }
+    .btn-hist-plus {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+    .btn-hist-plus:active {
+      background: var(--cyan);
+      color: #050911;
+      transform: scale(0.94);
+    }
+    .member-admin-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .member-admin-row .member-btn-row {
+      flex: 1;
+      min-width: 0;
+    }
+
     /* Estrada em loop espelhado para eliminar corte/costura entre as imagens */
     .road-loop-track {
       position: absolute;
@@ -1144,6 +1253,7 @@
       <div class="sky-cycle"></div>
       <div class="sky-celestial">
         <div class="sun-orb"></div>
+        <div class="moon-orb" aria-hidden="true"></div>
         <div class="plane-sky-orb" aria-hidden="true">
           <svg viewBox="0 0 64 32" width="44" height="22" fill="none">
             <path d="M4 18 L52 14 C56 14 60 15 62 17 C60 19 56 20 52 20 L14 21 Z" fill="#f8fafc"/>
@@ -1296,6 +1406,10 @@
               </svg>
             </div>
           </div>
+        </div>
+        <div class="car-headlight-layer" aria-hidden="true">
+          <div class="car-headlight-lamp"></div>
+          <div class="car-headlight-beam"></div>
         </div>
         <div class="wheels-layer">
           <img class="roda-fixa rear" src="roda.png?v=4" alt="Roda traseira" />
@@ -1668,6 +1782,7 @@
           <a class="btn-keep" id="downloadReceiptLink" href="#" download="comprovante" style="display:none;">Baixar arquivo</a>
           <button type="button" class="btn-keep" id="closePreviewBtn">Fechar</button>
           <button type="button" class="btn-change" id="approveReceiptBtn" style="grid-column: span 2;">Aprovar e Creditar no Ranking</button>
+          <button type="button" class="btn-keep btn-revoke" id="revokeReceiptBtn" style="grid-column: span 2; display:none;">Revogar Comprovante e Descontar Valor</button>
         </div>
       </div>
     </div>
@@ -1938,7 +2053,7 @@
     }
 
     /* ================= ATUALIZAÇÃO DE SALDO + REGISTRO DE MOVIMENTAÇÃO NO RANKING ================= */
-    function creditPaymentAndAnimateRanking(memberId, amount, isJoint = false, partnerName = '') {
+    function creditPaymentAndAnimateRanking(memberId, amount, isJoint = false, partnerName = '', receiptId = null) {
       const beforeSnapshot = dbState.members
         .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
         .sort((a, b) => b.pagoNum - a.pagoNum);
@@ -1951,7 +2066,8 @@
         valor: formatBRL(amount),
         valorNum: amount,
         pixConjunto: isJoint,
-        comQuem: partnerName || undefined
+        comQuem: partnerName || undefined,
+        receiptId: receiptId || null
       });
 
       const afterSnapshot = dbState.members
@@ -2031,10 +2147,25 @@
         if (matches.length === 1) {
           const [ok] = dbState.pendingQrs.splice(dbState.pendingQrs.findIndex(q => q.id === matches[0].id), 1);
           dbState.historyQrs.unshift({ ...ok, aprovadoEm: new Date().toLocaleString('pt-BR') });
+          const autoRecId = Date.now();
+          dbState.receipts.unshift({
+            id: autoRecId,
+            membroId: payerMember.id,
+            membro: payerMember.nome,
+            arquivo: file ? file.name : 'comprovante',
+            mimeType: file ? file.type : 'application/octet-stream',
+            dataUrl: dataUrl || '',
+            valor: formatBRL(totalValor),
+            valorNum: totalValor,
+            jointMemberId: jointMember ? jointMember.id : null,
+            jointValor: jointMember ? jointValor : 0,
+            motivo: 'Aprovado automaticamente',
+            status: 'aprovado'
+          });
           const mainPart = totalValor - (jointMember ? jointValor : 0);
-          creditPaymentAndAnimateRanking(payerMember.id, mainPart, Boolean(jointMember), jointMember?.nome);
+          creditPaymentAndAnimateRanking(payerMember.id, mainPart, Boolean(jointMember), jointMember?.nome, autoRecId);
           if (jointMember && jointValor > 0) {
-            creditPaymentAndAnimateRanking(jointMember.id, jointValor, true, payerMember.nome);
+            creditPaymentAndAnimateRanking(jointMember.id, jointValor, true, payerMember.nome, autoRecId);
           }
           return { autoApproved: true, message: `Validado automaticamente! Valor creditado no banco de dados e ranking atualizado.` };
         }
@@ -2543,22 +2674,120 @@
         .map(h => `<div class="tx-item"><span style="color:var(--emerald);">${h.valor}</span><span style="font-family:var(--mono);color:var(--muted);">${h.data}</span></div>`).join('');
     }
 
+    function openReceiptPreviewById(recId) {
+      const rec = dbState.receipts.find(x => x.id === Number(recId));
+      if (!rec) return;
+      activeReceiptId = rec.id;
+      document.getElementById('previewTitle').textContent = `Comprovante • ${rec.membro}`;
+      document.getElementById('previewMeta').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}` + (rec.motivo ? `\n${rec.motivo}` : '');
+
+      const box = document.getElementById('docPreviewBox');
+      const dlLink = document.getElementById('downloadReceiptLink');
+      if (rec.dataUrl) {
+        if (rec.mimeType && rec.mimeType.includes('pdf')) {
+          box.innerHTML = `<iframe src="${rec.dataUrl}" title="Comprovante PDF"></iframe>`;
+        } else {
+          box.innerHTML = `<img src="${rec.dataUrl}" alt="Comprovante" />`;
+        }
+        dlLink.href = rec.dataUrl;
+        dlLink.download = rec.arquivo || 'comprovante';
+        dlLink.style.display = 'inline-block';
+      } else {
+        box.innerHTML = `<span style="font-size:12px;color:var(--muted);">Documento não disponível para visualização direta.</span>`;
+        dlLink.style.display = 'none';
+      }
+
+      document.getElementById('approveReceiptBtn').style.display = rec.status === 'pendente' ? 'block' : 'none';
+      const revokeBtn = document.getElementById('revokeReceiptBtn');
+      if (revokeBtn) revokeBtn.style.display = rec.status === 'aprovado' ? 'block' : 'none';
+      document.getElementById('previewModal').classList.add('open');
+    }
+
+    function revokeReceipt(recId) {
+      const rec = dbState.receipts.find(x => x.id === Number(recId));
+      if (!rec || rec.status !== 'aprovado') return;
+      if (!confirm(`Revogar comprovante de ${rec.membro} (${rec.valor})? O valor será descontado.`)) return;
+
+      rec.status = 'revogado';
+      const mainPart = Number(rec.valorNum) - (rec.jointMemberId ? Number(rec.jointValor || 0) : 0);
+
+      const mainMember = dbState.members.find(m => m.id === rec.membroId);
+      if (mainMember) {
+        mainMember.pagoNum = Math.max(0, Number(((Number(mainMember.pagoNum) || 0) - mainPart).toFixed(2)));
+        mainMember.historico = (mainMember.historico || []).filter(h => Number(h.receiptId) !== Number(rec.id));
+      }
+
+      if (rec.jointMemberId && Number(rec.jointValor) > 0) {
+        const jointM = dbState.members.find(m => m.id === rec.jointMemberId);
+        if (jointM) {
+          jointM.pagoNum = Math.max(0, Number(((Number(jointM.pagoNum) || 0) - Number(rec.jointValor)).toFixed(2)));
+          jointM.historico = (jointM.historico || []).filter(h => Number(h.receiptId) !== Number(rec.id));
+        }
+      }
+
+      saveState();
+      renderAdmin();
+      renderProfile();
+      document.getElementById('previewModal').classList.remove('open');
+    }
+
+    function deleteMember(memberId) {
+      const m = dbState.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (dbState.members.length <= 1) {
+        alert('Não é possível excluir o único membro.');
+        return;
+      }
+      if (!confirm(`Excluir ${m.nome} e todo o histórico vinculado?`)) return;
+      dbState.members = dbState.members.filter(x => x.id !== memberId);
+      dbState.receipts = dbState.receipts.filter(r => r.membroId !== memberId);
+      if (dbState.loggedUserId === memberId) {
+        dbState.loggedUserId = dbState.members[0].id;
+      }
+      saveState();
+      renderAdmin();
+      initLoginList();
+      renderJointBalloon();
+      updateKpis();
+    }
+
     function renderAdmin() {
       document.getElementById('pixKeySummary').textContent = `${dbState.pixConfig.tipo} • ${dbState.pixConfig.chave}`;
       document.getElementById('memberCount').textContent = dbState.members.length;
       document.getElementById('adminMembersList').innerHTML = dbState.members.map((m, i) => `
-        <button type="button" class="member-btn-row" data-idx="${i}">
-          <span><strong>${m.nome}</strong> <small style="color:var(--muted);">(${formatBRL(m.pagoNum)})</small></span>
-          <span style="color:var(--cyan);">Histórico ›</span>
-        </button>
+        <div class="member-admin-row">
+          <button type="button" class="member-btn-row" data-idx="${i}">
+            <span><strong>${m.nome}</strong> <small style="color:var(--muted);">(${formatBRL(m.pagoNum)})</small></span>
+            <span style="color:var(--cyan);">Histórico ›</span>
+          </button>
+          <button type="button" class="btn-del-member" data-del-id="${m.id}" title="Excluir membro">Excluir</button>
+        </div>
       `).join('');
+      document.querySelectorAll('.btn-del-member').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteMember(btn.dataset.delId);
+        });
+      });
       document.querySelectorAll('.member-btn-row').forEach(btn => {
         btn.addEventListener('click', () => {
           const m = dbState.members[Number(btn.dataset.idx)];
           document.getElementById('memberHistTitle').textContent = `Histórico • ${m.nome}`;
-          document.getElementById('memberHistList').innerHTML = m.historico.length
-            ? m.historico.map(h => `<div class="item-row"><span>${h.data}</span><strong style="color:var(--emerald);">${h.valor}</strong></div>`).join('')
+          const listEl = document.getElementById('memberHistList');
+          listEl.innerHTML = m.historico.length
+            ? m.historico.map(h => `
+              <div class="item-row">
+                <span>${h.data}${h.pixConjunto ? ' <small style="color:var(--cyan);">(conjunto)</small>' : ''}</span>
+                <div style="display:flex;align-items:center;">
+                  <strong style="color:var(--emerald);">${h.valor}</strong>
+                  ${h.receiptId ? `<button type="button" class="btn-hist-plus" title="Ver comprovante" data-rec-id="${h.receiptId}">+</button>` : ''}
+                </div>
+              </div>
+            `).join('')
             : '<div style="font-size:12px;color:var(--muted);">Nenhuma transferência registrada.</div>';
+          listEl.querySelectorAll('.btn-hist-plus').forEach(pb => {
+            pb.addEventListener('click', () => openReceiptPreviewById(pb.dataset.recId));
+          });
           document.getElementById('memberHistoryModal').classList.add('open');
         });
       });
@@ -2573,56 +2802,32 @@
       document.getElementById('adminReceiptsList').innerHTML = dbState.receipts.length
         ? dbState.receipts.map(r => `
           <div class="item-row">
-            <div style="min-width:0;"><strong>${r.membro}</strong><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small>${r.motivo && r.status === 'pendente' ? `<br><span class="reason-badge">${r.motivo}</span>` : ''}</div>
-            <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver' : 'Analisar'}</button>
+            <div style="min-width:0;"><strong>${r.membro}</strong> <small style="color:${r.status === 'revogado' ? 'var(--rose)' : r.status === 'aprovado' ? 'var(--emerald)' : 'var(--amber)'};">(${r.status})</small><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small>${r.motivo && r.status === 'pendente' ? `<br><span class="reason-badge">${r.motivo}</span>` : ''}</div>
+            <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver / Revogar' : r.status === 'revogado' ? 'Ver' : 'Analisar'}</button>
           </div>
         `).join('')
         : '<div style="font-size:11.5px;color:var(--muted);">Nenhum comprovante aguardando análise.</div>';
 
       document.querySelectorAll('.open-rec-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = dbState.receipts.find(x => x.id === Number(btn.dataset.id));
-          if (!rec) return;
-          activeReceiptId = rec.id;
-          document.getElementById('previewTitle').textContent = `Comprovante • ${rec.membro}`;
-          document.getElementById('previewMeta').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}` + (rec.motivo ? `\n${rec.motivo}` : '');
-
-          const box = document.getElementById('docPreviewBox');
-          const dlLink = document.getElementById('downloadReceiptLink');
-          if (rec.dataUrl) {
-            if (rec.mimeType && rec.mimeType.includes('pdf')) {
-              box.innerHTML = `<iframe src="${rec.dataUrl}" title="Comprovante PDF"></iframe>`;
-            } else {
-              box.innerHTML = `<img src="${rec.dataUrl}" alt="Comprovante" />`;
-            }
-            dlLink.href = rec.dataUrl;
-            dlLink.download = rec.arquivo || 'comprovante';
-            dlLink.style.display = 'inline-block';
-          } else {
-            box.innerHTML = `<span style="font-size:12px;color:var(--muted);">Documento não disponível para visualização direta.</span>`;
-            dlLink.style.display = 'none';
-          }
-
-          document.getElementById('approveReceiptBtn').style.display = rec.status === 'aprovado' ? 'none' : 'block';
-          document.getElementById('previewModal').classList.add('open');
-        });
+        btn.addEventListener('click', () => openReceiptPreviewById(btn.dataset.id));
       });
     }
 
     document.getElementById('approveReceiptBtn').addEventListener('click', () => {
       const rec = dbState.receipts.find(x => x.id === activeReceiptId);
-      if (rec && rec.status !== 'aprovado') {
+      if (rec && rec.status === 'pendente') {
         rec.status = 'aprovado';
         const mainPart = rec.valorNum - (rec.jointMemberId ? rec.jointValor : 0);
-        creditPaymentAndAnimateRanking(rec.membroId, mainPart, Boolean(rec.jointMemberId));
+        creditPaymentAndAnimateRanking(rec.membroId, mainPart, Boolean(rec.jointMemberId), '', rec.id);
         if (rec.jointMemberId && rec.jointValor > 0) {
-          creditPaymentAndAnimateRanking(rec.jointMemberId, rec.jointValor, true, rec.membro);
+          creditPaymentAndAnimateRanking(rec.jointMemberId, rec.jointValor, true, rec.membro, rec.id);
         }
         saveState();
       }
       document.getElementById('previewModal').classList.remove('open');
       renderAdmin();
     });
+    document.getElementById('revokeReceiptBtn').addEventListener('click', () => revokeReceipt(activeReceiptId));
 
     function updateGoalSplitPreview() {
       const val = parseBRL(document.getElementById('totalGoalInput').value);
