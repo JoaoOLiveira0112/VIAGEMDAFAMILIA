@@ -6,7 +6,7 @@
   <title>PASSEIO CHIC • App Unificado</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -255,7 +255,7 @@
     .car-body-anim { position: relative; width: 100%; animation: carBounce var(--bounce-dur) ease-in-out infinite alternate; }
     @keyframes carBounce { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(0,-2.8px,0); } }
     .car-body-anim img.car-base { display: block; width: 100%; height: auto; }
-    .car-body-anim .car-gray { filter: grayscale(100%) brightness(0.45); }
+    .car-body-anim .car-gray { filter: grayscale(100%) brightness(0.18) contrast(1.25); opacity: 0.92; }
     .car-body-anim .car-color { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pct, 36%)) 0 0); transition: clip-path 0.65s ease; }
     .paint-frontier {
       position: absolute; top: 4%; bottom: 6%; left: var(--pct, 36%); width: 3px;
@@ -527,10 +527,79 @@
     .dock-btn { appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 16px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
     .dock-btn.active { background: rgba(0,229,160,0.14); border-color: rgba(0,229,160,0.36); color: var(--emerald); }
     .dock-pix-fab { appearance: none; width: 62px; height: 62px; margin-top: -26px; border-radius: 50%; border: 3px solid rgba(5,9,17,0.85); background: linear-gradient(135deg,#00e5a0,#10b981 55%,#06b6d4); color: #03150e; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .top-icon-btn.profile-btn { overflow: hidden; padding: 0; }
+    .top-icon-btn.profile-btn img.top-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .unified-ranking-card {
+      background: var(--glass-strong); backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: 26px; padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .ranking-divider {
+      height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+      margin: 2px 0;
+    }
+    .cd-num {
+      font-family: 'Orbitron', var(--display), monospace !important;
+      font-size: 34px !important;
+      letter-spacing: 1px;
+      text-shadow: 0 0 18px rgba(0,229,160,0.28);
+    }
+    .rank-avatar img.rank-avatar-img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+    }
+    .rank-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 1.65s cubic-bezier(.22,1,.36,1);
+    }
+    .rank-spark {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translateY(-50%) scale(0);
+      box-shadow: 0 0 10px #fff, 0 0 20px var(--spark-color, #00e5a0), 0 0 28px var(--spark-color, #00e5a0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rank-spark.travelling {
+      opacity: 1 !important;
+      transform: translateY(-50%) scale(1.08) !important;
+      transition: opacity 0.15s ease;
+    }
+    .rank-row {
+      transition: transform 2.2s cubic-bezier(.22,1,.36,1), background 0.7s ease, box-shadow 0.7s ease !important;
+    }
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+    .reason-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #fde68a;
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.28);
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
   </style>
 </head>
 <body>
   <main class="app-stage" id="appStage">
+    <canvas id="confettiCanvas"></canvas>
     <!-- SPLASH -->
     <section class="splash-screen" id="splashScreen">
       <div class="flight-canvas">
@@ -540,14 +609,14 @@
         </svg>
       </div>
       <div class="splash-title">PASSEIO CHIC</div>
-      <div class="splash-status" id="splashStatus">Conectando ao banco de dados...</div>
+      <div class="splash-status" id="splashStatus">Preparando sua viagem...</div>
       <div class="db-bar"><div class="db-bar-fill" id="dbBarFill"></div></div>
     </section>
 
     <!-- LOGIN -->
     <section class="screen login-screen" id="loginScreen">
       <header class="login-header">
-        <span class="brand-badge" id="dbBadgeLogin">Banco conectado</span>
+        <span class="brand-badge" id="dbBadgeLogin" style="display:none;"></span>
         <h1 class="login-title">Quem é você?</h1>
         <p class="login-sub">Selecione seu nome na lista para informar sua senha.</p>
       </header>
@@ -557,7 +626,7 @@
           <span id="selectedMemberLabel">Membro</span>
           <button type="button" id="clearMemberBtn" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">Trocar</button>
         </div>
-        <div class="hint-box">Primeiro acesso: data de nascimento <strong>DDMM</strong>.</div>
+        <div class="hint-box" id="passHintBox">Primeiro acesso: data de nascimento <strong>DDMM</strong>.</div>
         <input type="password" inputmode="numeric" class="pass-input" id="passwordInput" placeholder="••••" maxlength="12" />
         <div class="pass-error" id="passError"></div>
         <button type="button" class="primary-btn" id="enterBtn">Entrar</button>
@@ -622,22 +691,25 @@
           </button>
         </div>
       </header>
-      <section class="countdown-card">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
-          <span>Contagem Regressiva</span>
+      <section class="unified-ranking-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;">
+            <span style="text-transform:uppercase;letter-spacing:0.8px;font-weight:700;">Contagem Regressiva</span>
+          </div>
+          <div class="countdown-digits">
+            <div class="cd-unit"><div class="cd-num" id="cdMes">00</div><div class="cd-lbl">Meses</div></div>
+            <div class="cd-unit"><div class="cd-num" id="cdDia">00</div><div class="cd-lbl">Dias</div></div>
+            <div class="cd-unit"><div class="cd-num" id="cdHora">00</div><div class="cd-lbl">Horas</div></div>
+          </div>
         </div>
-        <div class="countdown-digits">
-          <div class="cd-unit"><div class="cd-num" id="cdMes">00</div><div class="cd-lbl">Meses</div></div>
-          <div class="cd-unit"><div class="cd-num" id="cdDia">00</div><div class="cd-lbl">Dias</div></div>
-          <div class="cd-unit"><div class="cd-num" id="cdHora">00</div><div class="cd-lbl">Horas</div></div>
+        <div class="ranking-divider"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;text-transform:uppercase;letter-spacing:0.6px;">Classificação</strong>
+            <span class="db-status-pill" id="rankDbStatus" style="display:none;"></span>
+          </div>
+          <div class="rank-list" id="rankList"></div>
         </div>
-      </section>
-      <section class="ranking-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:14px;">Classificação</strong>
-          <span class="db-status-pill" id="rankDbStatus">● Local/DB</span>
-        </div>
-        <div class="rank-list" id="rankList"></div>
       </section>
     </section>
 
@@ -698,10 +770,10 @@
         <div class="view-panel" id="panelAdmin">
           <div class="admin-section">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:11.5px;color:var(--cyan);">Conexão Supabase</strong>
-              <button type="button" class="sim-boost-btn" id="openDbConfigBtn">Configurar</button>
+              <strong style="font-size:11.5px;color:var(--cyan);">Meta Total da Viagem</strong>
+              <button type="button" class="sim-boost-btn" id="openGoalModalBtn">Alterar meta</button>
             </div>
-            <div id="dbConfigSummary" style="font-family:var(--mono);font-size:10px;color:var(--muted);">Modo Local (configure URL e Anon Key para sincronizar na nuvem)</div>
+            <div id="goalSummaryText" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">Meta total: R$ 9.333,32 • Por pessoa: R$ 2.333,33</div>
           </div>
 
           <div class="admin-section">
@@ -742,7 +814,7 @@
         <div class="sheet-header">
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="close-btn" id="backStepBtn" style="display:none;">‹</button>
-            <div class="sheet-title" id="pixSheetTitle">Novo Pix</div>
+            <div class="sheet-title" id="pixSheetTitle"></div>
           </div>
           <button type="button" class="close-btn" id="closePixBtn">✕</button>
         </div>
@@ -805,7 +877,7 @@
           <div style="text-align:center;display:flex;flex-direction:column;gap:10px;padding:10px;">
             <strong style="font-size:17px;color:var(--emerald);">Pagamento registrado!</strong>
             <div id="doneTotalText" style="font-size:12.5px;color:var(--muted);"></div>
-            <div class="admin-note" id="doneEngineNote"></div>
+            <div id="doneEngineNote" style="display:none;"></div>
             <button type="button" class="primary-btn" id="finishDoneBtn">Concluir e fechar</button>
           </div>
         </div>
@@ -824,15 +896,16 @@
       </div>
     </div>
 
-    <!-- POP-UP CONFIG SUPABASE -->
-    <div class="popup-backdrop" id="dbConfigModal">
+    <!-- POP-UP ALTERAR META TOTAL -->
+    <div class="popup-backdrop" id="goalModal">
       <div class="popup-card">
-        <strong style="color:var(--cyan);">Configurar Supabase</strong>
-        <input type="text" id="sbUrlInput" class="pass-input" style="font-family:var(--sans);" placeholder="https://seu-projeto.supabase.co" />
-        <input type="text" id="sbKeyInput" class="pass-input" style="font-family:var(--sans);" placeholder="Anon Public Key" />
+        <strong style="color:var(--cyan);">Alterar Meta Total da Viagem</strong>
+        <span style="font-size:11.5px;color:var(--muted);">O valor será dividido automaticamente entre todos os membros cadastrados.</span>
+        <input type="text" inputmode="decimal" id="totalGoalInput" class="pass-input" placeholder="Ex: 10000,00" />
+        <div id="goalSplitPreview" style="font-family:var(--mono);font-size:11px;color:var(--emerald);"></div>
         <div class="popup-actions">
-          <button type="button" class="btn-keep" id="closeDbConfigBtn">Cancelar</button>
-          <button type="button" class="btn-change" id="saveDbConfigBtn">Conectar e Salvar</button>
+          <button type="button" class="btn-keep" id="closeGoalModalBtn">Cancelar</button>
+          <button type="button" class="btn-change" id="saveGoalBtn">Salvar Meta</button>
         </div>
       </div>
     </div>
@@ -904,8 +977,9 @@
     /* ================= CONFIGURAÇÃO E PERSISTÊNCIA (LOCAL + SUPABASE) ================= */
     const STORAGE_KEY = 'passeio_chic_state_v2';
     const RANK_MOVE_KEY = 'passeio_chic_last_ranking_move_v2';
+    const RANK_HISTORY_KEY = 'passeio_chic_last_2_moves_v1';
     const SB_CFG_KEY = 'passeio_chic_supabase_cfg_v1';
-    const PERSONAL_GOAL = 2333.33;
+    const DEFAULT_TOTAL_GOAL = 9333.32;
 
     const BAR_PALETTES = [
       { grad: 'linear-gradient(135deg,#00e5a0,#06b6d4)', spark: '#00e5a0' },
@@ -918,6 +992,7 @@
 
     const DEFAULT_STATE = {
       loggedUserId: null,
+      totalGoal: DEFAULT_TOTAL_GOAL,
       pixConfig: { tipo: 'E-mail', chave: 'passeiochic@pix.com.br', recebedor: 'PASSEIO CHIC', cidade: 'SAO PAULO' },
       members: [
         { id: 'jp', nome: 'João Pedro', iniciais: 'JP', senha: '0112', bg: BAR_PALETTES[0].grad, barGrad: BAR_PALETTES[0].grad, sparkColor: BAR_PALETTES[0].spark, pagoNum: 407.19, historico: [{ data: '28/12 • 14:20', valor: 'R$ 135,73', valorNum: 135.73, pixConjunto: false }] },
@@ -947,8 +1022,17 @@
     let activeReceiptId = null;
     let activeTab = 'inicio';
 
+    function getTotalGoal() {
+      const g = Number(dbState.totalGoal);
+      return (g && g > 0) ? g : DEFAULT_TOTAL_GOAL;
+    }
+    function getPersonalGoal() {
+      const count = Math.max(1, (dbState.members || []).length);
+      return getTotalGoal() / count;
+    }
     function calcPct(pagoNum) {
-      return Math.min(100, Math.round(((Number(pagoNum) || 0) / PERSONAL_GOAL) * 100));
+      const pg = getPersonalGoal();
+      return Math.min(100, Math.round(((Number(pagoNum) || 0) / pg) * 100));
     }
     const formatBRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const parseBRL = s => { const n = parseFloat(String(s || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
@@ -977,9 +1061,9 @@
           .then(({ error }) => {
             if (error) {
               console.warn('[Supabase upsert]', error.message);
-              document.getElementById('rankDbStatus').textContent = '● Local (RLS/Tabela)';
+              
             } else {
-              document.getElementById('rankDbStatus').textContent = '● Supabase OK';
+              
             }
           })
           .catch(err => console.warn('[Supabase network]', err));
@@ -995,9 +1079,9 @@
           const { data, error } = await supabaseClient.from('passeio_state').select('payload').eq('id', 'main').maybeSingle();
           if (error) {
             console.warn('[Supabase select]', error.message);
-            document.getElementById('dbBadgeLogin').textContent = 'Supabase (verificar tabela)';
-            document.getElementById('rankDbStatus').textContent = '● Local (RLS/Tabela)';
-            document.getElementById('dbConfigSummary').textContent = `URL configurada (${cfg.url}) • Aviso: ${error.message}`;
+            
+            
+            
             return false;
           }
           if (data && data.payload) {
@@ -1006,17 +1090,17 @@
           } else {
             await supabaseClient.from('passeio_state').upsert({ id: 'main', payload: dbState, updated_at: new Date().toISOString() }, { onConflict: 'id' });
           }
-          document.getElementById('dbBadgeLogin').textContent = 'Supabase Conectado';
-          document.getElementById('rankDbStatus').textContent = '● Supabase OK';
-          document.getElementById('dbConfigSummary').textContent = `Conectado: ${cfg.url}`;
+          
+          
+          
           return true;
         } catch (err) {
           console.warn('[Supabase init]', err);
-          document.getElementById('dbBadgeLogin').textContent = 'Modo Local (Offline)';
+          
         }
       }
-      document.getElementById('dbBadgeLogin').textContent = 'Banco Local Ativo';
-      document.getElementById('rankDbStatus').textContent = '● Banco Local';
+      
+      
       return false;
     }
 
@@ -1032,11 +1116,36 @@
 
     function updateKpis() {
       const total = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
-      const groupGoal = PERSONAL_GOAL * Math.max(1, dbState.members.length);
+      const groupGoal = getTotalGoal();
+      const personalGoal = getPersonalGoal();
       const groupPct = Math.min(100, Math.max(4, Math.round((total / groupGoal) * 100)));
       document.getElementById('kpiAcumulado').textContent = formatBRL(total);
-      document.getElementById('kpiPessoal').textContent = formatBRL(PERSONAL_GOAL);
+      document.getElementById('kpiPessoal').textContent = formatBRL(personalGoal);
       document.getElementById('appStage').style.setProperty('--pct', groupPct + '%');
+      const goalTxt = document.getElementById('goalSummaryText');
+      if (goalTxt) {
+        goalTxt.textContent = `Meta total: ${formatBRL(groupGoal)} • Por pessoa (${dbState.members.length}): ${formatBRL(personalGoal)}`;
+      }
+      updateTopProfileIcons();
+    }
+
+    function updateTopProfileIcons() {
+      const u = getLoggedUser();
+      const defaultSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
+      [
+        { btnId: 'openProfileTopBtn', dotId: 'headerPendingDot' },
+        { btnId: 'openProfileRankBtn', dotId: 'rankPendingDot' }
+      ].forEach(({ btnId, dotId }) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const dot = document.getElementById(dotId);
+        const isDotShow = dot && dot.classList.contains('show');
+        if (u && u.foto) {
+          btn.innerHTML = `<img class="top-avatar-img" src="${u.foto}" alt="Perfil" /><span class="pending-dot${isDotShow ? ' show' : ''}" id="${dotId}"></span>`;
+        } else {
+          btn.innerHTML = `${defaultSvg}<span class="pending-dot${isDotShow ? ' show' : ''}" id="${dotId}"></span>`;
+        }
+      });
     }
 
     /* ================= GERADOR REAL DE QR CODE PIX (EMV / BR CODE + CRC16) ================= */
@@ -1103,7 +1212,7 @@
     /* ================= ATUALIZAÇÃO DE SALDO + REGISTRO DE MOVIMENTAÇÃO NO RANKING ================= */
     function creditPaymentAndAnimateRanking(memberId, amount, isJoint = false, partnerName = '') {
       const beforeSnapshot = dbState.members
-        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
         .sort((a, b) => b.pagoNum - a.pagoNum);
 
       const member = dbState.members.find(m => m.id === memberId);
@@ -1118,10 +1227,16 @@
       });
 
       const afterSnapshot = dbState.members
-        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
         .sort((a, b) => b.pagoNum - a.pagoNum);
 
-      localStorage.setItem(RANK_MOVE_KEY, JSON.stringify({ before: beforeSnapshot, after: afterSnapshot }));
+      const moveObj = { before: beforeSnapshot, after: afterSnapshot };
+      localStorage.setItem(RANK_MOVE_KEY, JSON.stringify(moveObj));
+      let moves = [];
+      try { moves = JSON.parse(localStorage.getItem(RANK_HISTORY_KEY) || '[]'); } catch (e) {}
+      moves.push(moveObj);
+      if (moves.length > 2) moves = moves.slice(-2);
+      localStorage.setItem(RANK_HISTORY_KEY, JSON.stringify(moves));
       saveState();
       renderAdmin();
       renderProfile();
@@ -1196,6 +1311,22 @@
           return { autoApproved: true, message: `Validado automaticamente! Valor creditado no banco de dados e ranking atualizado.` };
         }
 
+        let motivo = 'Não foi possível validar automaticamente.';
+        if (!text || text.trim().length < 10) {
+          motivo = 'Texto do comprovante ilegível ou imagem sem nitidez (OCR vazio).';
+        } else if (matches.length > 1) {
+          motivo = 'Mais de um QR Code pendente compatível encontrado.';
+        } else {
+          const valOkAny = vals.some(v => Math.abs(v - Number(totalValor)) <= 0.02);
+          const dateOkAny = dates.length === 0 ? true : dates.includes(todayIso);
+          const nameOkAny = new RegExp(`\\b${firstName(payerMember.nome)}\\b`).test(n) || n.includes(norm(payerMember.nome));
+          const reasons = [];
+          if (!valOkAny) reasons.push('valor não encontrado no documento');
+          if (!dateOkAny) reasons.push('data diferente da data de hoje');
+          if (!nameOkAny) reasons.push('nome do pagador não identificado');
+          motivo = reasons.length ? ('Motivo: ' + reasons.join('; ') + '.') : 'Nenhum QR pendente compatível encontrado.';
+        }
+
         dbState.receipts.unshift({
           id: Date.now(),
           membroId: payerMember.id,
@@ -1207,6 +1338,7 @@
           valorNum: totalValor,
           jointMemberId: jointMember ? jointMember.id : null,
           jointValor: jointMember ? jointValor : 0,
+          motivo,
           status: 'pendente'
         });
         saveState();
@@ -1214,6 +1346,53 @@
       }
       return { validateReceipt };
     })();
+
+    
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth || 480;
+      canvas.height = canvas.offsetHeight || 800;
+      const colors = ['#00e5a0', '#38bdf8', '#fbbf24', '#f472b6', '#ffffff', '#c084fc'];
+      const particles = Array.from({ length: 95 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        alpha: 1
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.rot += p.vr;
+          p.alpha -= 0.011;
+          if (p.alpha > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+        frames++;
+        if (alive && frames < 160) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
 
     /* ================= NAVEGAÇÃO & REANIMAÇÃO ================= */
     const appStage = document.getElementById('appStage');
@@ -1271,6 +1450,8 @@
           document.getElementById('selectedMemberLabel').textContent = `${u.nome} • Senha`;
           document.getElementById('passwordInput').value = '';
           document.getElementById('passError').textContent = '';
+          const hintBox = document.getElementById('passHintBox');
+          if (hintBox) hintBox.style.display = u.firstAccessDone ? 'none' : 'block';
           document.getElementById('passwordPanel').classList.add('open');
         });
       });
@@ -1289,10 +1470,19 @@
         return;
       }
       logAccess(u.nome, 'Login realizado');
-      document.getElementById('passwordPopup').classList.add('open');
+      if (u.firstAccessDone) {
+        enterAppAfterLogin(false);
+      } else {
+        document.getElementById('passwordPopup').classList.add('open');
+      }
     });
 
     function enterAppAfterLogin(wantChangePass) {
+      const u = getLoggedUser();
+      if (u && !u.firstAccessDone) {
+        u.firstAccessDone = true;
+        saveState();
+      }
       document.getElementById('passwordPopup').classList.remove('open');
       document.getElementById('loginScreen').classList.remove('active');
       dockMenu.classList.add('visible', 'is-entering');
@@ -1366,11 +1556,63 @@
       }
     }
 
+    function avatarContentHtml(m) {
+      const liveMember = dbState.members.find(x => x.id === m.id);
+      const foto = (liveMember && liveMember.foto) || m.foto || '';
+      if (foto) {
+        return `<img class="rank-avatar-img" src="${foto}" alt="${m.iniciais}" />`;
+      }
+      return m.iniciais;
+    }
+
+    function applyRankMoveStep(rankList, move, onDone) {
+      const prevIdx = Object.fromEntries(move.before.map((m, i) => [m.id, i]));
+      const firstRects = {};
+      rankList.querySelectorAll('.rank-row').forEach(el => { firstRects[el.dataset.id] = el.getBoundingClientRect().top; });
+
+      rankList.innerHTML = move.after.map((m, i) => {
+        const d = (prevIdx[m.id] ?? i) - i;
+        return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}">
+          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge">${i+1}</span></div>
+          <div class="rank-body">
+            <div class="rank-meta">
+              <span>${m.nome}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
+              <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
+            </div>
+            <div class="rank-track">
+              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${m.pct}%;">
+                <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      rankList.querySelectorAll('.rank-row').forEach(el => {
+        const prevTop = firstRects[el.dataset.id];
+        if (prevTop === undefined) return;
+        const deltaY = prevTop - el.getBoundingClientRect().top;
+        if (Math.abs(deltaY) > 1) {
+          el.style.transition = 'none';
+          el.style.transform = `translateY(${deltaY}px)`;
+          requestAnimationFrame(() => {
+            el.style.transition = 'transform 2.2s cubic-bezier(.22,1,.36,1), background 0.7s ease';
+            el.style.transform = 'translateY(0)';
+          });
+        }
+        if (el.classList.contains('is-overtaking')) {
+          const sp = el.querySelector('.rank-spark');
+          setTimeout(() => spawnSparks(sp, '#00e5a0'), 750);
+        }
+      });
+
+      if (onDone) rankTimers.push(setTimeout(onDone, 2550));
+    }
+
     function playRankingEntry() {
       rankTimers.forEach(clearTimeout);
       rankTimers = [];
 
-      // Contagem regressiva animada
       const targetDate = new Date('2027-06-15T12:00:00');
       const now = new Date();
       const diffMs = Math.max(0, targetDate - now);
@@ -1383,16 +1625,22 @@
       animateCounter(document.getElementById('cdDia'), dias, 240);
       animateCounter(document.getElementById('cdHora'), horas, 400);
 
-      const saved = JSON.parse(localStorage.getItem(RANK_MOVE_KEY) || 'null');
+      let moves = [];
+      try { moves = JSON.parse(localStorage.getItem(RANK_HISTORY_KEY) || '[]'); } catch (e) {}
+      if (!moves.length) {
+        const legacy = JSON.parse(localStorage.getItem(RANK_MOVE_KEY) || 'null');
+        if (legacy && legacy.before && legacy.after) moves = [legacy];
+      }
+
       const currentSorted = [...dbState.members]
         .map(m => ({ ...m, pct: calcPct(m.pagoNum) }))
         .sort((a, b) => b.pagoNum - a.pagoNum);
-      const list = saved ? saved.before : currentSorted;
+      const initialList = moves.length ? moves[0].before : currentSorted;
 
       const rankList = document.getElementById('rankList');
-      rankList.innerHTML = list.map((m, i) => `
+      rankList.innerHTML = initialList.map((m, i) => `
         <div class="rank-row" data-id="${m.id}" data-pct="${m.pct}">
-          <div class="rank-avatar" style="background:${m.bg};">${m.iniciais}<span class="pos-badge">${i+1}</span></div>
+          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
               <span>${m.nome}</span>
@@ -1417,57 +1665,25 @@
           const fill = r.querySelector('.rank-fill');
           const spark = r.querySelector('.rank-spark');
           const color = spark.style.getPropertyValue('--spark-color') || '#00e5a0';
+          spark.classList.add('travelling');
           fill.style.width = r.dataset.pct + '%';
-          setTimeout(() => spawnSparks(spark, color), 900);
+          setTimeout(() => {
+            spark.classList.remove('travelling');
+            spawnSparks(spark, color);
+          }, 1550);
         }, barsStart + i * 95));
       });
 
       const namesStart = barsStart + rows.length * 95 + 240;
       rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-name'), namesStart + i * 90)));
 
-      // Animação real de subida e descida de colocação (FLIP) quando um pagamento foi validado
-      if (saved && saved.after) {
-        rankTimers.push(setTimeout(() => {
-          const prevIdx = Object.fromEntries(saved.before.map((m, i) => [m.id, i]));
-          const firstRects = {};
-          rankList.querySelectorAll('.rank-row').forEach(el => { firstRects[el.dataset.id] = el.getBoundingClientRect().top; });
-
-          rankList.innerHTML = saved.after.map((m, i) => {
-            const d = prevIdx[m.id] - i;
-            return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}">
-              <div class="rank-avatar" style="background:${m.bg};">${m.iniciais}<span class="pos-badge">${i+1}</span></div>
-              <div class="rank-body">
-                <div class="rank-meta">
-                  <span>${m.nome}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
-                  <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
-                </div>
-                <div class="rank-track">
-                  <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${m.pct}%;">
-                    <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
-                  </div>
-                </div>
-              </div>
-            </div>`;
-          }).join('');
-
-          rankList.querySelectorAll('.rank-row').forEach(el => {
-            const prevTop = firstRects[el.dataset.id];
-            if (prevTop === undefined) return;
-            const deltaY = prevTop - el.getBoundingClientRect().top;
-            if (Math.abs(deltaY) > 1) {
-              el.style.transition = 'none';
-              el.style.transform = `translateY(${deltaY}px)`;
-              requestAnimationFrame(() => {
-                el.style.transition = 'transform 1.15s cubic-bezier(.22,1,.36,1), background 0.6s ease';
-                el.style.transform = 'translateY(0)';
-              });
-            }
-            if (el.classList.contains('is-overtaking')) {
-              const sp = el.querySelector('.rank-spark');
-              setTimeout(() => spawnSparks(sp, '#00e5a0'), 550);
-            }
-          });
-        }, namesStart + rows.length * 90 + 520));
+      if (moves.length > 0) {
+        const startMovesAt = namesStart + rows.length * 90 + 620;
+        const runMove = (idx) => {
+          if (idx >= moves.length) return;
+          applyRankMoveStep(rankList, moves[idx], () => runMove(idx + 1));
+        };
+        rankTimers.push(setTimeout(() => runMove(0), startMovesAt));
       }
     }
 
@@ -1478,6 +1694,13 @@
       document.getElementById('userFullName').textContent = u.nome;
       document.getElementById('userPaidValue').textContent = formatBRL(u.pagoNum);
       document.getElementById('avatarInitials').textContent = u.iniciais;
+      if (u.foto) {
+        document.getElementById('avatarImg').src = u.foto;
+        document.getElementById('avatarPicker').classList.add('has-photo');
+      } else {
+        document.getElementById('avatarImg').removeAttribute('src');
+        document.getElementById('avatarPicker').classList.remove('has-photo');
+      }
       document.getElementById('profilePct').textContent = `${pct}%`;
       document.getElementById('txList').innerHTML = (u.historico && u.historico.length ? u.historico : [{ data: 'Sem envios', valor: 'R$ 0,00' }])
         .map(h => `<div class="tx-item"><span style="color:var(--emerald);">${h.valor}</span><span style="font-family:var(--mono);color:var(--muted);">${h.data}</span></div>`).join('');
@@ -1511,7 +1734,7 @@
       document.getElementById('adminReceiptsList').innerHTML = dbState.receipts.length
         ? dbState.receipts.map(r => `
           <div class="item-row">
-            <div style="min-width:0;"><strong>${r.membro}</strong><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small></div>
+            <div style="min-width:0;"><strong>${r.membro}</strong><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small>${r.motivo && r.status === 'pendente' ? `<br><span class="reason-badge">${r.motivo}</span>` : ''}</div>
             <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver' : 'Analisar'}</button>
           </div>
         `).join('')
@@ -1523,7 +1746,7 @@
           if (!rec) return;
           activeReceiptId = rec.id;
           document.getElementById('previewTitle').textContent = `Comprovante • ${rec.membro}`;
-          document.getElementById('previewMeta').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}`;
+          document.getElementById('previewMeta').textContent = `${rec.arquivo} • ${rec.valor} • ${rec.status.toUpperCase()}` + (rec.motivo ? `\n${rec.motivo}` : '');
 
           const box = document.getElementById('docPreviewBox');
           const dlLink = document.getElementById('downloadReceiptLink');
@@ -1562,20 +1785,27 @@
       renderAdmin();
     });
 
-    document.getElementById('openDbConfigBtn').addEventListener('click', () => {
-      const cfg = getSupabaseConfig();
-      document.getElementById('sbUrlInput').value = cfg.url || '';
-      document.getElementById('sbKeyInput').value = cfg.anonKey || '';
-      document.getElementById('dbConfigModal').classList.add('open');
+    function updateGoalSplitPreview() {
+      const val = parseBRL(document.getElementById('totalGoalInput').value);
+      const count = Math.max(1, dbState.members.length);
+      document.getElementById('goalSplitPreview').textContent = val > 0
+        ? `Dividido por ${count} membros: ${formatBRL(val / count)} cada`
+        : 'Informe um valor maior que zero.';
+    }
+    document.getElementById('openGoalModalBtn').addEventListener('click', () => {
+      document.getElementById('totalGoalInput').value = getTotalGoal().toFixed(2).replace('.', ',');
+      updateGoalSplitPreview();
+      document.getElementById('goalModal').classList.add('open');
     });
-    document.getElementById('saveDbConfigBtn').addEventListener('click', async () => {
-      const url = document.getElementById('sbUrlInput').value.trim();
-      const anonKey = document.getElementById('sbKeyInput').value.trim();
-      if (!url || !anonKey) return;
-      localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, anonKey }));
-      document.getElementById('dbConfigModal').classList.remove('open');
-      await initSupabase();
+    document.getElementById('totalGoalInput').addEventListener('input', updateGoalSplitPreview);
+    document.getElementById('saveGoalBtn').addEventListener('click', () => {
+      const val = parseBRL(document.getElementById('totalGoalInput').value);
+      if (val <= 0) return;
+      dbState.totalGoal = Number(val.toFixed(2));
       saveState();
+      renderAdmin();
+      renderProfile();
+      document.getElementById('goalModal').classList.remove('open');
     });
 
     document.getElementById('openPixModalBtn').addEventListener('click', () => {
@@ -1641,8 +1871,12 @@
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
+        const u = getLoggedUser();
+        u.foto = r.result;
         document.getElementById('avatarImg').src = r.result;
         document.getElementById('avatarPicker').classList.add('has-photo');
+        saveState();
+        updateTopProfileIcons();
       };
       r.readAsDataURL(f);
     });
@@ -1738,9 +1972,9 @@
       const u = getLoggedUser();
       const result = await ReceiptEngine.validateReceipt(lastUploadedFile, lastUploadedDataUrl, u, total, selectedJointMember, jointVal);
       document.getElementById('doneTotalText').textContent = `Valor: ${formatBRL(total)}`;
-      document.getElementById('doneEngineNote').textContent = result.message;
       renderAdmin();
       setPixStep('done');
+      launchConfetti();
     });
 
     /* ================= BINDINGS ================= */
@@ -1762,7 +1996,7 @@
       document.getElementById('panelProfile').classList.remove('active');
       renderAdmin();
     });
-    ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn','closeDbConfigBtn'].forEach(id => {
+    ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn','closeGoalModalBtn'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById(id).closest('.popup-backdrop').classList.remove('open'));
     });
 
@@ -1796,7 +2030,7 @@
     /* ================= STARTUP ================= */
     (async () => {
       document.getElementById('dbBarFill').style.width = '30%';
-      document.getElementById('splashStatus').textContent = 'Conectando ao banco de dados...';
+      document.getElementById('splashStatus').textContent = 'Preparando sua viagem...';
       await initSupabase();
       document.getElementById('dbBarFill').style.width = '75%';
       document.getElementById('splashStatus').textContent = 'Carregando membros e metas...';
