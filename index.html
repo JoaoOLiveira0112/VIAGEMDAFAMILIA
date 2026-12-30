@@ -2315,12 +2315,6 @@
         ? `Dividido por ${count} membros: ${formatBRL(val / count)} cada`
         : 'Informe um valor maior que zero.';
     }
-    // removed('click', () => {
-      document.getElementById('totalGoalInput').value = getTotalGoal().toFixed(2).replace('.', ',');
-      updateGoalSplitPreview();
-      document.getElementById('goalModal').classList.add('open');
-    });
-   ;
     document.getElementById('totalGoalInput').addEventListener('input', updateGoalSplitPreview);
     document.getElementById('saveGoalBtn').addEventListener('click', () => {
       const val = parseBRL(document.getElementById('totalGoalInput').value);
@@ -2332,13 +2326,6 @@
       closeSubsheet();
     });
 
-    // removed('click', () => {
-      document.getElementById('pixKeyType').value = dbState.pixConfig.tipo;
-      document.getElementById('pixKeyValue').value = dbState.pixConfig.chave;
-      document.getElementById('pixHolderName').value = dbState.pixConfig.recebedor || '';
-      document.getElementById('pixCityName').value = dbState.pixConfig.cidade || 'SAO PAULO';
-      document.getElementById('pixKeyModal').classList.add('open');
-    });
     document.getElementById('savePixKeyBtn').addEventListener('click', () => {
       const chave = document.getElementById('pixKeyValue').value.trim();
       if (!chave) return;
@@ -2353,10 +2340,6 @@
       renderAdmin();
     });
 
-    // removed('click', () => {
-      const f = document.getElementById('addMemberForm');
-      f.style.display = f.style.display === 'flex' ? 'none' : 'flex';
-    });
     document.getElementById('saveMemberBtn').addEventListener('click', () => {
       const nome = document.getElementById('newMemberName').value.trim();
       const birth = document.getElementById('newMemberBirth').value.trim() || '0101';
