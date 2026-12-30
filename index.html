@@ -595,6 +595,173 @@
       border-radius: 8px;
       padding: 2px 6px;
     }
+
+    /* ================= TRANSIÇÃO SUAVE 1s + PAISAGEM COMPARTILHADA ================= */
+    .shared-scenery {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .shared-scenery .road-loop-track {
+      z-index: 1;
+    }
+    .shared-scenery .sky-cycle { z-index: 2; }
+    .shared-scenery .sky-celestial { z-index: 2; }
+    .shared-scenery .stage-vignette { z-index: 3; }
+    .shared-scenery .asphalt-speed-layer { z-index: 3; }
+
+    /* As duas abas ficam sempre visíveis em camada e deslizam suavemente em 1s */
+    .road-screen, .ranking-screen {
+      display: flex !important;
+      background: transparent !important;
+      transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity 0.9s ease;
+      will-change: transform, opacity;
+    }
+    .road-screen {
+      z-index: 10;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ranking-screen {
+      z-index: 12;
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Quando na aba Ranking: carro fica para trás (desliza para a esquerda) e ranking entra suave */
+    .app-stage.tab-ranking .road-screen {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .app-stage.tab-ranking .road-screen .car-fixed-wrap {
+      transform: translate3d(-165%, 0, 0) !important;
+      transition: transform 1s cubic-bezier(.22, 1, .36, 1);
+    }
+    .app-stage.tab-ranking .ranking-screen {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Card do ranking com vidro semi-translúcido (não 100% transparente) */
+    .unified-ranking-card {
+      background: rgba(8, 14, 26, 0.72) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Medalhas SOMENTE para os 3 primeiros (Ouro, Prata, Bronze) */
+    .pos-badge {
+      display: none !important;
+    }
+    .pos-badge.gold {
+      display: flex !important;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
+      color: #422006 !important;
+      border: 1.5px solid #fef08a !important;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+    }
+    .pos-badge.silver {
+      display: flex !important;
+      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%) !important;
+      color: #0f172a !important;
+      border: 1.5px solid #ffffff !important;
+      font-weight: 800;
+      box-shadow: 0 0 8px rgba(203, 213, 225, 0.5);
+    }
+    .pos-badge.bronze {
+      display: flex !important;
+      background: linear-gradient(135deg, #fdba74 0%, #c2410c 100%) !important;
+      color: #431407 !important;
+      border: 1.5px solid #fed7aa !important;
+      font-weight: 800;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.5);
+    }
+
+    /* ================= GRÁFICO ESTILO PESQUISA ELEITORAL ================= */
+    .poll-chart-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .poll-chart-svg {
+      width: 100%;
+      height: 155px;
+      overflow: visible;
+      display: block;
+    }
+    .poll-grid-line {
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-dasharray: 3 4;
+      stroke-width: 1;
+    }
+    .poll-axis-lbl {
+      fill: rgba(203, 213, 225, 0.78);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+    .poll-line-path {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke-dashoffset 2.1s cubic-bezier(.22, 1, .36, 1);
+    }
+    .poll-dot {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.3);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(.22, 1, .36, 1);
+    }
+    .poll-dot.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .poll-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      justify-content: center;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .poll-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .poll-legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* ================= JANELA PIX SAINDO DO BOTÃO (+) ================= */
+    .pix-overlay {
+      background: rgba(3, 6, 12, 0.48) !important;
+      transition: opacity 0.45s cubic-bezier(.22, 1, .36, 1) !important;
+    }
+    .pix-sheet {
+      transform-origin: 50% 108% !important;
+      transform: translate3d(0, 140px, 0) scale(0.18) !important;
+      opacity: 0 !important;
+      border-radius: 38px !important;
+      transition: transform 0.55s cubic-bezier(.22, 1, .36, 1), opacity 0.38s ease, border-radius 0.5s ease !important;
+    }
+    .app-stage.pix-open .pix-sheet {
+      transform: translate3d(0, 0, 0) scale(1) !important;
+      opacity: 1 !important;
+      border-radius: 26px !important;
+    }
   </style>
 </head>
 <body>
@@ -633,8 +800,8 @@
       </div>
     </section>
 
-    <!-- ABA 2: CARRO / INÍCIO -->
-    <section class="screen road-screen" id="roadScreen">
+        <!-- PAISAGEM COMPARTILHADA EM LOOP (INÍCIO + RANKING) -->
+    <div class="shared-scenery" id="sharedScenery">
       <div class="road-loop-track">
         <div class="road-tile"><img src="estrada-loop.jpg" alt="Estrada" /></div>
         <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
@@ -647,6 +814,11 @@
       <div class="sky-celestial"><div class="sun-orb"></div></div>
       <div class="stage-vignette"></div>
       <div class="asphalt-speed-layer"><div class="asphalt-stripes"></div></div>
+    </div>
+
+    <!-- ABA 2: CARRO / INÍCIO -->
+    <section class="screen road-screen" id="roadScreen">
+
       <div class="car-ground-shadow"></div>
       <div class="car-fixed-wrap" id="carWrap">
         <div class="car-body-anim">
@@ -709,6 +881,15 @@
             <span class="db-status-pill" id="rankDbStatus" style="display:none;"></span>
           </div>
           <div class="rank-list" id="rankList"></div>
+        </div>
+        <div class="ranking-divider"></div>
+        <div class="poll-chart-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--cyan);">Evolução Mensal</strong>
+            <span style="font-family:var(--mono);font-size:9.5px;color:var(--muted);">Posição por mês</span>
+          </div>
+          <svg class="poll-chart-svg" id="pollChartSvg" viewBox="0 0 340 155" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="poll-legend" id="pollLegend"></div>
         </div>
       </section>
     </section>
@@ -1400,8 +1581,9 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      document.getElementById('roadScreen').classList.toggle('active', tab === 'inicio');
-      document.getElementById('rankingScreen').classList.toggle('active', tab === 'ranking');
+      appStage.classList.toggle('tab-ranking', tab === 'ranking');
+      document.getElementById('roadScreen').classList.add('active');
+      document.getElementById('rankingScreen').classList.add('active');
       dockMenu.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       if (tab === 'inicio') playRoadArrival();
       if (tab === 'ranking') playRankingEntry();
@@ -1573,7 +1755,7 @@
       rankList.innerHTML = move.after.map((m, i) => {
         const d = (prevIdx[m.id] ?? i) - i;
         return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}">
-          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge">${i+1}</span></div>
+          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
               <span>${m.nome}${d ? `<span class="rank-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '↑' : '↓'}${Math.abs(d)}</span>` : ''}</span>
@@ -1609,6 +1791,92 @@
       if (onDone) rankTimers.push(setTimeout(onDone, 2550));
     }
 
+    
+    function renderMonthlyPollChart() {
+      const svg = document.getElementById('pollChartSvg');
+      const legend = document.getElementById('pollLegend');
+      if (!svg || !legend) return;
+
+      const members = dbState.members || [];
+      const count = Math.max(2, members.length);
+      const months = ['Set', 'Out', 'Nov', 'Dez'];
+
+      // Monta série histórica mensal (última coluna reflete a posição real atual)
+      const currentOrder = [...members].sort((a, b) => (Number(b.pagoNum) || 0) - (Number(a.pagoNum) || 0));
+      const rankNow = {};
+      currentOrder.forEach((m, i) => { rankNow[m.id] = i + 1; });
+
+      const series = members.map((m, idx) => {
+        const endPos = rankNow[m.id] || (idx + 1);
+        const startPos = Math.min(count, Math.max(1, ((idx + 1) % count) + 1));
+        const mid1 = Math.min(count, Math.max(1, Math.round((startPos + endPos) / 2)));
+        const mid2 = Math.min(count, Math.max(1, endPos === 1 ? 2 : endPos - 1));
+        const color = m.sparkColor || BAR_PALETTES[idx % BAR_PALETTES.length].spark;
+        return {
+          id: m.id,
+          nome: m.nome.split(' ')[0],
+          color,
+          positions: [startPos, mid1, mid2, endPos]
+        };
+      });
+
+      const padL = 28, padR = 16, padT = 18, padB = 26;
+      const w = 340 - padL - padR;
+      const h = 155 - padT - padB;
+      const xAt = (i) => padL + (i / (months.length - 1)) * w;
+      const yAt = (pos) => padT + ((pos - 1) / Math.max(1, count - 1)) * h;
+
+      let out = '';
+      // Linhas de grade horizontais (1º, 2º, 3º...)
+      for (let p = 1; p <= count; p++) {
+        const y = yAt(p);
+        out += `<line class="poll-grid-line" x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" />`;
+        out += `<text class="poll-axis-lbl" x="${padL - 8}" y="${y + 3}" text-anchor="end">${p}º</text>`;
+      }
+      // Rótulos de meses no eixo X
+      months.forEach((ml, i) => {
+        out += `<text class="poll-axis-lbl" x="${xAt(i)}" y="${155 - 6}" text-anchor="middle">${ml}</text>`;
+      });
+
+      // Trajetória animada (risquinha) + pontos
+      series.forEach((s, si) => {
+        const pts = s.positions.map((pos, i) => [xAt(i), yAt(pos)]);
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+        out += `<path class="poll-line-path" id="pollPath_${si}" d="${d}" stroke="${s.color}" />`;
+        pts.forEach((p, i) => {
+          out += `<circle class="poll-dot" data-si="${si}" data-pi="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" fill="${s.color}" stroke="#050911" stroke-width="1.6" />`;
+        });
+      });
+
+      svg.innerHTML = out;
+      legend.innerHTML = series.map(s =>
+        `<span class="poll-legend-item"><span class="poll-legend-swatch" style="background:${s.color};"></span>${s.nome}</span>`
+      ).join('');
+
+      // Anima o desenho de toda a trajetória da linha
+      series.forEach((_, si) => {
+        const path = document.getElementById(`pollPath_${si}`);
+        if (!path) return;
+        const len = path.getTotalLength();
+        path.style.transition = 'none';
+        path.style.strokeDasharray = `${len}`;
+        path.style.strokeDashoffset = `${len}`;
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            path.style.transition = 'stroke-dashoffset 2.1s cubic-bezier(.22, 1, .36, 1)';
+            path.style.strokeDashoffset = '0';
+          }, 120 + si * 140);
+        });
+      });
+
+      // Revela cada ponto conforme a linha passa
+      svg.querySelectorAll('.poll-dot').forEach(dot => {
+        const si = Number(dot.dataset.si);
+        const pi = Number(dot.dataset.pi);
+        rankTimers.push(setTimeout(() => dot.classList.add('show'), 220 + si * 140 + pi * 480));
+      });
+    }
+
     function playRankingEntry() {
       rankTimers.forEach(clearTimeout);
       rankTimers = [];
@@ -1624,6 +1892,7 @@
       animateCounter(document.getElementById('cdMes'), meses, 80);
       animateCounter(document.getElementById('cdDia'), dias, 240);
       animateCounter(document.getElementById('cdHora'), horas, 400);
+      renderMonthlyPollChart();
 
       let moves = [];
       try { moves = JSON.parse(localStorage.getItem(RANK_HISTORY_KEY) || '[]'); } catch (e) {}
@@ -1640,7 +1909,7 @@
       const rankList = document.getElementById('rankList');
       rankList.innerHTML = initialList.map((m, i) => `
         <div class="rank-row" data-id="${m.id}" data-pct="${m.pct}">
-          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge">${i+1}</span></div>
+          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
               <span>${m.nome}</span>
@@ -2004,6 +2273,7 @@
       closeProfileSheet();
       closePixModal();
       dockMenu.classList.remove('visible', 'is-entering');
+      appStage.classList.remove('tab-ranking');
       document.getElementById('roadScreen').classList.remove('active');
       document.getElementById('rankingScreen').classList.remove('active');
       document.getElementById('loginScreen').classList.remove('active');
