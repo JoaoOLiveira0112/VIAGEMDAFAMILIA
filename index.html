@@ -165,16 +165,21 @@
     /* ================= 2. CARRO / INÍCIO (PAISAGEM SEM CORTE + DEGRADÊ) ================= */
     .road-screen { z-index: 10; }
     .sky-cycle, .sky-celestial, .stage-vignette, .asphalt-speed-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-    .sky-cycle { animation: dayNightCycle 48s ease-in-out infinite; }
+    .sky-cycle { animation: dayNightCycle 64s linear infinite; }
     @keyframes dayNightCycle {
-      0%, 100% { background: linear-gradient(180deg, rgba(125,211,252,0.12) 0%, rgba(14,165,233,0.04) 45%, transparent 72%); }
-      38% { background: linear-gradient(180deg, rgba(251,146,60,0.34) 0%, rgba(249,115,22,0.18) 54%, rgba(30,20,45,0.22) 100%); }
-      64% { background: linear-gradient(180deg, rgba(8,14,34,0.68) 0%, rgba(14,24,52,0.52) 60%, rgba(5,9,20,0.44) 100%); }
+      0%   { background: linear-gradient(180deg, rgba(125,211,252,0.14) 0%, rgba(56,189,248,0.05) 48%, rgba(5,9,17,0.02) 100%); }
+      20%  { background: linear-gradient(180deg, rgba(186,230,253,0.10) 0%, rgba(253,224,71,0.05) 46%, rgba(5,9,17,0.04) 100%); }
+      34%  { background: linear-gradient(180deg, rgba(251,191,36,0.18) 0%, rgba(251,146,60,0.14) 50%, rgba(30,20,45,0.12) 100%); }
+      46%  { background: linear-gradient(180deg, rgba(249,115,22,0.28) 0%, rgba(190,82,92,0.20) 52%, rgba(20,16,38,0.26) 100%); }
+      58%  { background: linear-gradient(180deg, rgba(30,36,74,0.46) 0%, rgba(20,28,60,0.40) 55%, rgba(7,11,24,0.38) 100%); }
+      72%  { background: linear-gradient(180deg, rgba(8,14,34,0.62) 0%, rgba(12,22,48,0.48) 58%, rgba(5,9,20,0.42) 100%); }
+      86%  { background: linear-gradient(180deg, rgba(40,48,92,0.34) 0%, rgba(125,130,170,0.16) 52%, rgba(12,18,34,0.18) 100%); }
+      100% { background: linear-gradient(180deg, rgba(125,211,252,0.14) 0%, rgba(56,189,248,0.05) 48%, rgba(5,9,17,0.02) 100%); }
     }
     .sun-orb {
       position: absolute; width: 74px; height: 74px; border-radius: 50%;
       background: radial-gradient(circle, #fff8d6 0%, #ffd56b 36%, rgba(255,140,40,0) 100%);
-      animation: sunArc 48s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
+      animation: sunArc 64s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
     }
     @keyframes sunArc {
       0% { left: -12%; top: 46%; opacity: 0; } 14% { left: 10%; top: 22%; opacity: 0.92; }
@@ -191,7 +196,7 @@
       filter: drop-shadow(0 0 12px rgba(241, 245, 249, 0.72));
       opacity: 0;
       pointer-events: none;
-      animation: moonArc 48s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
+      animation: moonArc 64s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
     }
     @keyframes moonArc {
       0%, 42%  { left: -14%; top: 58%; opacity: 0; transform: rotate(-18deg); }
@@ -208,7 +213,7 @@
       z-index: 6;
       pointer-events: none;
       opacity: 0;
-      animation: headlightNight 48s ease-in-out infinite;
+      animation: headlightNight 64s ease-in-out infinite;
     }
     @keyframes headlightNight {
       0%, 42%  { opacity: 0; }
@@ -217,25 +222,15 @@
       92%      { opacity: 0.35; }
       100%     { opacity: 0; }
     }
-    .car-headlight-lamp {
-      position: absolute;
-      right: 6.2%;
-      top: 56.5%;
-      width: 14px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #fef08a 55%, rgba(254, 240, 138, 0) 100%);
-      box-shadow: 0 0 18px 8px rgba(254, 249, 195, 0.85);
-    }
     .car-headlight-beam {
       position: absolute;
-      left: 91.5%;
-      top: 39%;
-      width: 68%;
-      height: 46%;
-      background: linear-gradient(90deg, rgba(254, 249, 195, 0.68) 0%, rgba(254, 240, 138, 0.28) 45%, rgba(254, 240, 138, 0) 100%);
-      clip-path: polygon(0% 34%, 100% 0%, 100% 100%, 0% 56%);
-      filter: blur(3px);
+      left: 86.2%;
+      top: 36%;
+      width: 72%;
+      height: 50%;
+      background: linear-gradient(90deg, rgba(255, 252, 224, 0.78) 0%, rgba(254, 240, 138, 0.34) 38%, rgba(254, 240, 138, 0) 100%);
+      clip-path: polygon(0% 39%, 100% 0%, 100% 100%, 0% 52%);
+      filter: blur(3.5px);
     }
 
     /* Botões de Excluir membro, Revogar comprovante e (+) no histórico */
@@ -398,12 +393,9 @@
     .car-body-anim { position: relative; width: 100%; animation: carBounce var(--bounce-dur) ease-in-out infinite alternate; }
     @keyframes carBounce { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(0,-2.8px,0); } }
     .car-body-anim img.car-base { display: block; width: 100%; height: auto; }
-    .car-body-anim .car-gray { filter: grayscale(100%) brightness(0.18) contrast(1.25); opacity: 0.92; }
-    .car-body-anim .car-color { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pct, 36%)) 0 0); transition: clip-path 0.65s ease; }
-    .paint-frontier {
-      position: absolute; top: 4%; bottom: 6%; left: var(--pct, 36%); width: 3px;
-      background: linear-gradient(180deg, transparent, var(--emerald), var(--cyan), transparent); z-index: 4;
-    }
+    .car-body-anim .car-gray { display: none; }
+    .car-body-anim .car-color { position: relative; display: block; width: 100%; height: auto; clip-path: none !important; }
+    .paint-frontier { display: none !important; }
     .wheels-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
     @keyframes rodaGirando { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
     .wheels-layer img.roda-fixa { position: absolute; width: 16.2%; aspect-ratio: 1/1; border-radius: 50%; animation: rodaGirando var(--wheel-dur) linear infinite; }
@@ -431,14 +423,106 @@
     .pending-dot.show { display: block; }
     .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; pointer-events: auto; }
     .kpi-window {
-      background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--glass-border);
-      border-radius: 16px; padding: 11px 6px; text-align: center; opacity: 0; transform: translate3d(0,-34px,0);
+      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+      border-radius: 18px; padding: 15px 8px; min-height: 76px;
+      display: flex; flex-direction: column; justify-content: center;
+      text-align: center; opacity: 0; transform: translate3d(0,-34px,0);
     }
-    .kpi-window.is-dropping { animation: kpiDrop 0.72s cubic-bezier(.22,1,.36,1) forwards; }
+    .kpi-window.is-dropping { animation: kpiDrop 0.62s cubic-bezier(.22,1,.36,1) forwards; }
     .kpi-window.is-settled { opacity: 1; transform: none; }
     @keyframes kpiDrop { 0% { opacity: 0; transform: translate3d(0,-36px,0); } 72% { opacity: 1; transform: translate3d(0,4px,0); } 100% { opacity: 1; transform: none; } }
-    .kpi-lbl { font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-val { font-family: var(--mono); font-size: 13px; font-weight: 800; margin-top: 6px; }
+    .kpi-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.55px; }
+    .kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 7px; }
+
+    /* Calendário regressivo na tela do carro (surge junto com as pessoas) */
+    .road-countdown-wrap {
+      margin: 4px auto 0;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(8, 14, 26, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 12px 10px 10px;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translate3d(0, -18px, 0) scale(0.94);
+      transition: opacity 0.45s ease, transform 0.52s cubic-bezier(.22, 1.28, .36, 1);
+    }
+    .road-countdown-wrap.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .road-cd-title {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.85px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .road-cd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      align-items: start;
+    }
+    .road-cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .road-cd-num-row {
+      display: inline-flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+    }
+    .road-cd-num {
+      font-family: 'Orbitron', var(--display), monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(0, 229, 160, 0.3);
+    }
+    .road-cd-sec {
+      font-family: 'Orbitron', var(--display), monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald);
+      line-height: 1;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .road-cd-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    /* Ranking rolável (mostra até 6 colocados e rola para ver o restante) */
+    .rank-list-scroll {
+      max-height: 368px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
+    }
+    .rank-scroll-hint {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--cyan);
+      opacity: 0.85;
+      margin-top: 2px;
+    }
 
     /* ================= 3. RANKING (CONTADOR ANIMADO + FAÍSCA + CORES + TROCA DE POSIÇÃO) ================= */
     .ranking-screen {
@@ -1408,7 +1492,6 @@
           </div>
         </div>
         <div class="car-headlight-layer" aria-hidden="true">
-          <div class="car-headlight-lamp"></div>
           <div class="car-headlight-beam"></div>
         </div>
         <div class="wheels-layer">
@@ -1433,6 +1516,30 @@
           <div class="kpi-window"><div class="kpi-lbl" style="color:var(--cyan);">Valor por Pessoa</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
           <div class="kpi-window"><div class="kpi-lbl" style="color:var(--amber);">Valor por Mês</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
         </section>
+        <div class="road-countdown-wrap" id="roadCountdownWrap">
+          <div class="road-cd-title">Contagem Regressiva</div>
+          <div class="road-cd-grid">
+            <div class="road-cd-unit">
+              <div class="road-cd-num" id="roadCdMes">00</div>
+              <div class="road-cd-lbl">Meses</div>
+            </div>
+            <div class="road-cd-unit">
+              <div class="road-cd-num" id="roadCdDia">00</div>
+              <div class="road-cd-lbl">Dias</div>
+            </div>
+            <div class="road-cd-unit">
+              <div class="road-cd-num" id="roadCdHora">00</div>
+              <div class="road-cd-lbl">Horas</div>
+            </div>
+            <div class="road-cd-unit">
+              <div class="road-cd-num-row">
+                <div class="road-cd-num" id="roadCdMin">00</div>
+                <span class="road-cd-sec" id="roadCdSeg">00</span>
+              </div>
+              <div class="road-cd-lbl">Min</div>
+            </div>
+          </div>
+        </div>
       </header>
     </section>
 
@@ -1449,17 +1556,7 @@
         </div>
       </header>
       <section class="unified-ranking-card">
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;">
-            <span style="text-transform:uppercase;letter-spacing:0.8px;font-weight:700;">Contagem Regressiva</span>
-          </div>
-          <div class="countdown-digits">
-            <div class="cd-unit"><div class="cd-num" id="cdMes">00</div><div class="cd-lbl">Meses</div></div>
-            <div class="cd-unit"><div class="cd-num" id="cdDia">00</div><div class="cd-lbl">Dias</div></div>
-            <div class="cd-unit"><div class="cd-num" id="cdHora">00</div><div class="cd-lbl">Horas</div></div>
-          </div>
-        </div>
-        <div class="ranking-divider"></div>
+
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="overall-progress-wrap">
             <div class="overall-progress-head">
@@ -1471,7 +1568,8 @@
             </div>
             <span class="db-status-pill" id="rankDbStatus" style="display:none;"></span>
           </div>
-          <div class="rank-list" id="rankList"></div>
+          <div class="rank-list rank-list-scroll" id="rankList"></div>
+          <div class="rank-scroll-hint" id="rankScrollHint" style="display:none;">Role para ver mais participantes ↓</div>
         </div>
         <div class="ranking-divider"></div>
         <div class="poll-chart-wrap" id="pollChartWrap">
@@ -1734,38 +1832,6 @@
         <div class="popup-actions">
           <button type="button" class="btn-keep" id="keepPassBtn">Manter senha</button>
           <button type="button" class="btn-change" id="changePassBtn">Trocar senha</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- POP-UP ALTERAR META TOTAL -->
-    <div class="popup-backdrop" id="goalModal">
-      <div class="popup-card">
-        <strong style="color:var(--cyan);">Alterar Meta Total da Viagem</strong>
-        <span style="font-size:11.5px;color:var(--muted);">O valor será dividido automaticamente entre todos os membros cadastrados.</span>
-        <input type="text" inputmode="decimal" id="totalGoalInput" class="pass-input" placeholder="Ex: 10000,00" />
-        <div id="goalSplitPreview" style="font-family:var(--mono);font-size:11px;color:var(--emerald);"></div>
-        <div class="popup-actions">
-          <button type="button" class="btn-keep" id="closeGoalModalBtn">Cancelar</button>
-          <button type="button" class="btn-change" id="saveGoalBtn">Salvar Meta</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- POP-UP CHAVE PIX -->
-    <div class="popup-backdrop" id="pixKeyModal">
-      <div class="popup-card">
-        <strong style="color:var(--emerald);">Configurar Chave Pix</strong>
-        <select id="pixKeyType" class="pass-input" style="font-family:var(--sans);">
-          <option value="E-mail">E-mail</option><option value="CPF/CNPJ">CPF/CNPJ</option>
-          <option value="Celular">Celular</option><option value="Aleatória">Chave Aleatória</option>
-        </select>
-        <input type="text" id="pixKeyValue" class="pass-input" style="font-family:var(--sans);" placeholder="Chave Pix" />
-        <input type="text" id="pixHolderName" class="pass-input" style="font-family:var(--sans);" placeholder="Recebedor (até 25 chars)" />
-        <input type="text" id="pixCityName" class="pass-input" style="font-family:var(--sans);" placeholder="Cidade (ex: SAO PAULO)" />
-        <div class="popup-actions">
-          <button type="button" class="btn-keep" id="closePixModalBtn">Cancelar</button>
-          <button type="button" class="btn-change" id="savePixKeyBtn">Salvar</button>
         </div>
       </div>
     </div>
@@ -2035,21 +2101,58 @@
       return raw + crc16ccitt(raw);
     }
 
+    let roadCdInterval = null;
+    function updateRoadCountdown() {
+      const targetDate = new Date('2027-11-15T12:00:00');
+      const now = new Date();
+      const diffMs = Math.max(0, targetDate - now);
+      const totalSec = Math.floor(diffMs / 1000);
+      const seg = totalSec % 60;
+      const totalMin = Math.floor(totalSec / 60);
+      const min = totalMin % 60;
+      const totalHours = Math.floor(totalMin / 60);
+      const horas = totalHours % 24;
+      const totalDays = Math.floor(totalHours / 24);
+      const meses = Math.floor(totalDays / 30);
+      const dias = totalDays % 30;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val).padStart(2, '0'); };
+      setTxt('roadCdMes', meses);
+      setTxt('roadCdDia', dias);
+      setTxt('roadCdHora', horas);
+      setTxt('roadCdMin', min);
+      setTxt('roadCdSeg', seg);
+    }
+    function startRoadCountdown() {
+      updateRoadCountdown();
+      if (roadCdInterval) clearInterval(roadCdInterval);
+      roadCdInterval = setInterval(updateRoadCountdown, 1000);
+    }
+
     function renderRealQrCode(payload) {
       const container = document.getElementById('qrcodeContainer');
+      if (!container) return;
       container.innerHTML = '';
       if (window.QRCode) {
-        new QRCode(container, {
-          text: payload,
-          width: 156,
-          height: 156,
-          colorDark: '#050911',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      } else {
-        container.textContent = 'Erro ao carregar biblioteca QR Code.';
+        try {
+          new QRCode(container, {
+            text: payload,
+            width: 156,
+            height: 156,
+            colorDark: '#050911',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (e) {
+          console.warn('QRCode lib error, usando fallback:', e);
+        }
       }
+      const img = document.createElement('img');
+      img.alt = 'QR Code Pix';
+      img.style.width = '156px';
+      img.style.height = '156px';
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(payload)}`;
+      container.appendChild(img);
     }
 
     /* ================= ATUALIZAÇÃO DE SALDO + REGISTRO DE MOVIMENTAÇÃO NO RANKING ================= */
@@ -2370,18 +2473,22 @@
       if (carBody) carBody.classList.remove('passengers-out');
       kpis.forEach((k, idx) => { k.classList.remove('is-dropping', 'is-settled'); k.style.animationDelay = `${0.05 + idx * 0.13}s`; });
       void car.offsetWidth;
+      const cdWrap = document.getElementById('roadCountdownWrap');
+      if (cdWrap) cdWrap.classList.remove('visible');
       roadTimers.push(setTimeout(() => {
         scr.classList.add('car-visible');
         car.classList.add('is-entering');
         kpis.forEach(k => k.classList.add('is-dropping'));
-      }, 650));
+      }, 280));
       roadTimers.push(setTimeout(() => {
         car.classList.remove('is-entering'); car.classList.add('is-settled');
         kpis.forEach(k => { k.classList.remove('is-dropping'); k.classList.add('is-settled'); });
-      }, 2550));
+      }, 2050));
       roadTimers.push(setTimeout(() => {
         if (carBody) carBody.classList.add('passengers-out');
-      }, 3550));
+        if (cdWrap) cdWrap.classList.add('visible');
+        startRoadCountdown();
+      }, 2750));
     }
 
     /* ================= 3. RANKING (CONTADOR ANIMADO + FAÍSCA + SUBIR/DESCER POSIÇÃO) ================= */
@@ -2563,17 +2670,8 @@
       rankTimers.forEach(clearTimeout);
       rankTimers = [];
 
-      const targetDate = new Date('2027-11-15T12:00:00');
-      const now = new Date();
-      const diffMs = Math.max(0, targetDate - now);
-      const totalHours = Math.floor(diffMs / 3600000);
-      const meses = Math.floor(totalHours / (24 * 30));
-      const dias = Math.floor((totalHours % (24 * 30)) / 24);
-      const horas = totalHours % 24;
-
-      animateCounter(document.getElementById('cdMes'), meses, 80);
-      animateCounter(document.getElementById('cdDia'), dias, 240);
-      animateCounter(document.getElementById('cdHora'), horas, 400);
+      const scrollHint = document.getElementById('rankScrollHint');
+      if (scrollHint) scrollHint.style.display = (dbState.members || []).length > 6 ? 'block' : 'none';
 
       const overallTotal = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
       const overallGoal = getTotalGoal();
@@ -2626,24 +2724,26 @@
       const rows = [...rankList.querySelectorAll('.rank-row')];
       rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-avatar'), 80 + i * 110)));
 
-      const barsStart = 80 + rows.length * 110 + 120;
-      rows.forEach((r, i) => {
+      const barsStart = 120;
+      rows.forEach((r) => {
+        r.classList.add('show-avatar', 'show-bar', 'show-name');
+        const fill = r.querySelector('.rank-fill');
+        const spark = r.querySelector('.rank-spark');
+        const color = spark.style.getPropertyValue('--spark-color') || '#00e5a0';
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+        void fill.offsetWidth;
         rankTimers.push(setTimeout(() => {
-          r.classList.add('show-bar');
-          const fill = r.querySelector('.rank-fill');
-          const spark = r.querySelector('.rank-spark');
-          const color = spark.style.getPropertyValue('--spark-color') || '#00e5a0';
           spark.classList.add('travelling');
+          fill.style.transition = 'width 1.75s cubic-bezier(.22, 1, .36, 1)';
           fill.style.width = r.dataset.pct + '%';
           setTimeout(() => {
             spark.classList.remove('travelling');
             spawnSparks(spark, color);
-          }, 1550);
-        }, barsStart + i * 95));
+          }, 1650);
+        }, barsStart));
       });
-
-      const namesStart = barsStart + rows.length * 95 + 240;
-      rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-name'), namesStart + i * 90)));
+      const namesStart = barsStart + 1850;
 
       if (moves.length > 0) {
         const startMovesAt = namesStart + rows.length * 90 + 620;
