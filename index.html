@@ -762,6 +762,190 @@
       opacity: 1 !important;
       border-radius: 26px !important;
     }
+
+    /* ================= v5: TELA INTEIRA MOBILE + BOTÕES MAIORES + SUB-JANELAS ================= */
+    html, body {
+      background: #050911 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .app-stage {
+      width: 100vw !important;
+      max-width: 100% !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      touch-action: pan-y;
+    }
+    .shared-scenery,
+    .road-screen,
+    .ranking-screen {
+      top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+      bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: calc(100dvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .hud-top,
+    .ranking-screen {
+      padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 12px)) !important;
+    }
+    .login-screen {
+      padding-top: max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) !important;
+    }
+
+    /* Janela de Perfil/Admin saindo do botão de perfil (canto superior direito) */
+    .sheet-overlay {
+      bottom: 92px !important;
+      background: rgba(3, 6, 12, 0.45) !important;
+      transition: opacity 0.42s cubic-bezier(.22, 1, .36, 1) !important;
+    }
+    .sheet-card {
+      transform-origin: 92% 4% !important;
+      transform: translate3d(48px, -110px, 0) scale(0.18) !important;
+      opacity: 0 !important;
+      border-radius: 36px !important;
+      transition: transform 0.52s cubic-bezier(.22, 1, .36, 1), opacity 0.35s ease, border-radius 0.5s ease !important;
+    }
+    .app-stage.sheet-open .sheet-card {
+      transform: translate3d(0, 0, 0) scale(1) !important;
+      opacity: 1 !important;
+      border-radius: 26px !important;
+    }
+
+    /* Lista vertical espaçada para mobile (Perfil & Admin) */
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu-tile-btn {
+      position: relative;
+      appearance: none;
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .menu-tile-btn:active {
+      transform: scale(0.98);
+      background: rgba(0, 229, 160, 0.12);
+      border-color: rgba(0, 229, 160, 0.45);
+    }
+    .menu-tile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .menu-tile-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .menu-badge-dot {
+      position: absolute;
+      top: -5px;
+      right: 12px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #291500;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+    }
+    .menu-badge-dot.show {
+      display: inline-flex;
+    }
+
+    /* Sobreposição interna (estilo passos do Pix) */
+    .subsheet-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      padding: max(18px, env(safe-area-inset-top)) 14px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(3, 6, 12, 0.68);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .subsheet-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .subsheet-card {
+      background: linear-gradient(160deg, rgba(16, 26, 46, 0.98), rgba(8, 13, 24, 0.99));
+      border: 1px solid rgba(0, 229, 160, 0.28);
+      border-radius: 26px;
+      padding: 18px 16px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translate3d(0, 46px, 0) scale(0.92);
+      opacity: 0;
+      transition: transform 0.42s cubic-bezier(.22, 1, .36, 1), opacity 0.28s ease;
+    }
+    .subsheet-overlay.open .subsheet-card {
+      transform: none;
+      opacity: 1;
+    }
+
+    /* Botões maiores no mobile */
+    .mode-btn {
+      min-height: 44px;
+      font-size: 13px !important;
+    }
+    .primary-btn,
+    .pw-save-btn,
+    .btn-keep,
+    .btn-change {
+      min-height: 48px;
+      font-size: 14px !important;
+    }
+    .top-icon-btn {
+      width: 44px !important;
+      height: 44px !important;
+    }
+    .close-btn {
+      width: 38px !important;
+      height: 38px !important;
+      font-size: 15px !important;
+    }
+    .dock-btn {
+      min-height: 52px;
+      font-size: 11.5px !important;
+    }
+    .dock-pix-fab {
+      width: 68px !important;
+      height: 68px !important;
+    }
   </style>
 </head>
 <body>
@@ -906,7 +1090,7 @@
           <button type="button" class="mode-btn" id="tabAdminBtn">Admin <span class="pending-dot" id="adminPendingDot"></span></button>
         </div>
 
-        <!-- PERFIL -->
+        <!-- PERFIL (MENU EMPILHADO ESTILO PIX) -->
         <div class="view-panel active" id="panelProfile">
           <div class="profile-hero">
             <label class="avatar-picker" id="avatarPicker">
@@ -916,74 +1100,87 @@
             </label>
             <div style="flex:1;">
               <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Nome Completo</div>
-              <div id="userFullName" style="font-weight:700;font-size:14px;">João Pedro</div>
-              <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;margin-top:6px;">Arrecadado Individual</div>
-              <div id="userPaidValue" style="font-family:var(--mono);font-size:12px;color:var(--emerald);">R$ 0,00</div>
+              <div id="userFullName" style="font-weight:700;font-size:15px;">João Pedro</div>
+              <div id="userPaidValue" style="font-family:var(--mono);font-size:12.5px;color:var(--emerald);margin-top:3px;">R$ 0,00</div>
+              <div class="progress-track" style="margin-top:7px;height:7px;"><div class="progress-fill" id="profileFill"></div></div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px;">Progresso: <span id="profilePct" style="color:var(--emerald);">0%</span></div>
             </div>
           </div>
 
-          <div class="profile-progress-card">
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;">
-              <strong>Progresso Individual</strong><span id="profilePct" style="font-family:var(--mono);color:var(--emerald);">0%</span>
-            </div>
-            <div class="progress-track"><div class="progress-fill" id="profileFill"></div></div>
-          </div>
+          <div class="menu-stack">
+            <button type="button" class="menu-tile-btn" id="openChangePassSubBtn">
+              <span class="menu-tile-left">
+                <span>🔒</span>
+                <span>
+                  <div>Mudar senha</div>
+                  <div class="menu-tile-sub">Atualizar senha de acesso</div>
+                </span>
+              </span>
+              <span style="color:var(--amber);">›</span>
+            </button>
 
-          <div class="profile-grid-2">
-            <div class="sub-card" id="changePassAnchor">
-              <strong style="font-size:11.5px;color:var(--amber);">Mudar Senha</strong>
-              <form class="pw-form" id="pwForm">
-                <input type="password" id="newPass" placeholder="Nova senha" minlength="4" required />
-                <input type="password" id="confirmPass" placeholder="Repetir senha" minlength="4" required />
-                <button type="submit" class="pw-save-btn">Salvar senha</button>
-                <div id="pwMsg" style="font-size:10px;min-height:14px;"></div>
-              </form>
-            </div>
-            <div class="sub-card">
-              <strong style="font-size:11.5px;color:var(--cyan);">Transferências</strong>
-              <div class="tx-list" id="txList"></div>
-            </div>
-          </div>
-          <button type="button" class="btn-keep" id="logoutProfileBtn" style="width:100%;border-color:rgba(251,113,133,0.45);color:var(--rose);background:rgba(251,113,133,0.08);">Sair do perfil</button>
-        </div>
-
-        <!-- ADMIN -->
-        <div class="view-panel" id="panelAdmin">
-          <div class="admin-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:11.5px;color:var(--cyan);">Meta Total da Viagem</strong>
-              <button type="button" class="sim-boost-btn" id="openGoalModalBtn">Alterar meta</button>
-            </div>
-            <div id="goalSummaryText" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">Meta total: R$ 9.333,32 • Por pessoa: R$ 2.333,33</div>
-          </div>
-
-          <div class="admin-section">
-            <button type="button" class="pix-key-trigger" id="openPixModalBtn">
-              <div>
-                <div style="font-size:12px;font-weight:700;color:var(--emerald);">Chave Pix de recebimento</div>
-                <div id="pixKeySummary" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);"></div>
-              </div>
-              <span style="background:var(--emerald);color:#03150e;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:800;">Editar</span>
+            <button type="button" class="menu-tile-btn" id="openMyTxSubBtn">
+              <span class="menu-tile-left">
+                <span>💸</span>
+                <span>
+                  <div>Minhas transferências</div>
+                  <div class="menu-tile-sub" id="myTxCountSub">Ver histórico</div>
+                </span>
+              </span>
+              <span style="color:var(--cyan);">›</span>
             </button>
           </div>
-          <div class="admin-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:11.5px;">Membros (<span id="memberCount">0</span>)</strong>
-              <button type="button" class="sim-boost-btn" id="toggleAddMemberBtn">+ Incluir</button>
-            </div>
-            <div id="addMemberForm" style="display:none;gap:6px;flex-wrap:wrap;">
-              <input type="text" id="newMemberName" placeholder="Nome do membro" style="flex:1;min-width:120px;background:#050911;border:1px solid #334155;border-radius:10px;padding:7px;color:#fff;font-size:11.5px;" />
-              <input type="text" id="newMemberBirth" placeholder="DDMM" maxlength="4" style="width:68px;background:#050911;border:1px solid #334155;border-radius:10px;padding:7px;color:#fff;font-size:11.5px;font-family:var(--mono);" />
-              <button type="button" class="pw-save-btn" id="saveMemberBtn">Salvar</button>
-            </div>
-            <div class="scroll-list" id="adminMembersList"></div>
-          </div>
-          <div class="admin-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:11.5px;">Comprovantes para análise</strong>
-              <span id="pendingCountBadge" style="font-family:var(--mono);font-size:10px;color:#fde68a;">0 pendentes</span>
-            </div>
-            <div class="scroll-list" id="adminReceiptsList"></div>
+
+          <button type="button" class="btn-keep" id="logoutProfileBtn" style="width:100%;border-color:rgba(251,113,133,0.45);color:var(--rose);background:rgba(251,113,133,0.08);margin-top:4px;">Sair do perfil</button>
+        </div>
+
+        <!-- ADMIN (MENU EMPILHADO ESTILO PIX) -->
+        <div class="view-panel" id="panelAdmin">
+          <div class="menu-stack">
+            <button type="button" class="menu-tile-btn" id="openGoalSubBtn">
+              <span class="menu-tile-left">
+                <span>🎯</span>
+                <span>
+                  <div>Meta total da viagem</div>
+                  <div class="menu-tile-sub" id="goalSummaryText">Meta total: R$ 9.333,32</div>
+                </span>
+              </span>
+              <span style="color:var(--cyan);">›</span>
+            </button>
+
+            <button type="button" class="menu-tile-btn" id="openPixKeySubBtn">
+              <span class="menu-tile-left">
+                <span>🔑</span>
+                <span>
+                  <div>Chave Pix de recebimento</div>
+                  <div class="menu-tile-sub" id="pixKeySummary"></div>
+                </span>
+              </span>
+              <span style="color:var(--emerald);">›</span>
+            </button>
+
+            <button type="button" class="menu-tile-btn" id="openMembersSubBtn">
+              <span class="menu-tile-left">
+                <span>👥</span>
+                <span>
+                  <div>Membros (<span id="memberCount">0</span>)</div>
+                  <div class="menu-tile-sub">Incluir ou ver históricos</div>
+                </span>
+              </span>
+              <span style="color:var(--cyan);">›</span>
+            </button>
+
+            <button type="button" class="menu-tile-btn" id="openReceiptsSubBtn">
+              <span class="menu-tile-left">
+                <span>🧾</span>
+                <span>
+                  <div>Comprovantes para análise</div>
+                  <div class="menu-tile-sub" id="pendingCountBadge">0 pendentes</div>
+                </span>
+              </span>
+              <span style="color:#fde68a;">›</span>
+              <span class="menu-badge-dot" id="receiptsMenuDot">0</span>
+            </button>
           </div>
         </div>
       </section>
@@ -1061,6 +1258,60 @@
             <div id="doneEngineNote" style="display:none;"></div>
             <button type="button" class="primary-btn" id="finishDoneBtn">Concluir e fechar</button>
           </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUB-SOBREPOSIÇÃO (MUDAR SENHA / TRANSFERÊNCIAS / ADMIN) -->
+    <div class="subsheet-overlay" id="subsheetOverlay">
+      <section class="subsheet-card" id="subsheetCard">
+        <div class="sheet-header">
+          <div class="sheet-title" id="subsheetTitle">Opção</div>
+          <button type="button" class="close-btn" id="closeSubsheetBtn">✕</button>
+        </div>
+
+        <div id="subBodyChangePass" style="display:none;">
+          <form class="pw-form" id="pwForm">
+            <input type="password" id="newPass" placeholder="Nova senha" minlength="4" required />
+            <input type="password" id="confirmPass" placeholder="Repetir senha" minlength="4" required />
+            <button type="submit" class="pw-save-btn">Salvar senha</button>
+            <div id="pwMsg" style="font-size:12px;min-height:16px;"></div>
+          </form>
+        </div>
+
+        <div id="subBodyMyTx" style="display:none;">
+          <div class="tx-list" id="txList" style="max-height:300px;"></div>
+        </div>
+
+        <div id="subBodyGoal" style="display:none;flex-direction:column;gap:10px;">
+          <div style="font-size:12px;color:var(--muted);">Dividido automaticamente entre os membros cadastrados.</div>
+          <input type="text" inputmode="decimal" id="totalGoalInput" class="pass-input" placeholder="Ex: 10000,00" />
+          <div id="goalSplitPreview" style="font-family:var(--mono);font-size:12px;color:var(--emerald);"></div>
+          <button type="button" class="primary-btn" id="saveGoalBtn">Salvar Meta</button>
+        </div>
+
+        <div id="subBodyPixKey" style="display:none;flex-direction:column;gap:10px;">
+          <select id="pixKeyType" class="pass-input" style="font-family:var(--sans);">
+            <option value="E-mail">E-mail</option><option value="CPF/CNPJ">CPF/CNPJ</option>
+            <option value="Celular">Celular</option><option value="Aleatória">Chave Aleatória</option>
+          </select>
+          <input type="text" id="pixKeyValue" class="pass-input" style="font-family:var(--sans);" placeholder="Chave Pix" />
+          <input type="text" id="pixHolderName" class="pass-input" style="font-family:var(--sans);" placeholder="Recebedor (até 25 chars)" />
+          <input type="text" id="pixCityName" class="pass-input" style="font-family:var(--sans);" placeholder="Cidade (ex: SAO PAULO)" />
+          <button type="button" class="primary-btn" id="savePixKeyBtn">Salvar Chave Pix</button>
+        </div>
+
+        <div id="subBodyMembers" style="display:none;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="newMemberName" placeholder="Nome do membro" style="flex:1;min-width:130px;background:#050911;border:1px solid #334155;border-radius:12px;padding:10px;color:#fff;font-size:13px;" />
+            <input type="text" id="newMemberBirth" placeholder="DDMM" maxlength="4" style="width:76px;background:#050911;border:1px solid #334155;border-radius:12px;padding:10px;color:#fff;font-size:13px;font-family:var(--mono);" />
+            <button type="button" class="pw-save-btn" id="saveMemberBtn">+ Incluir</button>
+          </div>
+          <div class="scroll-list" id="adminMembersList" style="max-height:260px;"></div>
+        </div>
+
+        <div id="subBodyReceipts" style="display:none;flex-direction:column;gap:10px;">
+          <div class="scroll-list" id="adminReceiptsList" style="max-height:300px;"></div>
         </div>
       </section>
     </div>
@@ -1652,6 +1903,7 @@
         return;
       }
       logAccess(u.nome, 'Login realizado');
+      localStorage.setItem(DEVICE_AUTH_KEY, JSON.stringify({ userId: u.id, version: APP_VERSION }));
       if (u.firstAccessDone) {
         enterAppAfterLogin(false);
       } else {
@@ -2000,6 +2252,8 @@
       document.getElementById('rankPendingDot').classList.toggle('show', pending.length > 0);
       document.getElementById('adminPendingDot').classList.toggle('show', pending.length > 0);
       document.getElementById('pendingCountBadge').textContent = `${pending.length} pendentes`;
+      const rDot = document.getElementById('receiptsMenuDot');
+      if (rDot) { rDot.textContent = String(pending.length); rDot.classList.toggle('show', pending.length > 0); }
       document.getElementById('adminReceiptsList').innerHTML = dbState.receipts.length
         ? dbState.receipts.map(r => `
           <div class="item-row">
@@ -2061,7 +2315,7 @@
         ? `Dividido por ${count} membros: ${formatBRL(val / count)} cada`
         : 'Informe um valor maior que zero.';
     }
-    document.getElementById('openGoalModalBtn').addEventListener('click', () => {
+    // removed('click', () => {
       document.getElementById('totalGoalInput').value = getTotalGoal().toFixed(2).replace('.', ',');
       updateGoalSplitPreview();
       document.getElementById('goalModal').classList.add('open');
@@ -2074,10 +2328,10 @@
       saveState();
       renderAdmin();
       renderProfile();
-      document.getElementById('goalModal').classList.remove('open');
+      closeSubsheet();
     });
 
-    document.getElementById('openPixModalBtn').addEventListener('click', () => {
+    // removed('click', () => {
       document.getElementById('pixKeyType').value = dbState.pixConfig.tipo;
       document.getElementById('pixKeyValue').value = dbState.pixConfig.chave;
       document.getElementById('pixHolderName').value = dbState.pixConfig.recebedor || '';
@@ -2094,11 +2348,11 @@
         cidade: document.getElementById('pixCityName').value.trim() || 'SAO PAULO'
       };
       saveState();
-      document.getElementById('pixKeyModal').classList.remove('open');
+      closeSubsheet();
       renderAdmin();
     });
 
-    document.getElementById('toggleAddMemberBtn').addEventListener('click', () => {
+    // removed('click', () => {
       const f = document.getElementById('addMemberForm');
       f.style.display = f.style.display === 'flex' ? 'none' : 'flex';
     });
@@ -2115,7 +2369,7 @@
       });
       document.getElementById('newMemberName').value = '';
       document.getElementById('newMemberBirth').value = '';
-      document.getElementById('addMemberForm').style.display = 'none';
+      closeSubsheet();
       saveState();
       renderAdmin();
       initLoginList();
@@ -2246,28 +2500,97 @@
       launchConfetti();
     });
 
+    /* ================= SUB-SOBREPOSIÇÕES & FECHAMENTO COM ANIMAÇÃO ================= */
+    const DEVICE_AUTH_KEY = 'passeio_chic_device_auth_v1';
+    const APP_VERSION = 'v5-2026-12-29';
+
+    function openSubsheet(key, title) {
+      ['subBodyChangePass','subBodyMyTx','subBodyGoal','subBodyPixKey','subBodyMembers','subBodyReceipts'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById('subsheetTitle').textContent = title;
+      if (key === 'pass') document.getElementById('subBodyChangePass').style.display = 'block';
+      if (key === 'tx') { document.getElementById('subBodyMyTx').style.display = 'block'; renderProfile(); }
+      if (key === 'goal') {
+        document.getElementById('subBodyGoal').style.display = 'flex';
+        document.getElementById('totalGoalInput').value = getTotalGoal().toFixed(2).replace('.', ',');
+        updateGoalSplitPreview();
+      }
+      if (key === 'pixkey') {
+        document.getElementById('subBodyPixKey').style.display = 'flex';
+        document.getElementById('pixKeyType').value = dbState.pixConfig.tipo;
+        document.getElementById('pixKeyValue').value = dbState.pixConfig.chave;
+        document.getElementById('pixHolderName').value = dbState.pixConfig.recebedor || '';
+        document.getElementById('pixCityName').value = dbState.pixConfig.cidade || 'SAO PAULO';
+      }
+      if (key === 'members') { document.getElementById('subBodyMembers').style.display = 'flex'; renderAdmin(); }
+      if (key === 'receipts') { document.getElementById('subBodyReceipts').style.display = 'flex'; renderAdmin(); }
+      document.getElementById('subsheetOverlay').classList.add('open');
+    }
+
+    function closeSubsheet() {
+      document.getElementById('subsheetOverlay').classList.remove('open');
+    }
+
+    function closeOverlaysAndReplayInicio() {
+      closeSubsheet();
+      closeProfileSheet();
+      closePixModal();
+      switchTab('inicio');
+    }
+
     /* ================= BINDINGS ================= */
-    dockMenu.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => { closeProfileSheet(); switchTab(b.dataset.tab); }));
+    dockMenu.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => { closeSubsheet(); closeProfileSheet(); switchTab(b.dataset.tab); }));
     document.getElementById('openPixFab').addEventListener('click', openPixModal);
-    document.getElementById('closePixBtn').addEventListener('click', closePixModal);
-    document.getElementById('finishDoneBtn').addEventListener('click', closePixModal);
+    document.getElementById('closePixBtn').addEventListener('click', closeOverlaysAndReplayInicio);
+    document.getElementById('finishDoneBtn').addEventListener('click', closeOverlaysAndReplayInicio);
     document.getElementById('backStepBtn').addEventListener('click', () => setPixStep('amount'));
     document.getElementById('openProfileTopBtn').addEventListener('click', () => openProfileSheet(false));
     document.getElementById('openProfileRankBtn').addEventListener('click', () => openProfileSheet(false));
-    document.getElementById('closeSheetBtn').addEventListener('click', closeProfileSheet);
+    document.getElementById('closeSheetBtn').addEventListener('click', closeOverlaysAndReplayInicio);
+    document.getElementById('closeSubsheetBtn').addEventListener('click', closeSubsheet);
     document.getElementById('replayRoadBtn').addEventListener('click', playRoadArrival);
     document.getElementById('replayRankBtn').addEventListener('click', playRankingEntry);
-    document.getElementById('tabProfileBtn').addEventListener('click', () => openProfileSheet(false));
+    document.getElementById('tabProfileBtn').addEventListener('click', () => { closeSubsheet(); openProfileSheet(false); });
     document.getElementById('tabAdminBtn').addEventListener('click', () => {
+      closeSubsheet();
       document.getElementById('tabAdminBtn').classList.add('active');
       document.getElementById('tabProfileBtn').classList.remove('active');
       document.getElementById('panelAdmin').classList.add('active');
       document.getElementById('panelProfile').classList.remove('active');
       renderAdmin();
     });
-    ['closePixModalBtn','closePreviewBtn','closeMemberHistBtn','closeGoalModalBtn'].forEach(id => {
+    document.getElementById('openChangePassSubBtn').addEventListener('click', () => openSubsheet('pass', 'Mudar senha'));
+    document.getElementById('openMyTxSubBtn').addEventListener('click', () => openSubsheet('tx', 'Minhas transferências'));
+    document.getElementById('openGoalSubBtn').addEventListener('click', () => openSubsheet('goal', 'Meta total da viagem'));
+    document.getElementById('openPixKeySubBtn').addEventListener('click', () => openSubsheet('pixkey', 'Chave Pix'));
+    document.getElementById('openMembersSubBtn').addEventListener('click', () => openSubsheet('members', 'Membros'));
+    document.getElementById('openReceiptsSubBtn').addEventListener('click', () => openSubsheet('receipts', 'Comprovantes'));
+    ['closePreviewBtn','closeMemberHistBtn'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById(id).closest('.popup-backdrop').classList.remove('open'));
     });
+
+    // Swipe horizontal entre Início e Ranking no mobile
+    let touchStartX = 0, touchStartY = 0, swipeTracking = false;
+    appStage.addEventListener('touchstart', (e) => {
+      if (appStage.classList.contains('pix-open') || appStage.classList.contains('sheet-open') || document.getElementById('subsheetOverlay').classList.contains('open')) return;
+      if (!dockMenu.classList.contains('visible')) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      swipeTracking = true;
+    }, { passive: true });
+    appStage.addEventListener('touchend', (e) => {
+      if (!swipeTracking) return;
+      swipeTracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && activeTab === 'inicio') switchTab('ranking');
+        else if (dx > 0 && activeTab === 'ranking') switchTab('inicio');
+      }
+    }, { passive: true });
 
     document.getElementById('logoutProfileBtn').addEventListener('click', () => {
       closeProfileSheet();
@@ -2308,11 +2631,21 @@
       renderJointBalloon();
       updatePixTotal();
       updateKpis();
+      renderAdmin();
       document.getElementById('dbBarFill').style.width = '100%';
       document.getElementById('splashStatus').textContent = 'Pronto!';
+      let savedAuth = null;
+      try { savedAuth = JSON.parse(localStorage.getItem(DEVICE_AUTH_KEY) || 'null'); } catch (e) {}
+      const hasValidDeviceAuth = savedAuth && savedAuth.version === APP_VERSION && dbState.members.some(m => m.id === savedAuth.userId);
       setTimeout(() => {
         document.getElementById('splashScreen').classList.add('done');
-        document.getElementById('loginScreen').classList.add('active');
+        if (hasValidDeviceAuth) {
+          dbState.loggedUserId = savedAuth.userId;
+          dockMenu.classList.add('visible', 'is-entering');
+          switchTab('inicio');
+        } else {
+          document.getElementById('loginScreen').classList.add('active');
+        }
       }, 450);
     })();
   </script>
