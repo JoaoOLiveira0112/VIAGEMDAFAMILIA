@@ -535,6 +535,50 @@
       border: 1px solid var(--glass-border); border-radius: 26px; padding: 18px 14px;
       display: flex; flex-direction: column; gap: 16px;
     }
+
+    .overall-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .overall-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .overall-progress-title {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--emerald);
+      font-size: 11px;
+    }
+    .overall-progress-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .overall-progress-track {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .overall-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00e5a0 0%, #06b6d4 55%, #38bdf8 100%);
+      box-shadow: 0 0 16px rgba(0, 229, 160, 0.45);
+      transition: width 1.75s cubic-bezier(.22, 1, .36, 1);
+    }
+
     .ranking-divider {
       height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
       margin: 2px 0;
@@ -951,17 +995,18 @@
     .passengers-layer {
       position: absolute;
       inset: 0;
-      z-index: 6;
+      z-index: 3;
       pointer-events: none;
-      clip-path: inset(-55% 0% 54% 0%);
+      clip-path: polygon(16% 0%, 62% 0%, 59% 46%, 19% 46%);
+      -webkit-clip-path: polygon(16% 0%, 62% 0%, 59% 46%, 19% 46%);
     }
     .passenger-slot {
       position: absolute;
-      bottom: 53%;
-      width: 12%;
+      bottom: 52%;
+      width: 11.5%;
       aspect-ratio: 110 / 186;
       transform-origin: bottom center;
-      transform: translate3d(0, 92%, 0) scale(0.72) rotate(0deg);
+      transform: translate3d(0, 88%, 0) scale(0.72) rotate(0deg);
       opacity: 0;
       transition: transform 0.65s cubic-bezier(.22, 1.38, .36, 1), opacity 0.28s ease;
       will-change: transform, opacity;
@@ -972,10 +1017,10 @@
       display: block;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
     }
-    .passenger-slot.p1 { left: 22%; }
-    .passenger-slot.p2 { left: 30%; }
+    .passenger-slot.p1 { left: 21%; }
+    .passenger-slot.p2 { left: 29.5%; }
     .passenger-slot.p3 { left: 38%; }
-    .passenger-slot.p4 { left: 46%; }
+    .passenger-slot.p4 { left: 46.5%; }
 
     .car-body-anim.passengers-out .passenger-slot {
       opacity: 1;
@@ -1249,8 +1294,14 @@
         </div>
         <div class="ranking-divider"></div>
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:14px;text-transform:uppercase;letter-spacing:0.6px;">Classificação</strong>
+          <div class="overall-progress-wrap">
+            <div class="overall-progress-head">
+              <span class="overall-progress-title">Progresso Geral</span>
+              <span class="overall-progress-val" id="overallProgressVal">R$ 0,00 / R$ 0,00 (0%)</span>
+            </div>
+            <div class="overall-progress-track">
+              <div class="overall-progress-fill" id="overallProgressFill"></div>
+            </div>
             <span class="db-status-pill" id="rankDbStatus" style="display:none;"></span>
           </div>
           <div class="rank-list" id="rankList"></div>
@@ -2338,6 +2389,23 @@
       animateCounter(document.getElementById('cdMes'), meses, 80);
       animateCounter(document.getElementById('cdDia'), dias, 240);
       animateCounter(document.getElementById('cdHora'), horas, 400);
+
+      const overallTotal = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
+      const overallGoal = getTotalGoal();
+      const overallPct = Math.min(100, Math.round((overallTotal / Math.max(1, overallGoal)) * 100));
+      const ovVal = document.getElementById('overallProgressVal');
+      const ovFill = document.getElementById('overallProgressFill');
+      if (ovVal) ovVal.textContent = `${formatBRL(overallTotal)} / ${formatBRL(overallGoal)} (${overallPct}%)`;
+      if (ovFill) {
+        ovFill.style.transition = 'none';
+        ovFill.style.width = '0%';
+        void ovFill.offsetWidth;
+        rankTimers.push(setTimeout(() => {
+          ovFill.style.transition = 'width 1.75s cubic-bezier(.22, 1, .36, 1)';
+          ovFill.style.width = overallPct + '%';
+        }, 120));
+      }
+
       renderMonthlyPollChart();
 
       let moves = [];
