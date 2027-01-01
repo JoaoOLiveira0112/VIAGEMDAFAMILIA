@@ -6,21 +6,23 @@
   <title>PASSEIO CHIC • App Unificado</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg: #050911;
-      --glass: rgba(10, 16, 28, 0.64);
-      --glass-strong: rgba(10, 16, 28, 0.88);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
+      --bg: #060911;
+      --glass: rgba(14, 20, 34, 0.62);
+      --glass-strong: rgba(10, 15, 27, 0.9);
+      --glass-border: rgba(148, 163, 184, 0.15);
+      --hairline: rgba(255, 255, 255, 0.06);
+      --text: #eef2f8;
+      --muted: #9fabbf;
       --cyan: #38bdf8;
       --emerald: #00e5a0;
+      --gold: #e4c590;
       --amber: #f59e0b;
       --rose: #fb7185;
       --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -49,10 +51,11 @@
       width: 100vw;
       height: 100dvh;
       max-width: 480px;
-      overflow: hidden;
+      overflow: clip;
       background: #070b12;
       --pct: 36%;
-      --road-dur: 54s;
+      --road-dur: 86s;
+      --sky-dur: 112s;
       --wheel-dur: 0.78s;
       --bounce-dur: 0.85s;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
@@ -66,6 +69,22 @@
       overflow: hidden;
     }
     .screen.active { display: flex; }
+
+    /* Pull-to-refresh (mobile) */
+    .ptr-indicator {
+      position: absolute; top: 8px; left: 50%;
+      transform: translateX(-50%) translateY(-70px);
+      z-index: 70; width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(12,18,30,0.94); border: 1px solid rgba(0,229,160,0.42);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5), 0 0 16px rgba(0,229,160,0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--emerald); font-size: 21px; line-height: 1; opacity: 0;
+      pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .ptr-indicator .ptr-icon { display: block; transition: transform 0.08s linear; }
+    .ptr-indicator.ptr-refreshing { transition: transform 0.25s ease, opacity 0.2s ease; }
+    .ptr-indicator.ptr-refreshing .ptr-icon { animation: ptrSpin 0.7s linear infinite; }
+    @keyframes ptrSpin { to { transform: rotate(360deg); } }
 
     /* ================= 1. SPLASH & LOGIN ================= */
     .splash-screen {
@@ -114,7 +133,7 @@
       z-index: 25;
       padding: max(22px, env(safe-area-inset-top)) 16px 24px;
       gap: 14px;
-      background: radial-gradient(circle at 50% 10%, rgba(16, 32, 58, 0.72) 0%, #050911 75%);
+      background: radial-gradient(circle at 50% 8%, #122b4a 0%, #050911 72%), #050911;
     }
     .login-header { text-align: center; display: flex; flex-direction: column; gap: 4px; }
     .brand-badge {
@@ -165,7 +184,7 @@
     /* ================= 2. CARRO / INÍCIO (PAISAGEM SEM CORTE + DEGRADÊ) ================= */
     .road-screen { z-index: 10; }
     .sky-cycle, .sky-celestial, .stage-vignette, .asphalt-speed-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-    .sky-cycle { animation: dayNightCycle 64s linear infinite; }
+    .sky-cycle { animation: dayNightCycle var(--sky-dur, 112s) linear infinite; opacity: 0.5; }
     @keyframes dayNightCycle {
       0%   { background: linear-gradient(180deg, rgba(125,211,252,0.14) 0%, rgba(56,189,248,0.05) 48%, rgba(5,9,17,0.02) 100%); }
       20%  { background: linear-gradient(180deg, rgba(186,230,253,0.10) 0%, rgba(253,224,71,0.05) 46%, rgba(5,9,17,0.04) 100%); }
@@ -179,7 +198,7 @@
     .sun-orb {
       position: absolute; width: 74px; height: 74px; border-radius: 50%;
       background: radial-gradient(circle, #fff8d6 0%, #ffd56b 36%, rgba(255,140,40,0) 100%);
-      animation: sunArc 64s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
+      animation: sunArc var(--sky-dur, 112s) cubic-bezier(0.45,0.05,0.55,0.95) infinite;
     }
     @keyframes sunArc {
       0% { left: -12%; top: 46%; opacity: 0; } 14% { left: 10%; top: 22%; opacity: 0.92; }
@@ -196,7 +215,7 @@
       filter: drop-shadow(0 0 12px rgba(241, 245, 249, 0.72));
       opacity: 0;
       pointer-events: none;
-      animation: moonArc 64s cubic-bezier(0.45,0.05,0.55,0.95) infinite;
+      animation: moonArc var(--sky-dur, 112s) cubic-bezier(0.45,0.05,0.55,0.95) infinite;
     }
     @keyframes moonArc {
       0%, 42%  { left: -14%; top: 58%; opacity: 0; transform: rotate(-18deg); }
@@ -213,7 +232,7 @@
       z-index: 6;
       pointer-events: none;
       opacity: 0;
-      animation: headlightNight 64s ease-in-out infinite;
+      animation: headlightNight var(--sky-dur, 112s) ease-in-out infinite;
     }
     @keyframes headlightNight {
       0%, 42%  { opacity: 0; }
@@ -279,11 +298,30 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .member-admin-row .member-btn-row {
       flex: 1;
       min-width: 0;
     }
+    .member-add-row {
+      flex-basis: 100%;
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .member-add-input {
+      flex: 1; min-width: 0;
+      background: rgba(5,9,17,0.65); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+      color: #fff; font-family: var(--mono); font-size: 12.5px; padding: 7px 10px;
+    }
+    .member-add-input:focus { outline: none; border-color: rgba(0,229,160,0.5); }
+    .member-add-btn {
+      appearance: none; cursor: pointer; white-space: nowrap;
+      background: rgba(0,229,160,0.15); border: 1px solid rgba(0,229,160,0.4); color: var(--emerald);
+      border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .member-add-btn:active { transform: scale(0.96); }
 
     /* Estrada em loop espelhado para eliminar corte/costura entre as imagens */
     .road-loop-track {
@@ -341,7 +379,7 @@
       height: 22px;
       opacity: 0;
       pointer-events: none;
-      animation: planeDayFly 48s linear infinite;
+      animation: planeDayFly var(--sky-dur, 112s) linear infinite;
     }
     @keyframes planeDayFly {
       0%   { left: -14%; top: 30%; opacity: 0; transform: rotate(-2deg); }
@@ -357,7 +395,7 @@
       height: 24px;
       opacity: 0;
       pointer-events: none;
-      animation: satNightFly 48s linear infinite;
+      animation: satNightFly var(--sky-dur, 112s) linear infinite;
     }
     @keyframes satNightFly {
       0%, 54% { right: -14%; top: 24%; opacity: 0; transform: rotate(8deg); }
@@ -371,6 +409,108 @@
         linear-gradient(180deg, rgba(5,9,17,0.68) 0%, rgba(5,9,17,0.12) 28%, rgba(5,9,17,0.14) 64%, rgba(5,9,17,0.78) 100%),
         linear-gradient(90deg, rgba(5,9,17,0.42) 0%, transparent 18%, transparent 82%, rgba(5,9,17,0.42) 100%);
     }
+
+    /* ===== Fundos que mudam com o tempo: estrelas (noite), nuvens (dia), névoa de horizonte ===== */
+    .scenery-stars {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+      background-repeat: no-repeat;
+      background-image:
+        radial-gradient(1.4px 1.4px at 8% 14%, #ffffff, transparent 60%),
+        radial-gradient(1.2px 1.2px at 17% 8%, #e8f0ff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 24% 20%, #ffffff, transparent 60%),
+        radial-gradient(1px 1px at 31% 11%, #ffffff, transparent 60%),
+        radial-gradient(1.6px 1.6px at 39% 6%, #ffffff, transparent 60%),
+        radial-gradient(1.1px 1.1px at 46% 17%, #dbe7ff, transparent 60%),
+        radial-gradient(1.4px 1.4px at 54% 9%, #ffffff, transparent 60%),
+        radial-gradient(1px 1px at 61% 19%, #ffffff, transparent 60%),
+        radial-gradient(1.6px 1.6px at 68% 7%, #ffffff, transparent 60%),
+        radial-gradient(1.2px 1.2px at 75% 14%, #eaf1ff, transparent 60%),
+        radial-gradient(1.4px 1.4px at 83% 5%, #ffffff, transparent 60%),
+        radial-gradient(1px 1px at 90% 16%, #ffffff, transparent 60%),
+        radial-gradient(1.3px 1.3px at 13% 26%, #ffffff, transparent 60%),
+        radial-gradient(1px 1px at 36% 28%, #ffffff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 58% 25%, #ffffff, transparent 60%),
+        radial-gradient(1.1px 1.1px at 79% 27%, #ffffff, transparent 60%),
+        radial-gradient(1.2px 1.2px at 95% 24%, #ffffff, transparent 60%),
+        radial-gradient(1px 1px at 4% 22%, #ffffff, transparent 60%);
+      animation: starsCycle var(--sky-dur, 112s) ease-in-out infinite;
+    }
+    @keyframes starsCycle {
+      0%, 66% { opacity: 0; }
+      74% { opacity: 0.5; }
+      80% { opacity: 0.92; }
+      86% { opacity: 0.6; }
+      91% { opacity: 0.9; }
+      96% { opacity: 0.3; }
+      100% { opacity: 0; }
+    }
+    .scenery-clouds {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; overflow: hidden;
+      animation: cloudsDay var(--sky-dur, 112s) ease-in-out infinite;
+    }
+    @keyframes cloudsDay {
+      0% { opacity: 0; } 6% { opacity: 0.8; } 30% { opacity: 0.85; }
+      42% { opacity: 0.32; } 50%, 90% { opacity: 0; } 97%, 100% { opacity: 0.5; }
+    }
+    .cloud {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.16) 48%, transparent 72%);
+      filter: blur(3px); will-change: transform;
+    }
+    .cloud.c1 { top: 15%; width: 140px; height: 42px; animation: cloudDrift 96s linear infinite; }
+    .cloud.c2 { top: 9%;  width: 100px; height: 32px; animation: cloudDrift 128s linear infinite; animation-delay: -40s; opacity: 0.85; }
+    .cloud.c3 { top: 22%; width: 180px; height: 52px; animation: cloudDrift 150s linear infinite; animation-delay: -90s; opacity: 0.7; }
+    @keyframes cloudDrift { from { transform: translateX(-32vw); } to { transform: translateX(132vw); } }
+    .scenery-mist {
+      position: absolute; left: -10%; right: -10%; bottom: 23%; height: 17%;
+      z-index: 2; pointer-events: none;
+      background: linear-gradient(180deg, transparent 0%, rgba(188,204,230,0.10) 60%, rgba(188,204,230,0.16) 100%);
+      filter: blur(7px); opacity: 0.5;
+      animation: mistDrift 70s ease-in-out infinite alternate;
+    }
+    @keyframes mistDrift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+
+    /* ===== Paisagens que trocam com a passagem do tempo (montanha->praia->deserto->cidade) ===== */
+    .biomes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .biome {
+      position: absolute; top: 0; left: 0; right: 0; height: 72%;
+      opacity: 0; will-change: opacity;
+      background-repeat: no-repeat, no-repeat;
+      background-position: center bottom, center top;
+      background-size: 100% 56%, cover;
+    }
+    .biome::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13%;
+      background: linear-gradient(180deg, transparent 0%, rgba(6,10,18,0.4) 55%, rgba(6,10,18,0.8) 100%);
+    }
+    .biome-mtn {
+      background-image:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='340' viewBox='0 0 1200 340' preserveAspectRatio='none'><path d='M0 340 L0 150 L150 80 L300 160 L470 55 L650 150 L820 75 L1000 155 L1200 95 L1200 340 Z' fill='%23324a6b'/><path d='M470 55 L432 112 L508 112 Z' fill='%23dce7f5'/><path d='M820 75 L790 120 L850 120 Z' fill='%23cddcf0'/><path d='M0 340 L0 235 L200 150 L400 230 L600 140 L780 220 L960 150 L1150 225 L1200 200 L1200 340 Z' fill='%231c2a46'/></svg>"),
+        linear-gradient(180deg,#1b2b47 0%,#294066 44%,#375684 62%,#2a4064 74%);
+      animation: biomeMtn var(--sky-dur,112s) ease-in-out infinite;
+    }
+    .biome-beach {
+      background-image:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='340' viewBox='0 0 1200 340' preserveAspectRatio='none'><ellipse cx='250' cy='205' rx='155' ry='20' fill='%230e3246'/><ellipse cx='780' cy='214' rx='104' ry='15' fill='%230b2c3e'/><g fill='%23eef7fb' opacity='0.9'><path d='M560 150 L560 198 L602 198 Z'/><rect x='556' y='196' width='48' height='6' rx='2'/><rect x='576' y='150' width='3' height='48'/></g><g fill='%23ffffff' opacity='0.12'><rect x='0' y='238' width='1200' height='3'/><rect x='0' y='278' width='1200' height='2'/><rect x='0' y='308' width='1200' height='2'/></g><g fill='%23072029'><rect x='1030' y='214' width='9' height='126'/><path d='M1034 214 Q982 198 954 224 Q1000 214 1034 238 Z'/><path d='M1034 214 Q1086 198 1114 224 Q1068 214 1034 238 Z'/><path d='M1034 216 Q1004 176 966 166 Q1010 194 1034 242 Z'/><path d='M1034 216 Q1064 176 1102 166 Q1058 194 1034 242 Z'/></g></svg>"),
+        linear-gradient(180deg,#20527a 0%,#4a8fb8 26%,#86cde4 43%,#a3dbed 46%,#3693b8 49%,#2e8aad 70%,#237795 86%,#145674 100%);
+      animation: biomeBeach var(--sky-dur,112s) ease-in-out infinite;
+    }
+    .biome-desert {
+      background-image:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='340' viewBox='0 0 1200 340' preserveAspectRatio='none'><rect x='150' y='120' width='150' height='120' rx='4' fill='%236f3824'/><path d='M0 340 L0 210 C220 175 430 235 650 205 C870 175 1050 225 1200 198 L1200 340 Z' fill='%238a4a30'/><path d='M0 340 L0 265 C240 235 480 285 720 265 C930 248 1080 285 1200 268 L1200 340 Z' fill='%235c2c1c'/><g fill='%233c1e13'><path d='M992 270 L992 215 Q992 203 1004 203 Q1016 203 1016 215 L1016 270 Z'/><path d='M1004 240 Q982 240 982 220 L982 234 Q982 250 1004 250 Z'/><path d='M1004 234 Q1026 234 1026 216 L1026 230 Q1026 246 1004 246 Z'/></g></svg>"),
+        linear-gradient(180deg,#2c2747 0%,#573a55 32%,#8f4a46 52%,#bf7146 66%,#d98f52 74%);
+      animation: biomeDesert var(--sky-dur,112s) ease-in-out infinite;
+    }
+    .biome-city {
+      background-image:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='340' viewBox='0 0 1200 340' preserveAspectRatio='none'><g fill='%230a1230'><rect x='20' y='190' width='84' height='150'/><rect x='116' y='130' width='66' height='210'/><rect x='196' y='215' width='56' height='125'/><rect x='264' y='160' width='72' height='180'/><rect x='348' y='105' width='60' height='235'/><rect x='420' y='200' width='62' height='140'/><rect x='494' y='150' width='78' height='190'/><rect x='584' y='115' width='64' height='225'/><rect x='660' y='210' width='58' height='130'/><rect x='730' y='145' width='74' height='195'/><rect x='816' y='185' width='62' height='155'/><rect x='890' y='125' width='68' height='215'/><rect x='970' y='205' width='60' height='135'/><rect x='1042' y='160' width='76' height='180'/><rect x='1130' y='200' width='58' height='140'/></g><g fill='%23ffd271'><rect x='38' y='210' width='7' height='9'/><rect x='60' y='240' width='7' height='9'/><rect x='132' y='160' width='7' height='10'/><rect x='154' y='200' width='7' height='10'/><rect x='364' y='135' width='7' height='10'/><rect x='386' y='185' width='7' height='10'/><rect x='600' y='145' width='7' height='10'/><rect x='622' y='195' width='7' height='10'/><rect x='746' y='175' width='7' height='10'/><rect x='906' y='155' width='7' height='10'/><rect x='1058' y='190' width='7' height='10'/></g></svg>"),
+        linear-gradient(180deg,#070e20 0%,#0e1830 52%,#182544 74%);
+      animation: biomeCity var(--sky-dur,112s) ease-in-out infinite;
+    }
+    @keyframes biomeMtn { 0% { opacity: 1; } 20% { opacity: 1; } 28% { opacity: 0; } 92% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes biomeBeach { 0%, 20% { opacity: 0; } 28% { opacity: 1; } 44% { opacity: 1; } 52% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes biomeDesert { 0%, 44% { opacity: 0; } 52% { opacity: 1; } 66% { opacity: 1; } 74% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes biomeCity { 0%, 66% { opacity: 0; } 74% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
     .asphalt-stripes {
       position: absolute; bottom: 24%; left: 0; width: 200%; height: 3px;
       background: repeating-linear-gradient(90deg, rgba(241,245,249,0.34) 0 42px, transparent 42px 98px);
@@ -393,7 +533,7 @@
     .car-body-anim { position: relative; width: 100%; animation: carBounce var(--bounce-dur) ease-in-out infinite alternate; }
     @keyframes carBounce { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(0,-2.8px,0); } }
     .car-body-anim img.car-base { display: block; width: 100%; height: auto; }
-    .car-body-anim .car-gray { display: none; }
+    .car-body-anim img.car-gray { display: none !important; }
     .car-body-anim .car-color { position: relative; display: block; width: 100%; height: auto; clip-path: none !important; }
     .paint-frontier { display: none !important; }
     .wheels-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
@@ -423,16 +563,33 @@
     .pending-dot.show { display: block; }
     .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; pointer-events: auto; }
     .kpi-window {
-      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
-      border-radius: 18px; padding: 15px 8px; min-height: 76px;
+      position: relative; overflow: hidden;
+      background: linear-gradient(165deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012));
+      backdrop-filter: blur(18px); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 15px 8px 13px; min-height: 78px;
       display: flex; flex-direction: column; justify-content: center;
-      text-align: center; opacity: 0; transform: translate3d(0,-34px,0);
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 22px rgba(0,0,0,0.28);
+      opacity: 0; transform: translate3d(0,-34px,0);
+    }
+    .kpi-window::before {
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 54%; height: 2.5px; border-radius: 0 0 3px 3px;
+      background: var(--kc, var(--cyan)); opacity: 0.92;
+    }
+    .kpi-window::after {
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 54%; height: 20px; border-radius: 0 0 50% 50%;
+      background: var(--kc, var(--cyan)); opacity: 0.12; filter: blur(7px);
     }
     .kpi-window.is-dropping { animation: kpiDrop 0.62s cubic-bezier(.22,1,.36,1) forwards; }
     .kpi-window.is-settled { opacity: 1; transform: none; }
     @keyframes kpiDrop { 0% { opacity: 0; transform: translate3d(0,-36px,0); } 72% { opacity: 1; transform: translate3d(0,4px,0); } 100% { opacity: 1; transform: none; } }
-    .kpi-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.55px; }
-    .kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 7px; }
+    .kpi-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.15; min-height: 23px; display: flex; align-items: center; justify-content: center; }
+    .kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 6px; white-space: nowrap; }
+    /* Entrada borrada -> nítida dos valores que fazem count-up */
+    .kpi-val, .meta-hero-raised, .meta-hero-pct { transition: filter 0.5s cubic-bezier(.22,1,.36,1), opacity 0.5s ease; }
+    .val-enter { filter: blur(7px); opacity: 0.25; }
 
     /* Calendário regressivo na tela do carro (surge junto com as pessoas) */
     .road-countdown-wrap {
@@ -457,24 +614,36 @@
     .road-cd-title {
       font-size: 9.5px;
       text-transform: uppercase;
-      letter-spacing: 0.85px;
+      letter-spacing: 1.1px;
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
-      margin-bottom: 6px;
+      margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .road-cd-title::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 8px var(--emerald);
+      animation: cdLivePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes cdLivePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
     .road-cd-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      align-items: start;
+      gap: 7px;
+      align-items: stretch;
     }
     .road-cd-unit {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 6px;
       position: relative;
+      padding: 9px 2px 7px;
+      border-radius: 13px;
+      background: linear-gradient(165deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 100%);
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.22);
     }
     .road-cd-num-row {
       display: inline-flex;
@@ -483,34 +652,68 @@
       gap: 2px;
     }
     .road-cd-num {
-      font-family: 'Orbitron', var(--display), monospace;
-      font-size: 24px;
-      font-weight: 700;
-      color: #f8fafc;
+      font-family: "Oxanium", var(--display), monospace;
+      font-size: 28px;
+      font-weight: 800;
       line-height: 1;
+      letter-spacing: 0.4px;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 14px rgba(0, 229, 160, 0.3);
+      background: linear-gradient(180deg, #ffffff 0%, #c6d2e2 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .road-cd-sec {
-      font-family: 'Orbitron', var(--display), monospace;
+      font-family: "Oxanium", var(--mono), monospace;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--emerald);
       line-height: 1;
       margin-top: 1px;
       font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; gap: 2px;
+    }
+    .road-cd-sec::before {
+      content: ""; width: 3px; height: 3px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 5px var(--emerald);
+      animation: cdLivePulse 1s steps(1,end) infinite;
     }
     .road-cd-lbl {
-      font-size: 9px;
+      font-size: 8.5px;
       text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.7px;
+      font-weight: 700;
     }
+
+    /* Card de meta / progresso (cara de dashboard na home) */
+    .meta-hero {
+      margin: 2px auto 0; width: 100%; max-width: 400px;
+      background: linear-gradient(158deg, rgba(14,21,36,0.86), rgba(8,13,24,0.74));
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border); border-radius: 18px;
+      padding: 13px 16px 14px; pointer-events: auto;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 12px 30px rgba(0,0,0,0.34);
+      opacity: 0; transform: translate3d(0,-14px,0);
+      transition: opacity .5s ease, transform .55s cubic-bezier(.22,1.2,.36,1);
+    }
+    .meta-hero.visible { opacity: 1; transform: none; }
+    .meta-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+    .meta-hero-id { display: flex; flex-direction: column; gap: 3px; }
+    .meta-hero-eyebrow { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.1px; color: var(--gold); }
+    .meta-hero-place { font-size: 12px; font-weight: 700; color: var(--text); letter-spacing: 0.2px; }
+    .meta-hero-pct { font-family: var(--display), "Space Grotesk", sans-serif; font-size: 27px; font-weight: 800; color: #f4f7fb; line-height: 0.85; display: flex; align-items: baseline; }
+    .meta-hero-pct small { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+    .meta-hero-track { position: relative; width: 100%; height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10); overflow: hidden; }
+    .meta-hero-fill { position: relative; overflow: hidden; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#0bc094 0%,#13a6c0 55%,#3f93d6 100%); box-shadow: 0 0 10px rgba(0,229,160,0.22); transition: width 1.6s cubic-bezier(.22,1,.36,1); }
+    .meta-hero-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%); transform: translateX(-100%); animation: barSheen 3s ease-in-out 1.3s infinite; }
+    .meta-hero-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 9px; font-family: var(--mono); }
+    .meta-hero-raised { font-size: 14px; font-weight: 800; color: var(--emerald); letter-spacing: 0.2px; }
+    .meta-hero-goal { font-size: 11px; color: var(--muted); font-weight: 600; }
 
     /* Ranking rolável (mostra até 6 colocados e rola para ver o restante) */
     .rank-list-scroll {
       max-height: 368px;
       overflow-y: auto;
+      transition: max-height 0.4s ease;
       padding-right: 4px;
       scrollbar-width: thin;
       scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
@@ -544,6 +747,15 @@
     .cd-num.tick-pop { transform: scale(1.16); color: var(--emerald); }
     .cd-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); }
     .rank-list { position: relative; display: flex; flex-direction: column; gap: 12px; }
+    .race-date-row { display: flex; justify-content: flex-end; min-height: 0; margin: -2px 2px 0; }
+    .race-date-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--cyan); background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.32); border-radius: 999px; padding: 3px 9px;
+      box-shadow: 0 0 14px rgba(56,189,248,0.18); transition: opacity 0.4s ease, color 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+    }
+    .race-date-pill.race-done { color: var(--emerald); background: rgba(0,229,160,0.12); border-color: rgba(0,229,160,0.32); box-shadow: 0 0 14px rgba(0,229,160,0.18); }
     .rank-row {
       display: flex; align-items: center; gap: 12px; padding: 7px 6px; border-radius: 16px;
       transition: transform 1.15s cubic-bezier(.22,1,.36,1), background 0.55s ease, box-shadow 0.55s ease;
@@ -557,12 +769,18 @@
       background: rgba(251,113,133,0.08);
       z-index: 1;
     }
+    /* Linha que sobe POR CIMA da lista na subida única */
+    .rank-row.climbing {
+      z-index: 6;
+      background: rgba(12,18,30,0.97);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,229,160,0.45), 0 0 22px rgba(0,229,160,0.28);
+    }
     .rank-avatar {
       position: relative; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-family: var(--display); font-weight: 700; font-size: 13px; color: #04120c; opacity: 0; transform: scale(0.5);
+      font-family: var(--display); font-weight: 700; font-size: 13px; color: #04120c; opacity: 1;
       flex-shrink: 0;
     }
-    .rank-row.show-avatar .rank-avatar { animation: avatarPopIn 0.42s cubic-bezier(.22,1,.36,1) forwards; }
+    .rank-row.show-avatar .rank-avatar { opacity: 1; transform: none; animation: none; }
     @keyframes avatarPopIn { to { opacity: 1; transform: scale(1); } }
     .pos-badge {
       position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%;
@@ -570,14 +788,14 @@
       display: flex; align-items: center; justify-content: center;
     }
     .rank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .rank-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-10px); }
-    .rank-row.show-name .rank-meta { animation: nameDropIn 0.4s ease forwards; }
+    .rank-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; opacity: 1; }
+    .rank-row.show-name .rank-meta { opacity: 1; transform: none; animation: none; }
     @keyframes nameDropIn { to { opacity: 1; transform: none; } }
     .rank-delta { font-family: var(--mono); font-size: 10.5px; margin-left: 6px; font-weight: 700; }
     .rank-delta.up { color: var(--emerald); }
     .rank-delta.down { color: var(--rose); }
-    .rank-track { position: relative; width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); opacity: 0; overflow: visible; }
-    .rank-row.show-bar .rank-track { opacity: 1; transition: opacity 0.25s ease; }
+    .rank-track { position: relative; width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); opacity: 1; overflow: visible; }
+    .rank-row.show-bar .rank-track { opacity: 1; }
     .rank-fill {
       position: relative;
       height: 100%;
@@ -653,21 +871,36 @@
     .view-panel.active { display: flex; animation: panelPop 0.3s ease; }
 
     .profile-hero { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: rgba(255,255,255,0.035); }
+    .avatar-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
     .avatar-picker {
-      position: relative; width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0;
+      position: relative; width: 76px; height: 76px; border-radius: 50%;
       border: 2.5px solid rgba(0,229,160,0.65); background: linear-gradient(135deg,#00e5a0,#38bdf8);
       overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .avatar-picker img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .avatar-picker.has-photo img { display: block; }
     .avatar-picker.has-photo .avatar-initials { display: none; }
-    .avatar-initials { font-family: var(--display); font-size: 24px; font-weight: 700; color: #03150e; }
+    .avatar-initials { font-family: var(--display); font-size: 40px; font-weight: 800; color: #03150e; line-height: 1; }
+    .avatar-cam {
+      position: absolute; right: 2px; bottom: 2px; width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(10,18,32,0.92); border: 1.5px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .avatar-remove {
+      position: absolute; right: -5px; top: -5px; width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(251,113,133,0.96); border: 1.5px solid #0b1220; color: #fff;
+      font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; display: none; z-index: 3;
+      align-items: center; justify-content: center;
+    }
+    .avatar-remove.show { display: flex; }
+    .avatar-remove:active { transform: scale(0.9); }
     .profile-progress-card, .sub-card, .admin-section {
       background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 18px; padding: 12px;
       display: flex; flex-direction: column; gap: 8px;
     }
     .progress-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(135deg,#00e5a0,#06b6d4); transition: width 1.15s cubic-bezier(.22,1,.36,1); }
+    .progress-fill { position: relative; overflow: hidden; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#0bc094 0%,#13a6c0 55%,#3f93d6 100%); box-shadow: 0 0 8px rgba(0,229,160,0.22); transition: width 1.15s cubic-bezier(.22,1,.36,1); }
+    .progress-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.32) 50%, transparent 100%); transform: translateX(-100%); animation: barSheen 3s ease-in-out 1.3s infinite; }
     .profile-grid-2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 10px; }
     .pw-form { display: flex; flex-direction: column; gap: 7px; }
     .pw-form input { background: rgba(5,9,17,0.75); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px; color: #fff; font-size: 12px; }
@@ -757,6 +990,7 @@
 
     .top-icon-btn.profile-btn { overflow: hidden; padding: 0; }
     .top-icon-btn.profile-btn img.top-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .top-icon-btn.profile-btn .top-avatar-letter { font-family: var(--display); font-size: 17px; font-weight: 800; color: var(--emerald); line-height: 1; }
     .unified-ranking-card {
       background: var(--glass-strong); backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border); border-radius: 26px; padding: 18px 14px;
@@ -770,10 +1004,10 @@
     }
     .overall-progress-head {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
+      flex-direction: column;
+      align-items: flex-start;
       font-size: 12px;
-      gap: 8px;
+      gap: 3px;
     }
     .overall-progress-title {
       font-weight: 800;
@@ -798,12 +1032,26 @@
       overflow: hidden;
     }
     .overall-progress-fill {
+      position: relative;
+      overflow: hidden;
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #00e5a0 0%, #06b6d4 55%, #38bdf8 100%);
-      box-shadow: 0 0 16px rgba(0, 229, 160, 0.45);
+      background: linear-gradient(90deg, #0bc094 0%, #13a6c0 55%, #3f93d6 100%);
+      box-shadow: 0 0 10px rgba(0, 229, 160, 0.26);
       transition: width 1.75s cubic-bezier(.22, 1, .36, 1);
+    }
+    .overall-progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barSheen 3s ease-in-out 1.3s infinite;
+    }
+    @keyframes barSheen {
+      0% { transform: translateX(-100%); }
+      55%, 100% { transform: translateX(220%); }
     }
 
     .ranking-divider {
@@ -811,10 +1059,10 @@
       margin: 2px 0;
     }
     .cd-num {
-      font-family: 'Orbitron', var(--display), monospace !important;
+      font-family: var(--display), "Space Grotesk", monospace !important;
       font-size: 34px !important;
-      letter-spacing: 1px;
-      text-shadow: 0 0 18px rgba(0,229,160,0.28);
+      letter-spacing: 0.4px;
+      text-shadow: none;
     }
     .rank-avatar img.rank-avatar-img {
       width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
@@ -843,9 +1091,6 @@
       opacity: 1 !important;
       transform: translateY(-50%) scale(1.08) !important;
       transition: opacity 0.15s ease;
-    }
-    .rank-row {
-      transition: transform 2.2s cubic-bezier(.22,1,.36,1), background 0.7s ease, box-shadow 0.7s ease !important;
     }
     #confettiCanvas {
       position: absolute;
@@ -1224,66 +1469,66 @@
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      clip-path: polygon(16% 0%, 62% 0%, 59% 46%, 19% 46%);
-      -webkit-clip-path: polygon(16% 0%, 62% 0%, 59% 46%, 19% 46%);
+      clip-path: inset(0 36% 52% 15%);
+      -webkit-clip-path: inset(0 36% 52% 15%);
     }
     .passenger-slot {
       position: absolute;
-      bottom: 52%;
-      width: 11.5%;
+      bottom: 28%;
+      width: 13.5%;
       aspect-ratio: 110 / 186;
       transform-origin: bottom center;
-      transform: translate3d(0, 88%, 0) scale(0.72) rotate(0deg);
+      transform: translate3d(0, 92%, 0) scale(0.68);
       opacity: 0;
-      transition: transform 0.65s cubic-bezier(.22, 1.38, .36, 1), opacity 0.28s ease;
+      transition: transform 0.72s cubic-bezier(.22, 1.3, .36, 1), opacity 0.4s ease;
       will-change: transform, opacity;
     }
     .passenger-slot svg {
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.5));
     }
-    .passenger-slot.p1 { left: 21%; }
+    .passenger-slot.p1 { left: 20%; }
     .passenger-slot.p2 { left: 29.5%; }
-    .passenger-slot.p3 { left: 38%; }
-    .passenger-slot.p4 { left: 46.5%; }
+    .passenger-slot.p3 { left: 39%; }
+    .passenger-slot.p4 { left: 48.5%; }
 
     .car-body-anim.passengers-out .passenger-slot {
       opacity: 1;
       transition-delay: var(--d, 0s);
     }
     .car-body-anim.passengers-out .passenger-slot.p1 {
-      transform: translate3d(-4%, 6%, 0) scale(1) rotate(-16deg);
-      animation: paxBobLeft 1.9s ease-in-out 0.7s infinite alternate;
+      transform: translate3d(0, 0, 0) scale(1) rotate(-6deg);
+      animation: paxBob1 2.1s ease-in-out 0.8s infinite alternate;
     }
     .car-body-anim.passengers-out .passenger-slot.p2 {
-      transform: translate3d(0, 2%, 0) scale(1) rotate(-4deg);
-      animation: paxBobMidA 1.75s ease-in-out 0.8s infinite alternate;
+      transform: translate3d(0, 0, 0) scale(1) rotate(-2deg);
+      animation: paxBob2 1.85s ease-in-out 0.95s infinite alternate;
     }
     .car-body-anim.passengers-out .passenger-slot.p3 {
-      transform: translate3d(0, 2%, 0) scale(1) rotate(4deg);
-      animation: paxBobMidB 1.85s ease-in-out 0.9s infinite alternate;
+      transform: translate3d(0, 0, 0) scale(1) rotate(2deg);
+      animation: paxBob3 1.95s ease-in-out 1.1s infinite alternate;
     }
     .car-body-anim.passengers-out .passenger-slot.p4 {
-      transform: translate3d(4%, 6%, 0) scale(1) rotate(16deg);
-      animation: paxBobRight 1.8s ease-in-out 1.0s infinite alternate;
+      transform: translate3d(0, 0, 0) scale(1) rotate(6deg);
+      animation: paxBob4 1.9s ease-in-out 1.25s infinite alternate;
     }
-    @keyframes paxBobLeft {
-      from { transform: translate3d(-4%, 6%, 0) scale(1) rotate(-16deg); }
-      to   { transform: translate3d(-5%, 2%, 0) scale(1) rotate(-18deg); }
+    @keyframes paxBob1 {
+      from { transform: translate3d(0, 0, 0) scale(1) rotate(-6deg); }
+      to   { transform: translate3d(0, -5%, 0) scale(1) rotate(-7deg); }
     }
-    @keyframes paxBobMidA {
-      from { transform: translate3d(0, 2%, 0) scale(1) rotate(-4deg); }
-      to   { transform: translate3d(0, -1.5%, 0) scale(1) rotate(-2deg); }
+    @keyframes paxBob2 {
+      from { transform: translate3d(0, 0, 0) scale(1) rotate(-2deg); }
+      to   { transform: translate3d(0, -6%, 0) scale(1) rotate(-1deg); }
     }
-    @keyframes paxBobMidB {
-      from { transform: translate3d(0, 2%, 0) scale(1) rotate(4deg); }
-      to   { transform: translate3d(0, -1.5%, 0) scale(1) rotate(2deg); }
+    @keyframes paxBob3 {
+      from { transform: translate3d(0, 0, 0) scale(1) rotate(2deg); }
+      to   { transform: translate3d(0, -6%, 0) scale(1) rotate(1deg); }
     }
-    @keyframes paxBobRight {
-      from { transform: translate3d(4%, 6%, 0) scale(1) rotate(16deg); }
-      to   { transform: translate3d(5%, 2%, 0) scale(1) rotate(18deg); }
+    @keyframes paxBob4 {
+      from { transform: translate3d(0, 0, 0) scale(1) rotate(6deg); }
+      to   { transform: translate3d(0, -5%, 0) scale(1) rotate(7deg); }
     }
 
   </style>
@@ -1291,6 +1536,8 @@
 <body>
   <main class="app-stage" id="appStage">
     <canvas id="confettiCanvas"></canvas>
+    <!-- Pull-to-refresh (mobile): arrastar pra baixo no topo atualiza a página -->
+    <div class="ptr-indicator" id="ptrIndicator"><span class="ptr-icon">↻</span></div>
     <!-- SPLASH -->
     <section class="splash-screen" id="splashScreen">
       <div class="flight-canvas">
@@ -1334,7 +1581,20 @@
         <div class="road-tile"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
         <div class="road-tile mirrored"><img src="estrada-loop.jpg" alt="" aria-hidden="true" /></div>
       </div>
+      <div class="biomes" aria-hidden="true">
+        <div class="biome biome-mtn"></div>
+        <div class="biome biome-beach"></div>
+        <div class="biome biome-desert"></div>
+        <div class="biome biome-city"></div>
+      </div>
       <div class="sky-cycle"></div>
+      <div class="scenery-stars" aria-hidden="true"></div>
+      <div class="scenery-clouds" aria-hidden="true">
+        <span class="cloud c1"></span>
+        <span class="cloud c2"></span>
+        <span class="cloud c3"></span>
+      </div>
+      <div class="scenery-mist" aria-hidden="true"></div>
       <div class="sky-celestial">
         <div class="sun-orb"></div>
         <div class="moon-orb" aria-hidden="true"></div>
@@ -1512,9 +1772,9 @@
           </div>
         </div>
         <section class="kpi-grid-3">
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--emerald);">Valor Geral</div><div class="kpi-val" id="kpiAcumulado">R$ 0,00</div></div>
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--cyan);">Valor por Pessoa</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
-          <div class="kpi-window"><div class="kpi-lbl" style="color:var(--amber);">Valor por Mês</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
+          <div class="kpi-window" style="--kc:var(--emerald);"><div class="kpi-lbl" style="color:var(--emerald);">Valor Geral</div><div class="kpi-val" id="kpiAcumulado">R$ 0,00</div></div>
+          <div class="kpi-window" style="--kc:var(--cyan);"><div class="kpi-lbl" style="color:var(--cyan);">Valor por Pessoa</div><div class="kpi-val" id="kpiPessoal">R$ 2.333,33</div></div>
+          <div class="kpi-window" style="--kc:var(--amber);"><div class="kpi-lbl" style="color:var(--amber);">Valor por Mês</div><div class="kpi-val" id="kpiMensal">R$ 135,73</div></div>
         </section>
         <div class="road-countdown-wrap" id="roadCountdownWrap">
           <div class="road-cd-title">Contagem Regressiva</div>
@@ -1538,6 +1798,20 @@
               </div>
               <div class="road-cd-lbl">Min</div>
             </div>
+          </div>
+        </div>
+        <div class="meta-hero" id="metaHero">
+          <div class="meta-hero-top">
+            <div class="meta-hero-id">
+              <span class="meta-hero-eyebrow">Meta da Viagem</span>
+              <span class="meta-hero-place">Chegada prevista · 15 Nov 2027</span>
+            </div>
+            <div class="meta-hero-pct"><span id="metaHeroPct">0</span><small>%</small></div>
+          </div>
+          <div class="meta-hero-track"><div class="meta-hero-fill" id="metaHeroFill"></div></div>
+          <div class="meta-hero-foot">
+            <span class="meta-hero-raised" id="metaHeroRaised">R$ 0,00</span>
+            <span class="meta-hero-goal" id="metaHeroGoal">de R$ 9.333,32</span>
           </div>
         </div>
       </header>
@@ -1568,6 +1842,7 @@
             </div>
             <span class="db-status-pill" id="rankDbStatus" style="display:none;"></span>
           </div>
+          <div class="race-date-row"><span class="race-date-pill" id="raceDatePill" style="display:none;"></span></div>
           <div class="rank-list rank-list-scroll" id="rankList"></div>
           <div class="rank-scroll-hint" id="rankScrollHint" style="display:none;">Role para ver mais participantes ↓</div>
         </div>
@@ -1601,11 +1876,17 @@
         <!-- PERFIL (MENU EMPILHADO ESTILO PIX) -->
         <div class="view-panel active" id="panelProfile">
           <div class="profile-hero">
-            <label class="avatar-picker" id="avatarPicker">
-              <span class="avatar-initials" id="avatarInitials">JP</span>
-              <img id="avatarImg" alt="Foto" />
-              <input type="file" id="avatarInput" accept="image/*" hidden />
-            </label>
+            <div class="avatar-wrap">
+              <label class="avatar-picker" id="avatarPicker">
+                <span class="avatar-initials" id="avatarInitials">J</span>
+                <img id="avatarImg" alt="Foto" />
+                <span class="avatar-cam" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+                </span>
+                <input type="file" id="avatarInput" accept="image/*" hidden />
+              </label>
+              <button type="button" class="avatar-remove" id="avatarRemoveBtn" title="Remover foto" aria-label="Remover foto">✕</button>
+            </div>
             <div style="flex:1;">
               <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Nome</div>
               <div id="userFullName" style="font-weight:700;font-size:15px;">João Pedro</div>
@@ -1616,6 +1897,17 @@
           </div>
 
           <div class="menu-stack">
+            <button type="button" class="menu-tile-btn" id="openCommPaymentBtn">
+              <span class="menu-tile-left">
+                <span>🧾</span>
+                <span>
+                  <div>Comunicar pagamento</div>
+                  <div class="menu-tile-sub">Enviar comprovante para análise</div>
+                </span>
+              </span>
+              <span style="color:var(--emerald);">›</span>
+            </button>
+
             <button type="button" class="menu-tile-btn" id="openChangePassSubBtn">
               <span class="menu-tile-left">
                 <span>🔒</span>
@@ -1946,6 +2238,44 @@
     const formatBRL = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const parseBRL = s => { const n = parseFloat(String(s || '').replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
 
+    /* Animação de contagem (0 -> valor) para os números do dashboard */
+    function animateCountUp(el, target, fmt, dur) {
+      if (!el) return;
+      dur = dur || 900;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - t, 3); // easeOutCubic
+        el.textContent = fmt(target * e);
+        if (t < 1) requestAnimationFrame(tick); else el.textContent = fmt(target);
+      }
+      requestAnimationFrame(tick);
+    }
+    /* Entrada: a caixa surge borrada/esmaecida; ao estabilizar, a contagem corre do 0 */
+    function countUpWithEntrance(el, target, fmt, dur, settle) {
+      if (!el) return;
+      settle = settle == null ? 160 : settle;
+      el.textContent = fmt(0);
+      el.classList.add('val-enter');
+      void el.offsetWidth;
+      setTimeout(() => {
+        el.classList.remove('val-enter'); // desfoca -> nítido (transição CSS)
+        animateCountUp(el, target, fmt, dur);
+      }, settle);
+    }
+    function playKpiCountUps() {
+      ['kpiAcumulado', 'kpiPessoal', 'kpiMensal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) countUpWithEntrance(el, parseBRL(el.textContent), formatBRL, 820);
+      });
+    }
+    function playMetaCountUps() {
+      const r = document.getElementById('metaHeroRaised');
+      if (r) countUpWithEntrance(r, parseBRL(r.textContent), formatBRL, 1100);
+      const p = document.getElementById('metaHeroPct');
+      if (p) countUpWithEntrance(p, parseInt(p.textContent) || 0, v => String(Math.round(v)), 1100);
+    }
+
 
 
     const DEFAULT_SB_CFG = {
@@ -2031,6 +2361,14 @@
       document.getElementById('kpiAcumulado').textContent = formatBRL(total);
       document.getElementById('kpiPessoal').textContent = formatBRL(personalGoal);
       document.getElementById('appStage').style.setProperty('--pct', groupPct + '%');
+      const mhFill = document.getElementById('metaHeroFill');
+      const mhPct = document.getElementById('metaHeroPct');
+      const mhRaised = document.getElementById('metaHeroRaised');
+      const mhGoal = document.getElementById('metaHeroGoal');
+      if (mhFill) mhFill.style.width = groupPct + '%';
+      if (mhPct) mhPct.textContent = groupPct;
+      if (mhRaised) mhRaised.textContent = formatBRL(total);
+      if (mhGoal) mhGoal.textContent = 'de ' + formatBRL(groupGoal);
       const goalTxt = document.getElementById('goalSummaryText');
       if (goalTxt) {
         goalTxt.textContent = `Meta total: ${formatBRL(groupGoal)} • Por pessoa (${dbState.members.length}): ${formatBRL(personalGoal)}`;
@@ -2049,8 +2387,11 @@
         if (!btn) return;
         const dot = document.getElementById(dotId);
         const isDotShow = dot && dot.classList.contains('show');
+        const letter = u ? (u.nome || u.iniciais || '').trim().charAt(0).toUpperCase() : '';
         if (u && u.foto) {
           btn.innerHTML = `<img class="top-avatar-img" src="${u.foto}" alt="Perfil" /><span class="pending-dot${isDotShow ? ' show' : ''}" id="${dotId}"></span>`;
+        } else if (letter) {
+          btn.innerHTML = `<span class="top-avatar-letter">${letter}</span><span class="pending-dot${isDotShow ? ' show' : ''}" id="${dotId}"></span>`;
         } else {
           btn.innerHTML = `${defaultSvg}<span class="pending-dot${isDotShow ? ' show' : ''}" id="${dotId}"></span>`;
         }
@@ -2187,6 +2528,14 @@
       saveState();
       renderAdmin();
       renderProfile();
+      // Lembra SEMPRE quem recebeu, para animar o elevador quando o Ranking
+      // aparecer (ao fechar o painel OU ao abrir a aba Ranking depois).
+      pendingClimbId = memberId;
+      // Se o usuário já está olhando o Ranking (sem painel por cima), sobe na hora.
+      if (activeTab === 'ranking' && !isOverlayOpen()) {
+        pendingClimbId = null;
+        climbMember(memberId);
+      }
     }
 
     /* ================= MOTOR BACKEND DE LEITURA DE COMPROVANTE ================= */
@@ -2367,6 +2716,8 @@
       document.getElementById('rankingScreen').classList.add('active');
       dockMenu.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       if (tab === 'inicio') playRoadArrival();
+      // Sempre que abrir o Ranking: replay completo do histórico (do zero até agora),
+      // com cada ultrapassagem em estilo elevador.
       if (tab === 'ranking') playRankingEntry();
     }
 
@@ -2472,27 +2823,45 @@
       car.classList.remove('is-entering', 'is-settled');
       if (carBody) carBody.classList.remove('passengers-out');
       kpis.forEach((k, idx) => { k.classList.remove('is-dropping', 'is-settled'); k.style.animationDelay = `${0.05 + idx * 0.13}s`; });
-      void car.offsetWidth;
       const cdWrap = document.getElementById('roadCountdownWrap');
+      const metaHero = document.getElementById('metaHero');
+      const mhFill = document.getElementById('metaHeroFill');
+      const pctEl = document.getElementById('metaHeroPct');
+      const brlIds = ['kpiAcumulado', 'kpiPessoal', 'kpiMensal', 'metaHeroRaised'];
+      // Captura os valores-alvo ANTES de zerar
+      const targets = {};
+      brlIds.forEach(id => { const el = document.getElementById(id); targets[id] = el ? parseBRL(el.textContent) : 0; });
+      targets.metaHeroPct = pctEl ? (parseInt(pctEl.textContent) || 0) : 0;
+      const barPct = (getComputedStyle(appStage).getPropertyValue('--pct') || '0%').trim();
+      // Zera + borra tudo para nenhum valor aparecer antes da animação
+      brlIds.forEach(id => { const el = document.getElementById(id); if (el) { el.classList.add('val-enter'); el.textContent = formatBRL(0); } });
+      if (pctEl) { pctEl.classList.add('val-enter'); pctEl.textContent = '0'; }
+      if (mhFill) { mhFill.style.transition = 'none'; mhFill.style.width = '0%'; }
       if (cdWrap) cdWrap.classList.remove('visible');
+      if (metaHero) metaHero.classList.remove('visible');
+      void car.offsetWidth;
       roadTimers.push(setTimeout(() => {
         scr.classList.add('car-visible');
         car.classList.add('is-entering');
         kpis.forEach(k => k.classList.add('is-dropping'));
       }, 280));
       roadTimers.push(setTimeout(() => {
+        // Tudo surge junto: carro assenta, KPIs, relógio, meta e barra — e a contagem dispara
         car.classList.remove('is-entering'); car.classList.add('is-settled');
         kpis.forEach(k => { k.classList.remove('is-dropping'); k.classList.add('is-settled'); });
-      }, 2050));
-      roadTimers.push(setTimeout(() => {
         if (carBody) carBody.classList.add('passengers-out');
         if (cdWrap) cdWrap.classList.add('visible');
+        if (metaHero) metaHero.classList.add('visible');
+        if (mhFill) { mhFill.style.transition = ''; void mhFill.offsetWidth; mhFill.style.width = barPct; }
+        brlIds.forEach(id => countUpWithEntrance(document.getElementById(id), targets[id], formatBRL, id === 'metaHeroRaised' ? 1100 : 820));
+        countUpWithEntrance(pctEl, targets.metaHeroPct, v => String(Math.round(v)), 1100);
         startRoadCountdown();
-      }, 2750));
+      }, 2050));
     }
 
     /* ================= 3. RANKING (CONTADOR ANIMADO + FAÍSCA + SUBIR/DESCER POSIÇÃO) ================= */
     let rankTimers = [];
+    let pendingClimbId = null;
     function animateCounter(el, target, delay) {
       el.textContent = '00';
       const t = setTimeout(() => {
@@ -2538,14 +2907,65 @@
       return m.iniciais;
     }
 
+    /* Converte "31/12, 20:53" numa chave ordenável (temporada começa no 2º semestre) */
+    function parseHistTs(str) {
+      const mch = (str || '').match(/(\d{1,2})\/(\d{1,2})(?:[, ]+(\d{1,2}):(\d{1,2}))?/);
+      if (!mch) return 0;
+      const d = +mch[1], mo = +mch[2], hh = +(mch[3] || 0), mi = +(mch[4] || 0);
+      const moAdj = mo <= 6 ? mo + 12 : mo;
+      return moAdj * 1e6 + d * 1e4 + hh * 100 + mi;
+    }
+
+    /* Monta um snapshot do ranking a partir de um mapa id->valor pago */
+    function rankSnapFrom(pMap) {
+      return (dbState.members || [])
+        .map(m => {
+          const raw = (pMap && pMap[m.id] != null) ? pMap[m.id] : m.pagoNum;
+          const pago = Math.max(0, Number(Number(raw || 0).toFixed(2)));
+          return { id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pagoNum: pago, pct: calcPct(pago) };
+        })
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+    }
+
+    /* Deriva as 2 últimas mudanças do ranking a partir do histórico real (Supabase),
+       pra animação de subida funcionar em qualquer aparelho, sem depender do localStorage. */
+    function deriveRecentRankMoves() {
+      const events = [];
+      (dbState.members || []).forEach(m => {
+        (m.historico || []).forEach(h => {
+          const v = Number(h.valorNum) || 0;
+          if (v <= 0) return;
+          events.push({ id: m.id, v, k: parseHistTs(h.data) });
+        });
+      });
+      if (!events.length) return [];
+      events.sort((a, b) => a.k - b.k);      // mais antigo -> mais novo
+      const recent = events.slice(-2);        // as 2 últimas mudanças do ranking
+
+      // Retrocede a partir do estado atual montando o before/after de cada mudança.
+      const moves = [];
+      let afterMap = {};
+      (dbState.members || []).forEach(m => { afterMap[m.id] = Number(m.pagoNum) || 0; });
+      for (let i = recent.length - 1; i >= 0; i--) {
+        const ev = recent[i];
+        const beforeMap = { ...afterMap };
+        beforeMap[ev.id] = Math.max(0, Number(((afterMap[ev.id] || 0) - ev.v).toFixed(2)));
+        moves.unshift({ before: rankSnapFrom(beforeMap), after: rankSnapFrom(afterMap), climberId: ev.id });
+        afterMap = beforeMap;
+      }
+      return moves;
+    }
+
     function applyRankMoveStep(rankList, move, onDone) {
       const prevIdx = Object.fromEntries(move.before.map((m, i) => [m.id, i]));
+      const prevPct = Object.fromEntries(move.before.map(m => [m.id, m.pct]));
       const firstRects = {};
       rankList.querySelectorAll('.rank-row').forEach(el => { firstRects[el.dataset.id] = el.getBoundingClientRect().top; });
 
       rankList.innerHTML = move.after.map((m, i) => {
         const d = (prevIdx[m.id] ?? i) - i;
-        return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}">
+        const startPct = (prevPct[m.id] != null ? prevPct[m.id] : m.pct);
+        return `<div class="rank-row show-avatar show-bar show-name ${d > 0 ? 'is-overtaking' : d < 0 ? 'is-dropping' : ''}" data-id="${m.id}" data-afterpct="${m.pct}">
           <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
@@ -2553,7 +2973,7 @@
               <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
             </div>
             <div class="rank-track">
-              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${m.pct}%;">
+              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${startPct}%;">
                 <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
               </div>
             </div>
@@ -2562,6 +2982,19 @@
       }).join('');
 
       rankList.querySelectorAll('.rank-row').forEach(el => {
+        const fill = el.querySelector('.rank-fill');
+        const afterPct = el.dataset.afterpct;
+        // a barrinha vai carregando durante a subida
+        if (fill && afterPct != null) {
+          const spark = el.querySelector('.rank-spark');
+          void fill.offsetWidth;
+          requestAnimationFrame(() => {
+            if (spark) spark.classList.add('travelling');
+            fill.style.transition = 'width 2.1s cubic-bezier(.22,1,.36,1)';
+            fill.style.width = afterPct + '%';
+            setTimeout(() => { if (spark) spark.classList.remove('travelling'); }, 2050);
+          });
+        }
         const prevTop = firstRects[el.dataset.id];
         if (prevTop === undefined) return;
         const deltaY = prevTop - el.getBoundingClientRect().top;
@@ -2575,11 +3008,11 @@
         }
         if (el.classList.contains('is-overtaking')) {
           const sp = el.querySelector('.rank-spark');
-          setTimeout(() => spawnSparks(sp, '#00e5a0'), 750);
+          setTimeout(() => spawnSparks(sp, '#00e5a0'), 1600);
         }
       });
 
-      if (onDone) rankTimers.push(setTimeout(onDone, 2550));
+      if (onDone) rankTimers.push(setTimeout(onDone, 2650));
     }
 
     
@@ -2666,94 +3099,447 @@
       });
     }
 
-    function playRankingEntry() {
-      rankTimers.forEach(clearTimeout);
-      rankTimers = [];
+    /* ============ CORRIDA DE BARRAS (bar chart race) ============ */
+    function memberSortByMap(valMap) {
+      return [...(dbState.members || [])].sort((a, b) => (valMap[b.id] || 0) - (valMap[a.id] || 0));
+    }
 
-      const scrollHint = document.getElementById('rankScrollHint');
-      if (scrollHint) scrollHint.style.display = (dbState.members || []).length > 6 ? 'block' : 'none';
-
-      const overallTotal = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
-      const overallGoal = getTotalGoal();
-      const overallPct = Math.min(100, Math.round((overallTotal / Math.max(1, overallGoal)) * 100));
-      const ovVal = document.getElementById('overallProgressVal');
-      const ovFill = document.getElementById('overallProgressFill');
-      if (ovVal) ovVal.textContent = `${formatBRL(overallTotal)} / ${formatBRL(overallGoal)} (${overallPct}%)`;
-      if (ovFill) {
-        ovFill.style.transition = 'none';
-        ovFill.style.width = '0%';
-        void ovFill.offsetWidth;
-        rankTimers.push(setTimeout(() => {
-          ovFill.style.transition = 'width 1.75s cubic-bezier(.22, 1, .36, 1)';
-          ovFill.style.width = overallPct + '%';
-        }, 120));
-      }
-
-      renderMonthlyPollChart();
-
-      let moves = [];
-      try { moves = JSON.parse(localStorage.getItem(RANK_HISTORY_KEY) || '[]'); } catch (e) {}
-      if (!moves.length) {
-        const legacy = JSON.parse(localStorage.getItem(RANK_MOVE_KEY) || 'null');
-        if (legacy && legacy.before && legacy.after) moves = [legacy];
-      }
-
-      const currentSorted = [...dbState.members]
-        .map(m => ({ ...m, pct: calcPct(m.pagoNum) }))
-        .sort((a, b) => b.pagoNum - a.pagoNum);
-      const initialList = moves.length ? moves[0].before : currentSorted;
-
-      const rankList = document.getElementById('rankList');
-      rankList.innerHTML = initialList.map((m, i) => `
-        <div class="rank-row" data-id="${m.id}" data-pct="${m.pct}">
+    function rankRowHtml(m, i, valueNum) {
+      const pct = calcPct(valueNum);
+      return `<div class="rank-row show-avatar show-bar show-name" data-id="${m.id}">
           <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
           <div class="rank-body">
             <div class="rank-meta">
               <span>${(m.nome || '').split(' ')[0]}</span>
-              <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
+              <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(valueNum)} • ${pct}%</span>
             </div>
             <div class="rank-track">
-              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:0%;">
+              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:${pct}%;">
                 <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
               </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+    }
 
-      const rows = [...rankList.querySelectorAll('.rank-row')];
-      rows.forEach((r, i) => rankTimers.push(setTimeout(() => r.classList.add('show-avatar'), 80 + i * 110)));
+    // Assinatura do conjunto de linhas (muda só quando entram/saem membros ou trocam foto).
+    let rankRowsSig = '';
+    function rankRowsSignature() {
+      return (dbState.members || []).map(m => m.id + ':' + (m.foto ? 1 : 0)).join('|');
+    }
+    // Monta as linhas do ranking UMA ÚNICA VEZ e reaproveita depois (não recria as fotos → sem piscada).
+    function ensureRankRows(rankList) {
+      const sig = rankRowsSignature();
+      const existing = rankList.querySelectorAll('.rank-row');
+      if (existing.length && existing.length === (dbState.members || []).length && sig === rankRowsSig) return false;
+      const map = currentValMap();
+      const sorted = memberSortByMap(map);
+      rankList.innerHTML = sorted.map((m, i) => rankRowHtml(m, i, map[m.id] || 0)).join('');
+      rankRowsSig = sig;
+      return true;
+    }
 
-      const barsStart = 120;
-      rows.forEach((r) => {
-        r.classList.add('show-avatar', 'show-bar', 'show-name');
-        const fill = r.querySelector('.rank-fill');
-        const spark = r.querySelector('.rank-spark');
-        const color = spark.style.getPropertyValue('--spark-color') || '#00e5a0';
-        fill.style.transition = 'none';
-        fill.style.width = '0%';
-        void fill.offsetWidth;
-        rankTimers.push(setTimeout(() => {
-          spark.classList.add('travelling');
-          fill.style.transition = 'width 1.75s cubic-bezier(.22, 1, .36, 1)';
-          fill.style.width = r.dataset.pct + '%';
-          setTimeout(() => {
-            spark.classList.remove('travelling');
-            spawnSparks(spark, color);
-          }, 1650);
-        }, barsStart));
+    // Prepara a lista para a corrida: reaproveita as linhas, reordena e reseta as barras no valor-base.
+    function buildRankList(rankList, valMap) {
+      ensureRankRows(rankList);
+      const byId = {};
+      rankList.querySelectorAll('.rank-row').forEach(el => { byId[el.dataset.id] = el; });
+      const sorted = memberSortByMap(valMap);
+      sorted.forEach((m, i) => {
+        const el = byId[m.id];
+        if (!el) return;
+        rankList.appendChild(el);
+        el.style.transition = 'none';
+        el.style.transform = '';
+        el.classList.remove('climbing', 'is-overtaking', 'is-dropping');
+        const badge = el.querySelector('.pos-badge');
+        if (badge) { badge.textContent = i + 1; badge.className = 'pos-badge ' + (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''); }
+        const spans = el.querySelectorAll('.rank-meta > span');
+        if (spans[0]) spans[0].innerHTML = (m.nome || '').split(' ')[0];
+        if (spans[1]) spans[1].innerHTML = `${formatBRL(valMap[m.id] || 0)} • ${calcPct(valMap[m.id] || 0)}%`;
       });
-      const namesStart = barsStart + 1850;
+      sorted.forEach(m => {
+        const el = byId[m.id];
+        if (!el) return;
+        const fill = el.querySelector('.rank-fill');
+        const pct = calcPct(valMap[m.id] || 0);
+        if (fill) {
+          fill.style.transition = 'none';
+          fill.style.width = '0%';
+          void fill.offsetWidth;
+          requestAnimationFrame(() => { fill.style.transition = 'width 0.6s ease'; fill.style.width = pct + '%'; });
+        }
+      });
+    }
 
-      if (moves.length > 0) {
-        const startMovesAt = namesStart + rows.length * 90 + 620;
-        const runMove = (idx) => {
-          if (idx >= moves.length) return;
-          applyRankMoveStep(rankList, moves[idx], () => runMove(idx + 1));
-        };
-        rankTimers.push(setTimeout(() => runMove(0), startMovesAt));
+    // Um quadro da corrida: reaproveita as linhas, reordena (FLIP), barra enche e o mover sobe por cima.
+    // Um passo da corrida, estilo ELEVADOR: quem ultrapassa sobe POR CIMA (z-index + brilho)
+    // enquanto os demais deslizam abrindo o vão. Reaproveita as linhas (sem recriar fotos).
+    function renderRankFrame(rankList, valMap, moverId, dur) {
+      const existing = [...rankList.querySelectorAll('.rank-row')];
+      if (!existing.length) { buildRankList(rankList, valMap); return; }
+      const D = dur || 0.72;
+
+      // reset limpo (tira transform/destaque do passo anterior) ANTES de medir
+      existing.forEach(el => {
+        el.style.transition = 'none';
+        el.style.transform = '';
+        el.classList.remove('climbing', 'is-overtaking', 'is-dropping');
+      });
+      void rankList.offsetWidth;
+
+      const firstRects = {};
+      existing.forEach(el => { firstRects[el.dataset.id] = el.getBoundingClientRect().top; });
+      const prevIdx = Object.fromEntries(existing.map((el, i) => [el.dataset.id, i]));
+      const byId = {};
+      existing.forEach(el => { byId[el.dataset.id] = el; });
+
+      const sorted = memberSortByMap(valMap);
+      sorted.forEach((m, i) => {
+        const el = byId[m.id];
+        if (!el) return;
+        rankList.appendChild(el);
+        const d = (prevIdx[m.id] != null ? prevIdx[m.id] : i) - i;
+        const badge = el.querySelector('.pos-badge');
+        if (badge) { badge.textContent = i + 1; badge.className = 'pos-badge ' + (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''); }
+        const spans = el.querySelectorAll('.rank-meta > span');
+        const val = valMap[m.id] || 0;
+        if (spans[0]) spans[0].innerHTML = `${(m.nome || '').split(' ')[0]}${(m.id === moverId && d > 0) ? `<span class="rank-delta up">↑${d}</span>` : ''}`;
+        if (spans[1]) spans[1].innerHTML = `${formatBRL(val)} • ${calcPct(val)}%`;
+      });
+      const mover = moverId ? byId[moverId] : null;
+      if (mover) mover.classList.add('climbing');   // passa POR CIMA
+
+      // barras enchendo
+      sorted.forEach(m => {
+        const el = byId[m.id];
+        if (!el) return;
+        const fill = el.querySelector('.rank-fill');
+        const spark = el.querySelector('.rank-spark');
+        if (fill) {
+          void fill.offsetWidth;
+          requestAnimationFrame(() => {
+            if (spark && m.id === moverId) spark.classList.add('travelling');
+            fill.style.transition = `width ${D}s cubic-bezier(.22,1,.36,1)`;
+            fill.style.width = calcPct(valMap[m.id] || 0) + '%';
+            setTimeout(() => { if (spark) spark.classList.remove('travelling'); }, D * 1000 - 20);
+          });
+        }
+      });
+
+      // FLIP: o mover sobe (por cima) e os demais deslizam para abrir o vão
+      existing.forEach(el => {
+        const prevTop = firstRects[el.dataset.id];
+        if (prevTop === undefined) return;
+        const deltaY = prevTop - el.getBoundingClientRect().top;
+        if (Math.abs(deltaY) > 1) {
+          el.style.transition = 'none';
+          el.style.transform = `translateY(${deltaY}px)`;
+          requestAnimationFrame(() => {
+            el.style.transition = `transform ${D}s cubic-bezier(.45,0,.15,1)`;
+            el.style.transform = 'translateY(0)';
+          });
+        }
+      });
+      if (mover) {
+        const sp = mover.querySelector('.rank-spark');
+        setTimeout(() => spawnSparks(sp, '#00e5a0'), Math.min(460, D * 1000 * 0.6));
       }
     }
+
+    // Timeline da corrida: cada pagamento do histórico vira um passo, do estado-base até o atual.
+    function buildRaceTimeline(baseMap) {
+      const events = [];
+      (dbState.members || []).forEach(m => {
+        (m.historico || []).forEach(h => {
+          const v = Number(h.valorNum) || 0;
+          if (v > 0) events.push({ id: m.id, v, k: parseHistTs(h.data), label: (h.data || '').split(',')[0].trim() });
+        });
+      });
+      events.sort((a, b) => a.k - b.k);
+      const cum = { ...baseMap };
+      const steps = [];
+      events.forEach(ev => {
+        cum[ev.id] = Number(((cum[ev.id] || 0) + ev.v).toFixed(2));
+        steps.push({ cum: { ...cum }, moverId: ev.id, label: ev.label });
+      });
+      if (steps.length) {
+        const fin = {};
+        (dbState.members || []).forEach(m => { fin[m.id] = Number(m.pagoNum) || 0; });
+        steps[steps.length - 1].cum = fin;
+      }
+      return steps;
+    }
+
+    function playRankingEntry() {
+      rankTimers.forEach(clearTimeout);
+      rankTimers = [];
+      pendingClimbId = null;
+
+      const scrollHint = document.getElementById('rankScrollHint');
+      if (scrollHint) scrollHint.style.display = (dbState.members || []).length > 6 ? 'block' : 'none';
+
+      renderMonthlyPollChart();
+
+      const rankList = document.getElementById('rankList');
+      const pill = document.getElementById('raceDatePill');
+      const goal = getTotalGoal();
+
+      const setOverall = (map, dur) => {
+        const tot = Object.values(map).reduce((a, v) => a + v, 0);
+        const pct = Math.min(100, Math.round((tot / Math.max(1, goal)) * 100));
+        const ovVal = document.getElementById('overallProgressVal');
+        const ovFill = document.getElementById('overallProgressFill');
+        if (ovVal) ovVal.textContent = `${formatBRL(tot)} / ${formatBRL(goal)} (${pct}%)`;
+        if (ovFill) { ovFill.style.transition = `width ${dur || 0.8}s cubic-bezier(.22,1,.36,1)`; ovFill.style.width = pct + '%'; }
+      };
+
+      // Estado-base (valor de cada membro antes do histórico registrado)
+      const baseMap = {};
+      (dbState.members || []).forEach(m => {
+        const sumH = (m.historico || []).reduce((a, h) => a + (Number(h.valorNum) || 0), 0);
+        baseMap[m.id] = Math.max(0, Number(((Number(m.pagoNum) || 0) - sumH).toFixed(2)));
+      });
+
+      buildRankList(rankList, baseMap);
+      setOverall(baseMap, 0.6);
+
+      const steps = buildRaceTimeline(baseMap);
+      if (!steps.length) {
+        const finalMap = {};
+        (dbState.members || []).forEach(m => { finalMap[m.id] = Number(m.pagoNum) || 0; });
+        rankTimers.push(setTimeout(() => { renderRankFrame(rankList, finalMap, null); setOverall(finalMap, 1.2); }, 350));
+        if (pill) pill.style.display = 'none';
+        return;
+      }
+
+      if (pill) { pill.style.display = 'inline-flex'; pill.classList.remove('race-done'); }
+
+      const stepDur = 950;
+      const startDelay = 520;
+      steps.forEach((st, i) => {
+        rankTimers.push(setTimeout(() => {
+          if (pill) pill.textContent = '🏁 ' + st.label;
+          renderRankFrame(rankList, st.cum, st.moverId, 0.85);
+          setOverall(st.cum, 0.85);
+        }, startDelay + i * stepDur));
+      });
+      // limpa destaques e finaliza o selo
+      rankTimers.push(setTimeout(() => {
+        rankList.querySelectorAll('.rank-row').forEach(el => el.classList.remove('is-overtaking', 'is-dropping', 'climbing'));
+        if (pill) pill.classList.add('race-done');
+      }, startDelay + steps.length * stepDur + 300));
+    }
+
+    /* ===== Atualização do ranking: surgimento (entrada/fechar janela) vs subida única ===== */
+    function currentValMap() {
+      const map = {};
+      (dbState.members || []).forEach(m => { map[m.id] = Number(m.pagoNum) || 0; });
+      return map;
+    }
+
+    function setOverallProgress(dur) {
+      const goal = getTotalGoal();
+      const tot = (dbState.members || []).reduce((a, m) => a + (Number(m.pagoNum) || 0), 0);
+      const pct = Math.min(100, Math.round((tot / Math.max(1, goal)) * 100));
+      const ovVal = document.getElementById('overallProgressVal');
+      const ovFill = document.getElementById('overallProgressFill');
+      if (ovVal) ovVal.textContent = `${formatBRL(tot)} / ${formatBRL(goal)} (${pct}%)`;
+      if (ovFill) { ovFill.style.transition = `width ${dur || 1.2}s cubic-bezier(.22,1,.36,1)`; ovFill.style.width = pct + '%'; }
+    }
+
+    function isOverlayOpen() {
+      return appStage.classList.contains('sheet-open')
+        || appStage.classList.contains('pix-open')
+        || document.getElementById('subsheetOverlay').classList.contains('open')
+        || document.getElementById('previewModal').classList.contains('open');
+    }
+
+    // SURGIMENTO (nome + foto): só ao entrar no ranking ou ao fechar uma janela por cima.
+    function revealRanking() {
+      rankTimers.forEach(clearTimeout);
+      rankTimers = [];
+      const rankList = document.getElementById('rankList');
+      if (!rankList) return;
+      const scrollHint = document.getElementById('rankScrollHint');
+      if (scrollHint) scrollHint.style.display = (dbState.members || []).length > 6 ? 'block' : 'none';
+      const pill = document.getElementById('raceDatePill');
+      if (pill) pill.style.display = 'none';
+      renderMonthlyPollChart();
+      // Reaproveita as linhas (sem recriar fotos): só reordena e acerta os valores/barras.
+      ensureRankRows(rankList);
+      const byId = {};
+      rankList.querySelectorAll('.rank-row').forEach(el => { byId[el.dataset.id] = el; });
+      const map = currentValMap();
+      const sorted = memberSortByMap(map);
+      sorted.forEach((m, i) => {
+        const el = byId[m.id];
+        if (!el) return;
+        rankList.appendChild(el);
+        el.style.transition = '';
+        el.style.transform = '';
+        el.classList.remove('climbing', 'is-overtaking', 'is-dropping');
+        const badge = el.querySelector('.pos-badge');
+        if (badge) { badge.textContent = i + 1; badge.className = 'pos-badge ' + (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''); }
+        const spans = el.querySelectorAll('.rank-meta > span');
+        if (spans[0]) spans[0].innerHTML = (m.nome || '').split(' ')[0];
+        if (spans[1]) spans[1].innerHTML = `${formatBRL(map[m.id] || 0)} • ${calcPct(map[m.id] || 0)}%`;
+        const fill = el.querySelector('.rank-fill');
+        if (fill) { fill.style.transition = 'width 0.6s ease'; fill.style.width = calcPct(map[m.id] || 0) + '%'; }
+      });
+      setOverallProgress(1.2);
+    }
+
+    // Desenha a lista num estado fixo (sem animar) — usado para montar o "antes" do crédito.
+    function setRankStatic(rankList, valMap) {
+      ensureRankRows(rankList);
+      const byId = {};
+      rankList.querySelectorAll('.rank-row').forEach(el => { byId[el.dataset.id] = el; });
+      memberSortByMap(valMap).forEach((m, i) => {
+        const el = byId[m.id];
+        if (!el) return;
+        rankList.appendChild(el);
+        el.style.transition = 'none';
+        el.style.transform = '';
+        el.classList.remove('climbing', 'is-overtaking', 'is-dropping');
+        const badge = el.querySelector('.pos-badge');
+        if (badge) { badge.textContent = i + 1; badge.className = 'pos-badge ' + (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''); }
+        const spans = el.querySelectorAll('.rank-meta > span');
+        if (spans[0]) spans[0].innerHTML = (m.nome || '').split(' ')[0];
+        if (spans[1]) spans[1].innerHTML = `${formatBRL(valMap[m.id] || 0)} • ${calcPct(valMap[m.id] || 0)}%`;
+        const fill = el.querySelector('.rank-fill');
+        if (fill) { fill.style.transition = 'none'; fill.style.width = calcPct(valMap[m.id] || 0) + '%'; }
+      });
+    }
+
+    // Entra no Ranking já tocando o ELEVADOR da pessoa que acabou de receber.
+    function enterRankingWithClimb(moverId) {
+      const rankList = document.getElementById('rankList');
+      if (!rankList) { return; }
+      const scrollHint = document.getElementById('rankScrollHint');
+      if (scrollHint) scrollHint.style.display = (dbState.members || []).length > 6 ? 'block' : 'none';
+      const pill = document.getElementById('raceDatePill');
+      if (pill) pill.style.display = 'none';
+      renderMonthlyPollChart();
+      rankTimers.forEach(clearTimeout);
+      rankTimers = [];
+      // Se ainda não há linhas (primeira visita), monta o estado ANTES do crédito.
+      if (!rankList.querySelectorAll('.rank-row').length) {
+        const mover = dbState.members.find(m => m.id === moverId);
+        const lastPay = (mover && mover.historico && mover.historico[0]) ? (Number(mover.historico[0].valorNum) || 0) : 0;
+        const beforeMap = currentValMap();
+        beforeMap[moverId] = Math.max(0, Number(((beforeMap[moverId] || 0) - lastPay).toFixed(2)));
+        setRankStatic(rankList, beforeMap);
+      }
+      // dá um tempinho pra lista assentar e então sobe
+      rankTimers.push(setTimeout(() => climbMember(moverId), 480));
+    }
+
+    // SUBIDA ESTILO ELEVADOR (sem recriar linhas):
+    //  Fase 1 — a linha do mover LEVANTA e vem pra frente (z-index por cima).
+    //  Fase 2 — SOBE como elevador até o lugar certo, passando POR CIMA; os que ele
+    //           ultrapassa descem para abrir o vão.
+    //  Fase 3 — encaixa no lugar (reordena o DOM sem salto) e pousa.
+    function climbMember(moverId) {
+      const rankList = document.getElementById('rankList');
+      if (!rankList) return;
+      const rows = [...rankList.querySelectorAll('.rank-row')];
+      if (!rows.length) { revealRanking(); return; }
+
+      rankTimers.forEach(clearTimeout);
+      rankTimers = [];
+      const pill = document.getElementById('raceDatePill');
+      if (pill) pill.style.display = 'none';
+      renderMonthlyPollChart();
+      setOverallProgress(1.2);
+
+      const byId = {};
+      rows.forEach(el => { byId[el.dataset.id] = el; });
+      const oldOrder = rows.map(el => el.dataset.id);
+      const map = currentValMap();
+      const sorted = memberSortByMap(map);
+      const newOrder = sorted.map(m => m.id);
+      const oldI = oldOrder.indexOf(moverId);
+      const newI = newOrder.indexOf(moverId);
+      const mover = byId[moverId];
+      if (!mover || oldI < 0 || newI < 0) { revealRanking(); return; }
+
+      // espaçamento vertical entre linhas (para medir o deslocamento do elevador)
+      const tops = rows.map(el => el.getBoundingClientRect().top);
+      let step = 0;
+      for (let i = 1; i < tops.length; i++) { const d = tops[i] - tops[i - 1]; if (d > 1) { step = d; break; } }
+      const up = Math.max(0, oldI - newI);
+      const dist = up * step;
+
+      // limpa estados e deltas antigos (só o mover mostra ↑N)
+      rows.forEach(el => {
+        el.classList.remove('is-overtaking', 'is-dropping', 'climbing');
+        if (el.dataset.id !== moverId) {
+          const nm = (dbState.members.find(x => x.id === el.dataset.id)?.nome || '').split(' ')[0];
+          const sp = el.querySelector('.rank-meta > span');
+          if (sp) sp.innerHTML = nm;
+        }
+      });
+
+      // atualiza já o valor/% e o ↑N do mover; barra vai enchendo
+      const mVal = Number(map[moverId] || 0);
+      const mName = (dbState.members.find(x => x.id === moverId)?.nome || '').split(' ')[0];
+      const mSpans = mover.querySelectorAll('.rank-meta > span');
+      if (mSpans[0]) mSpans[0].innerHTML = `${mName}${up > 0 ? `<span class="rank-delta up">↑${up}</span>` : ''}`;
+      if (mSpans[1]) mSpans[1].innerHTML = `${formatBRL(mVal)} • ${calcPct(mVal)}%`;
+      const fill = mover.querySelector('.rank-fill');
+      const spark = mover.querySelector('.rank-spark');
+      if (fill) {
+        void fill.offsetWidth;
+        requestAnimationFrame(() => {
+          if (spark) spark.classList.add('travelling');
+          fill.style.transition = 'width 1.25s cubic-bezier(.22,1,.36,1)';
+          fill.style.width = calcPct(mVal) + '%';
+        });
+      }
+
+      // FASE 1: levanta e vem pra frente
+      mover.style.transition = 'transform .28s cubic-bezier(.34,1.56,.64,1)';
+      mover.style.transform = 'scale(1.05)';
+      mover.classList.add('climbing');
+
+      const RISE = 1000;
+      // FASE 2: elevador sobe; os ultrapassados descem um degrau
+      rankTimers.push(setTimeout(() => {
+        if (dist > 0) {
+          mover.style.transition = `transform ${RISE}ms cubic-bezier(.45,0,.15,1)`;
+          mover.style.transform = `translateY(${-dist}px) scale(1.05)`;
+          for (let k = newI; k < oldI; k++) {
+            const el = byId[oldOrder[k]];
+            if (el) { el.style.transition = `transform ${RISE}ms cubic-bezier(.45,0,.15,1)`; el.style.transform = `translateY(${step}px)`; }
+          }
+        }
+        if (spark) setTimeout(() => spawnSparks(spark, '#00e5a0'), Math.min(500, RISE / 2));
+
+        // FASE 3: encaixa no lugar e pousa
+        rankTimers.push(setTimeout(() => {
+          sorted.forEach((m, i) => {
+            const el = byId[m.id];
+            if (!el) return;
+            rankList.appendChild(el);              // ordem real agora
+            el.style.transition = 'none';
+            el.style.transform = (m.id === moverId) ? 'scale(1.05)' : '';  // posição já bate → sem salto
+            const badge = el.querySelector('.pos-badge');
+            if (badge) { badge.textContent = i + 1; badge.className = 'pos-badge ' + (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : ''); }
+          });
+          if (spark) spark.classList.remove('travelling');
+          void mover.offsetWidth;
+          requestAnimationFrame(() => {                // pousa (scale volta a 1)
+            mover.style.transition = 'transform .35s ease';
+            mover.style.transform = '';
+          });
+          rankTimers.push(setTimeout(() => { mover.classList.remove('climbing'); }, 430));
+        }, dist > 0 ? RISE : 160));
+      }, 280));
+    }
+
+    // Compat (não deve ser chamada diretamente): reaparição simples.
+    function applyLiveRankUpdate() { revealRanking(); }
 
     /* ================= 4 & 5. PERFIL & ADMIN ================= */
     function renderProfile() {
@@ -2761,13 +3547,16 @@
       const pct = calcPct(u.pagoNum);
       document.getElementById('userFullName').textContent = u.nome;
       document.getElementById('userPaidValue').textContent = formatBRL(u.pagoNum);
-      document.getElementById('avatarInitials').textContent = u.iniciais;
+      document.getElementById('avatarInitials').textContent = (u.nome || u.iniciais || '?').trim().charAt(0).toUpperCase();
+      const removeBtn = document.getElementById('avatarRemoveBtn');
       if (u.foto) {
         document.getElementById('avatarImg').src = u.foto;
         document.getElementById('avatarPicker').classList.add('has-photo');
+        if (removeBtn) removeBtn.classList.add('show');
       } else {
         document.getElementById('avatarImg').removeAttribute('src');
         document.getElementById('avatarPicker').classList.remove('has-photo');
+        if (removeBtn) removeBtn.classList.remove('show');
       }
       document.getElementById('profilePct').textContent = `${pct}%`;
       document.getElementById('txList').innerHTML = (u.historico && u.historico.length ? u.historico : [{ data: 'Sem envios', valor: 'R$ 0,00' }])
@@ -2861,8 +3650,23 @@
             <span style="color:var(--cyan);">Histórico ›</span>
           </button>
           <button type="button" class="btn-del-member" data-del-id="${m.id}" title="Excluir membro">Excluir</button>
+          <div class="member-add-row">
+            <input type="text" inputmode="decimal" class="member-add-input" data-add-id="${m.id}" placeholder="Adicionar valor (R$)" />
+            <button type="button" class="member-add-btn" data-add-id="${m.id}">Creditar</button>
+          </div>
         </div>
       `).join('');
+      document.querySelectorAll('.member-add-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.addId;
+          const input = document.querySelector(`.member-add-input[data-add-id="${id}"]`);
+          const val = parseBRL(input ? input.value : '');
+          if (!val || val <= 0) { if (input) { input.focus(); input.style.borderColor = 'rgba(251,113,133,0.6)'; } return; }
+          creditPaymentAndAnimateRanking(id, Number(val.toFixed(2)));
+          if (input) input.value = '';
+        });
+      });
       document.querySelectorAll('.btn-del-member').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3001,12 +3805,21 @@
       r.onload = () => {
         const u = getLoggedUser();
         u.foto = r.result;
-        document.getElementById('avatarImg').src = r.result;
-        document.getElementById('avatarPicker').classList.add('has-photo');
+        renderProfile();
         saveState();
         updateTopProfileIcons();
       };
       r.readAsDataURL(f);
+    });
+
+    document.getElementById('avatarRemoveBtn').addEventListener('click', () => {
+      const u = getLoggedUser();
+      u.foto = '';
+      const input = document.getElementById('avatarInput');
+      if (input) input.value = '';
+      renderProfile();
+      saveState();
+      updateTopProfileIcons();
     });
 
     /* ================= 6. PIX MODAL ================= */
@@ -3141,7 +3954,13 @@
       closeSubsheet();
       closeProfileSheet();
       closePixModal();
-      switchTab(activeTab || 'inicio');
+      if (activeTab === 'ranking') {
+        // Se houve crédito enquanto a janela estava aberta, mostra a subida agora.
+        if (pendingClimbId) { const id = pendingClimbId; pendingClimbId = null; climbMember(id); }
+        else revealRanking(); // só o surgimento (entrar/fechar janela)
+      } else {
+        switchTab(activeTab || 'inicio');
+      }
     }
 
     /* ================= BINDINGS ================= */
@@ -3167,8 +3986,97 @@
         pollChartBody.style.maxHeight = pollCollapsed ? '0px' : '240px';
         pollChartBody.style.opacity = pollCollapsed ? '0' : '1';
         if (togglePollArrow) togglePollArrow.style.transform = pollCollapsed ? 'rotate(-180deg)' : 'rotate(0deg)';
+        togglePollBtn.title = pollCollapsed ? 'Mostrar gráfico' : 'Ocultar gráfico (ver mais pessoas)';
+        // Ao esconder o gráfico, o ranking cresce para mostrar mais participantes.
+        const rankListEl = document.getElementById('rankList');
+        if (rankListEl) rankListEl.style.maxHeight = pollCollapsed ? '620px' : '368px';
+        const hint = document.getElementById('rankScrollHint');
+        if (hint) {
+          const total = (dbState.members || []).length;
+          hint.style.display = (total > (pollCollapsed ? 9 : 6)) ? 'block' : 'none';
+        }
       });
     }
+
+    /* ===== Pull-to-refresh (mobile): arrastar pra baixo no topo recarrega a página ===== */
+    (function () {
+      const stage = document.getElementById('appStage');
+      const ind = document.getElementById('ptrIndicator');
+      if (!stage || !ind) return;
+      const icon = ind.querySelector('.ptr-icon');
+      const THRESH = 72;   // distância para disparar o refresh
+      const MAX = 100;     // deslocamento visual máximo
+      let startY = 0, armed = false, pulling = false, dist = 0;
+
+      function overlayOpen() {
+        if (stage.classList.contains('sheet-open') || stage.classList.contains('pix-open')) return true;
+        const ss = document.getElementById('subsheetOverlay');
+        const pm = document.getElementById('previewModal');
+        if (ss && ss.classList.contains('open')) return true;
+        if (pm && pm.classList.contains('open')) return true;
+        return false;
+      }
+      // Está no topo? (nenhum container rolável sob o toque, ou ele está com scrollTop 0)
+      function atTop(target) {
+        let el = target;
+        while (el && el !== stage) {
+          if (el.scrollHeight - el.clientHeight > 2) {
+            const oy = getComputedStyle(el).overflowY;
+            if (oy === 'auto' || oy === 'scroll') return el.scrollTop <= 0;
+          }
+          el = el.parentElement;
+        }
+        return true;
+      }
+      function setInd(d) {
+        if (d <= 0) {
+          ind.style.opacity = '0';
+          ind.style.transform = 'translateX(-50%) translateY(-70px)';
+          if (icon) icon.style.transform = 'rotate(0deg)';
+          return;
+        }
+        ind.style.opacity = Math.min(1, d / THRESH).toFixed(2);
+        ind.style.transform = 'translateX(-50%) translateY(' + (-70 + d) + 'px)';
+        if (icon) icon.style.transform = 'rotate(' + (d / MAX * 300) + 'deg)';
+      }
+
+      stage.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1 || overlayOpen()) { armed = false; return; }
+        armed = atTop(e.target);
+        startY = e.touches[0].clientY;
+        dist = 0; pulling = false;
+        ind.classList.remove('ptr-refreshing');
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', function (e) {
+        if (!armed) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy <= 0) { if (pulling) { pulling = false; setInd(0); } return; }
+        dist = Math.min(MAX, dy * 0.5);  // resistência
+        if (dist > 4) {
+          pulling = true;
+          if (e.cancelable) e.preventDefault();
+          setInd(dist);
+        }
+      }, { passive: false });
+
+      function finish() {
+        if (!armed) return;
+        armed = false;
+        if (pulling && dist >= THRESH) {
+          if (icon) icon.style.transform = '';
+          ind.classList.add('ptr-refreshing');
+          ind.style.opacity = '1';
+          ind.style.transform = 'translateX(-50%) translateY(18px)';
+          setTimeout(function () { location.reload(); }, 280);
+        } else {
+          setInd(0);
+        }
+        pulling = false; dist = 0;
+      }
+      stage.addEventListener('touchend', finish);
+      stage.addEventListener('touchcancel', finish);
+    })();
 
     document.getElementById('tabProfileBtn').addEventListener('click', () => { closeSubsheet(); openProfileSheet(false); });
     document.getElementById('tabAdminBtn').addEventListener('click', () => {
@@ -3179,6 +4087,7 @@
       document.getElementById('panelProfile').classList.remove('active');
       renderAdmin();
     });
+    document.getElementById('openCommPaymentBtn').addEventListener('click', () => { closeProfileSheet(); openPixModal(); });
     document.getElementById('openChangePassSubBtn').addEventListener('click', () => openSubsheet('pass', 'Mudar senha'));
     document.getElementById('openMyTxSubBtn').addEventListener('click', () => openSubsheet('tx', 'Minhas transferências'));
     document.getElementById('openGoalSubBtn').addEventListener('click', () => openSubsheet('goal', 'Meta total da viagem'));
