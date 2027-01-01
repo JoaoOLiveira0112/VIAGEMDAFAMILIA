@@ -295,15 +295,46 @@
       transform: scale(0.94);
     }
     .member-admin-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      display: block;
+      background: rgba(5,9,17,0.4);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 2px 6px;
+      margin-bottom: 8px;
     }
-    .member-admin-row .member-btn-row {
-      flex: 1;
-      min-width: 0;
+    .member-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 4px;
     }
+    .member-name { min-width: 0; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .member-edit-btn {
+      appearance: none; cursor: pointer; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);
+      color: var(--cyan); transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .member-edit-btn:active { transform: scale(0.92); }
+    .member-edit-btn.active { background: rgba(56,189,248,0.28); border-color: rgba(56,189,248,0.6); color: #fff; }
+    .member-edit-panel {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 4px 4px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      margin-top: 2px;
+    }
+    .member-edit-panel[hidden] { display: none; }
+    .member-panel-action {
+      appearance: none; cursor: pointer; text-align: left;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--cyan); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .member-panel-action:active { transform: scale(0.98); }
+    .member-panel-del {
+      appearance: none; cursor: pointer; align-self: flex-start;
+      background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.4);
+      color: #fb7185; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    }
+    .member-panel-del:active { transform: scale(0.97); }
     .member-add-row {
       flex-basis: 100%;
       display: flex;
@@ -1576,7 +1607,7 @@
   <main class="app-stage" id="appStage">
     <canvas id="confettiCanvas"></canvas>
     <!-- Pull-to-refresh (mobile): arrastar pra baixo no topo atualiza a página -->
-    <div class="ptr-indicator" id="ptrIndicator"><span class="ptr-icon">↻</span></div>
+    <div class="ptr-indicator" id="ptrIndicator"><span class="ptr-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="#00e5a0" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></div>
     <!-- SPLASH -->
     <section class="splash-screen" id="splashScreen">
       <div class="flight-canvas">
@@ -1803,7 +1834,6 @@
         <div class="hud-header">
           <div class="brand-title">PASSEIO CHIC</div>
           <div class="top-actions">
-            <button type="button" class="top-icon-btn" id="replayRoadBtn" title="Reiniciar chegada">↻</button>
             <button type="button" class="top-icon-btn profile-btn" id="openProfileTopBtn" title="Perfil / Admin">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
               <span class="pending-dot" id="headerPendingDot"></span>
@@ -1861,7 +1891,6 @@
       <header class="hud-header">
         <div class="brand-title">PASSEIO CHIC</div>
         <div class="top-actions">
-          <button type="button" class="top-icon-btn" id="replayRankBtn" title="Repetir animação">↻</button>
           <button type="button" class="top-icon-btn profile-btn" id="openProfileRankBtn" title="Perfil / Admin">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
             <span class="pending-dot" id="rankPendingDot"></span>
@@ -2391,6 +2420,11 @@
     function getLoggedUser() {
       return dbState.members.find(m => m.id === dbState.loggedUserId) || dbState.members[0];
     }
+    // Só o João Pedro (id 'jp') é admin.
+    function isAdminUser() {
+      const u = getLoggedUser();
+      return !!u && u.id === 'jp';
+    }
 
     function updateKpis() {
       const total = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
@@ -2767,6 +2801,8 @@
       document.getElementById('tabAdminBtn').classList.remove('active');
       document.getElementById('panelProfile').classList.add('active');
       document.getElementById('panelAdmin').classList.remove('active');
+      // Só o João Pedro vê a aba Admin.
+      document.getElementById('tabAdminBtn').style.display = isAdminUser() ? '' : 'none';
       renderProfile();
       const u = getLoggedUser();
       setTimeout(() => {
@@ -3728,26 +3764,42 @@
       document.getElementById('memberCount').textContent = dbState.members.length;
       document.getElementById('adminMembersList').innerHTML = dbState.members.map((m, i) => `
         <div class="member-admin-row">
-          <button type="button" class="member-btn-row" data-idx="${i}">
-            <span><strong>${m.nome}</strong> <small style="color:var(--muted);">(${formatBRL(m.pagoNum)})</small></span>
-            <span style="color:var(--cyan);">Histórico ›</span>
-          </button>
-          <button type="button" class="btn-del-member" data-del-id="${m.id}" title="Excluir membro">Excluir</button>
-          <div class="member-add-row">
-            <input type="text" inputmode="decimal" class="member-add-input" data-add-id="${m.id}" placeholder="Adicionar valor (R$)" />
-            <button type="button" class="member-add-btn" data-add-id="${m.id}">Creditar</button>
+          <div class="member-head">
+            <span class="member-name"><strong>${m.nome}</strong> <small style="color:var(--muted);">(${formatBRL(m.pagoNum)})</small></span>
+            <button type="button" class="member-edit-btn" data-edit-id="${m.id}" title="Editar ${m.nome}" aria-label="Editar ${m.nome}">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+            </button>
           </div>
-          <div class="member-color-row">
-            <span class="member-color-label">Cor da barra no ranking</span>
-            <div class="member-color-swatches">
-              ${BAR_PALETTES.map((p, pi) => `<button type="button" class="color-swatch${m.barGrad === p.grad ? ' active' : ''}" style="background:${p.grad};" data-color-id="${m.id}" data-pal-idx="${pi}" title="Paleta ${pi + 1}" aria-label="Paleta ${pi + 1}"></button>`).join('')}
-              <label class="color-swatch color-swatch-custom" title="Cor personalizada" style="background:${m.barGrad || m.bg};">
-                <input type="color" class="member-color-custom" data-color-id="${m.id}" value="${memberHex(m)}" />
-              </label>
+          <div class="member-edit-panel" id="memberEditPanel-${m.id}" hidden>
+            <div class="member-add-row">
+              <input type="text" inputmode="decimal" class="member-add-input" data-add-id="${m.id}" placeholder="Adicionar valor (R$)" />
+              <button type="button" class="member-add-btn" data-add-id="${m.id}">Creditar</button>
             </div>
+            <button type="button" class="member-panel-action member-hist-btn" data-idx="${i}">Ver histórico ›</button>
+            <div class="member-color-row">
+              <span class="member-color-label">Cor da barra no ranking</span>
+              <div class="member-color-swatches">
+                ${BAR_PALETTES.map((p, pi) => `<button type="button" class="color-swatch${m.barGrad === p.grad ? ' active' : ''}" style="background:${p.grad};" data-color-id="${m.id}" data-pal-idx="${pi}" title="Paleta ${pi + 1}" aria-label="Paleta ${pi + 1}"></button>`).join('')}
+                <label class="color-swatch color-swatch-custom" title="Cor personalizada" style="background:${m.barGrad || m.bg};">
+                  <input type="color" class="member-color-custom" data-color-id="${m.id}" value="${memberHex(m)}" />
+                </label>
+              </div>
+            </div>
+            <button type="button" class="member-panel-del btn-del-member" data-del-id="${m.id}">Excluir membro</button>
           </div>
         </div>
       `).join('');
+      document.querySelectorAll('.member-edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.editId;
+          const panel = document.getElementById('memberEditPanel-' + id);
+          const isOpen = panel && !panel.hidden;
+          document.querySelectorAll('.member-edit-panel').forEach(p => { p.hidden = true; });
+          document.querySelectorAll('.member-edit-btn').forEach(b => b.classList.remove('active'));
+          if (panel && !isOpen) { panel.hidden = false; btn.classList.add('active'); }
+        });
+      });
       document.querySelectorAll('.color-swatch[data-pal-idx]').forEach(sw => {
         sw.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3782,7 +3834,7 @@
           deleteMember(btn.dataset.delId);
         });
       });
-      document.querySelectorAll('.member-btn-row').forEach(btn => {
+      document.querySelectorAll('.member-hist-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const m = dbState.members[Number(btn.dataset.idx)];
           document.getElementById('memberHistTitle').textContent = `Histórico • ${m.nome}`;
@@ -4110,8 +4162,6 @@
     document.getElementById('openProfileRankBtn').addEventListener('click', () => openProfileSheet(false));
     document.getElementById('closeSheetBtn').addEventListener('click', closeOverlaysAndReplayInicio);
     document.getElementById('closeSubsheetBtn').addEventListener('click', closeSubsheet);
-    document.getElementById('replayRoadBtn').addEventListener('click', playRoadArrival);
-    document.getElementById('replayRankBtn').addEventListener('click', playRankingEntry);
 
     const togglePollBtn = document.getElementById('togglePollChartBtn');
     const pollChartBody = document.getElementById('pollChartBody');
@@ -4217,6 +4267,7 @@
 
     document.getElementById('tabProfileBtn').addEventListener('click', () => { closeSubsheet(); openProfileSheet(false); });
     document.getElementById('tabAdminBtn').addEventListener('click', () => {
+      if (!isAdminUser()) return;
       closeSubsheet();
       document.getElementById('tabAdminBtn').classList.add('active');
       document.getElementById('tabProfileBtn').classList.remove('active');
