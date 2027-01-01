@@ -3798,18 +3798,46 @@
       e.target.reset();
     });
 
-    document.getElementById('avatarInput').addEventListener('change', e => {
-      const f = e.target.files?.[0];
+    // Redimensiona e comprime a foto ANTES de salvar (foto de celular tem vários MB;
+    // sem isso o upsert no Supabase falha por tamanho e a foto "some" ao reabrir).
+    function compressImageFile(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = () => reject(r.error);
+        r.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(r.result); // fallback: usa original
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', quality || 0.82));
+            } catch (err) { resolve(r.result); }
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('avatarInput').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+      try {
+        const dataUrl = await compressImageFile(f, 256, 0.82);
         const u = getLoggedUser();
-        u.foto = r.result;
+        u.foto = dataUrl;
         renderProfile();
         saveState();
         updateTopProfileIcons();
-      };
-      r.readAsDataURL(f);
+      } catch (err) {
+        console.warn('[avatar] erro ao processar a foto:', err);
+      }
     });
 
     document.getElementById('avatarRemoveBtn').addEventListener('click', () => {
