@@ -867,6 +867,11 @@
     .rank-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; opacity: 1; }
     .rank-row.show-name .rank-meta { opacity: 1; transform: none; animation: none; }
     @keyframes nameDropIn { to { opacity: 1; transform: none; } }
+    /* Entrada do ranking: cada membro surge 1 por 1 e, depois, o nome cai acima da barra */
+    .rank-row.intro-row { opacity: 0; transform: translateY(18px); transition: opacity .45s ease, transform .55s cubic-bezier(.22,1,.36,1); }
+    .rank-row.intro-row.intro-in { opacity: 1; transform: none; }
+    .rank-row.intro-row .rank-meta { opacity: 0; transform: translateY(-13px); transition: opacity .42s ease, transform .5s cubic-bezier(.22,1,.36,1); }
+    .rank-row.intro-row.name-in .rank-meta { opacity: 1; transform: none; }
     .rank-delta { font-family: var(--mono); font-size: 10.5px; margin-left: 6px; font-weight: 700; }
     .rank-delta.up { color: var(--emerald); }
     .rank-delta.down { color: var(--rose); }
@@ -2182,6 +2187,7 @@
             <button type="button" class="pw-save-btn" id="saveMemberBtn">+ Incluir</button>
           </div>
           <div class="scroll-list" id="adminMembersList" style="max-height:260px;"></div>
+          <button type="button" class="member-panel-del btn-reset-ranking" id="resetRankingBtn" style="width:100%;margin-top:2px;">🧹 Zerar ranking (com backup)</button>
         </div>
 
         <div id="subBodyReceipts" style="display:none;flex-direction:column;gap:10px;">
@@ -3421,41 +3427,76 @@
         if (ovFill) { ovFill.style.transition = `width ${dur || 0.8}s cubic-bezier(.22,1,.36,1)`; ovFill.style.width = pct + '%'; }
       };
 
-      // Estado-base (valor de cada membro antes do histórico registrado)
-      const baseMap = {};
-      (dbState.members || []).forEach(m => {
-        const sumH = (m.historico || []).reduce((a, h) => a + (Number(h.valorNum) || 0), 0);
-        baseMap[m.id] = Math.max(0, Number(((Number(m.pagoNum) || 0) - sumH).toFixed(2)));
+      const mapFromSnap = (snap) => Object.fromEntries(snap.map(m => [m.id, m.pagoNum]));
+      const firstName = (id) => ((dbState.members || []).find(x => x.id === id)?.nome || '').split(' ')[0];
+
+      // As (até) 2 últimas ultrapassagens; sem histórico => nenhuma.
+      const moves = deriveRecentRankMoves();
+      const startSnap = moves.length ? moves[0].before : rankSnapFrom(null);
+
+      // 1) Monta as linhas no estado inicial, escondidas para o surgimento 1 por 1.
+      rankList.innerHTML = startSnap.map((m, i) => `
+        <div class="rank-row intro-row" data-id="${m.id}" data-intropct="${m.pct}">
+          <div class="rank-avatar" style="background:${m.bg};">${avatarContentHtml(m)}<span class="pos-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></div>
+          <div class="rank-body">
+            <div class="rank-meta">
+              <span>${(m.nome || '').split(' ')[0]}</span>
+              <span style="font-family:var(--mono);color:${m.sparkColor || '#00e5a0'};">${formatBRL(m.pagoNum)} • ${m.pct}%</span>
+            </div>
+            <div class="rank-track">
+              <div class="rank-fill" style="background:${m.barGrad || m.bg};width:0%;">
+                <span class="rank-spark" style="--spark-color:${m.sparkColor || '#00e5a0'};"></span>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+      rankRowsSig = rankRowsSignature();   // mantém o cache de linhas coerente
+      setOverall(mapFromSnap(startSnap), 0.6);
+      if (pill) pill.style.display = 'none';
+
+      const rows = [...rankList.querySelectorAll('.rank-row')];
+
+      // 2) Os membros surgem 1 por 1 (e a barrinha de cada um enche ao aparecer).
+      const stepIn = 150;
+      rows.forEach((el, i) => {
+        rankTimers.push(setTimeout(() => {
+          el.classList.add('intro-in');
+          const fill = el.querySelector('.rank-fill');
+          if (fill) {
+            const p = el.dataset.intropct || '0';
+            requestAnimationFrame(() => { fill.style.transition = 'width 0.7s cubic-bezier(.22,1,.36,1)'; fill.style.width = p + '%'; });
+          }
+        }, 180 + i * stepIn));
       });
+      const afterRows = 180 + rows.length * stepIn + 220;
 
-      buildRankList(rankList, baseMap);
-      setOverall(baseMap, 0.6);
+      // 3) Depois que todos aparecem, os nomes caem acima da barra.
+      rows.forEach((el, i) => {
+        rankTimers.push(setTimeout(() => el.classList.add('name-in'), afterRows + i * 80));
+      });
+      const afterNames = afterRows + rows.length * 80 + 460;
 
-      const steps = buildRaceTimeline(baseMap);
-      if (!steps.length) {
-        const finalMap = {};
-        (dbState.members || []).forEach(m => { finalMap[m.id] = Number(m.pagoNum) || 0; });
-        rankTimers.push(setTimeout(() => { renderRankFrame(rankList, finalMap, null); setOverall(finalMap, 1.2); }, 350));
-        if (pill) pill.style.display = 'none';
+      // 4) Mostra SÓ as 2 últimas ultrapassagens (quando há histórico).
+      if (!moves.length) {
+        rankTimers.push(setTimeout(() => { rows.forEach(el => el.classList.remove('intro-row')); }, afterNames));
         return;
       }
 
       if (pill) { pill.style.display = 'inline-flex'; pill.classList.remove('race-done'); }
-
-      const stepDur = 950;
-      const startDelay = 520;
-      steps.forEach((st, i) => {
+      let t = afterNames + 150;
+      const moveDur = 2850;
+      moves.forEach((mv) => {
         rankTimers.push(setTimeout(() => {
-          if (pill) pill.textContent = '🏁 ' + st.label;
-          renderRankFrame(rankList, st.cum, st.moverId, 0.85);
-          setOverall(st.cum, 0.85);
-        }, startDelay + i * stepDur));
+          if (pill) pill.textContent = '🏁 ' + firstName(mv.climberId);
+          applyRankMoveStep(rankList, mv, null);
+          setOverall(mapFromSnap(mv.after), 1.0);
+        }, t));
+        t += moveDur;
       });
-      // limpa destaques e finaliza o selo
       rankTimers.push(setTimeout(() => {
         rankList.querySelectorAll('.rank-row').forEach(el => el.classList.remove('is-overtaking', 'is-dropping', 'climbing'));
         if (pill) pill.classList.add('race-done');
-      }, startDelay + steps.length * stepDur + 300));
+      }, t));
     }
 
     /* ===== Atualização do ranking: surgimento (entrada/fechar janela) vs subida única ===== */
@@ -3811,6 +3852,47 @@
       saveState();
       renderAdmin();
       refreshRankingColors();
+    }
+
+    /* ===== ZERAR RANKING (admin): backup automático + dupla confirmação ===== */
+    function zerarRanking() {
+      if (!isAdminUser()) return;
+      const membros = dbState.members || [];
+      const totalAtual = membros.reduce((a, m) => a + (Number(m.pagoNum) || 0), 0);
+      if (!confirm(`ZERAR o ranking de TODOS os ${membros.length} membros?\n\nIsto apaga os valores (total ${formatBRL(totalAtual)}) e todo o histórico de envios — em todos os celulares. Um backup será baixado antes.`)) return;
+      if (!confirm('Tem certeza absoluta? Esta ação NÃO pode ser desfeita (só pelo backup que será baixado agora).')) return;
+
+      // 1) Backup automático (download de um .json com os valores atuais)
+      try {
+        const backup = {
+          exportadoEm: new Date().toISOString(),
+          members: membros.map(m => ({ id: m.id, nome: m.nome, pagoNum: m.pagoNum, historico: m.historico || [] })),
+          receipts: dbState.receipts || []
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const d = new Date();
+        const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        a.href = url; a.download = `backup-ranking-passeio-${stamp}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (e) { console.warn('Falha ao gerar backup do ranking', e); }
+
+      // 2) Zera valores, histórico e comprovantes
+      (dbState.members || []).forEach(m => { m.pagoNum = 0; m.historico = []; });
+      dbState.receipts = [];
+      try { localStorage.removeItem(RANK_MOVE_KEY); localStorage.removeItem(RANK_HISTORY_KEY); } catch (e) {}
+      pendingClimbId = null;
+
+      // 3) Salva e re-renderiza tudo
+      saveState();
+      renderAdmin();
+      renderProfile();
+      updateKpis();
+      renderJointBalloon();
+      if (activeTab === 'ranking') playRankingEntry();
+      alert('Ranking zerado. O backup foi baixado no seu aparelho.');
     }
 
     function renderAdmin() {
@@ -4386,6 +4468,7 @@
     document.getElementById('openPixKeySubBtn').addEventListener('click', () => openSubsheet('pixkey', 'Chave Pix'));
     document.getElementById('openMembersSubBtn').addEventListener('click', () => openSubsheet('members', 'Membros'));
     document.getElementById('openReceiptsSubBtn').addEventListener('click', () => openSubsheet('receipts', 'Comprovantes'));
+    document.getElementById('resetRankingBtn').addEventListener('click', zerarRanking);
     ['closePreviewBtn','closeMemberHistBtn'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById(id).closest('.popup-backdrop').classList.remove('open'));
     });
