@@ -266,7 +266,7 @@
       flex-shrink: 0;
     }
     .btn-del-member:active { transform: scale(0.95); }
-    .btn-revoke {
+    .btn-revoke, .btn-reject {
       background: rgba(251, 113, 133, 0.14) !important;
       border: 1px solid rgba(251, 113, 133, 0.48) !important;
       color: var(--rose) !important;
@@ -353,6 +353,12 @@
       border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
     }
     .member-add-btn:active { transform: scale(0.96); }
+    .member-sub-btn {
+      appearance: none; cursor: pointer; white-space: nowrap;
+      background: rgba(251,113,133,0.14); border: 1px solid rgba(251,113,133,0.42); color: #fb7185;
+      border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .member-sub-btn:active { transform: scale(0.96); }
 
     /* Seletor de cor da barra do membro (admin) */
     .member-color-row {
@@ -2208,6 +2214,7 @@
           <a class="btn-keep" id="downloadReceiptLink" href="#" download="comprovante" style="display:none;">Baixar arquivo</a>
           <button type="button" class="btn-keep" id="closePreviewBtn">Fechar</button>
           <button type="button" class="btn-change" id="approveReceiptBtn" style="grid-column: span 2;">Aprovar e Creditar no Ranking</button>
+          <button type="button" class="btn-keep btn-reject" id="rejectReceiptBtn" style="grid-column: span 2; display:none;">Rejeitar Comprovante</button>
           <button type="button" class="btn-keep btn-revoke" id="revokeReceiptBtn" style="grid-column: span 2; display:none;">Revogar Comprovante e Descontar Valor</button>
         </div>
       </div>
@@ -2426,6 +2433,13 @@
       return !!u && u.id === 'jp';
     }
 
+    // Meses que faltam até a viagem (15/11/2027), nunca menos que 1.
+    function monthsUntilTrip() {
+      const target = new Date('2027-11-15T12:00:00');
+      const days = Math.max(0, Math.floor((target - new Date()) / 86400000));
+      return Math.max(1, Math.floor(days / 30));
+    }
+
     function updateKpis() {
       const total = dbState.members.reduce((acc, m) => acc + (Number(m.pagoNum) || 0), 0);
       const groupGoal = getTotalGoal();
@@ -2433,6 +2447,10 @@
       const groupPct = Math.min(100, Math.max(4, Math.round((total / groupGoal) * 100)));
       document.getElementById('kpiAcumulado').textContent = formatBRL(total);
       document.getElementById('kpiPessoal').textContent = formatBRL(personalGoal);
+      // Valor por Mês = quanto FALTA a pessoa logada pagar ÷ meses restantes até a viagem.
+      const u = getLoggedUser();
+      const restante = Math.max(0, personalGoal - (Number(u && u.pagoNum) || 0));
+      document.getElementById('kpiMensal').textContent = formatBRL(restante / monthsUntilTrip());
       document.getElementById('appStage').style.setProperty('--pct', groupPct + '%');
       const mhFill = document.getElementById('metaHeroFill');
       const mhPct = document.getElementById('metaHeroPct');
@@ -2609,6 +2627,37 @@
         pendingClimbId = null;
         climbMember(memberId);
       }
+    }
+
+    // Admin retira/desconta valor de um membro (ajuste manual), descendo no ranking.
+    function debitPaymentAndAnimateRanking(memberId, amount) {
+      const beforeSnapshot = dbState.members
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+
+      const member = dbState.members.find(m => m.id === memberId);
+      if (!member) return;
+      const have = Number(member.pagoNum) || 0;
+      const taken = Math.min(have, Number(amount));
+      if (taken <= 0) return;
+      member.pagoNum = Number((have - taken).toFixed(2));
+      member.historico.unshift({
+        data: new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        valor: '- ' + formatBRL(taken),
+        valorNum: -taken,
+        retirada: true,
+        receiptId: null
+      });
+
+      const afterSnapshot = dbState.members
+        .map(m => ({ id: m.id, nome: m.nome, iniciais: m.iniciais, foto: m.foto || '', bg: m.bg, barGrad: m.barGrad, sparkColor: m.sparkColor, pct: calcPct(m.pagoNum), pagoNum: m.pagoNum }))
+        .sort((a, b) => b.pagoNum - a.pagoNum);
+      const moveObj = { before: beforeSnapshot, after: afterSnapshot };
+      localStorage.setItem(RANK_MOVE_KEY, JSON.stringify(moveObj));
+
+      saveState();
+      renderAdmin();
+      renderProfile();
     }
 
     /* ================= MOTOR BACKEND DE LEITURA DE COMPROVANTE ================= */
@@ -3662,6 +3711,8 @@
       }
 
       document.getElementById('approveReceiptBtn').style.display = rec.status === 'pendente' ? 'block' : 'none';
+      const rejectBtn = document.getElementById('rejectReceiptBtn');
+      if (rejectBtn) rejectBtn.style.display = rec.status === 'pendente' ? 'block' : 'none';
       const revokeBtn = document.getElementById('revokeReceiptBtn');
       if (revokeBtn) revokeBtn.style.display = rec.status === 'aprovado' ? 'block' : 'none';
       document.getElementById('previewModal').classList.add('open');
@@ -3772,8 +3823,9 @@
           </div>
           <div class="member-edit-panel" id="memberEditPanel-${m.id}" hidden>
             <div class="member-add-row">
-              <input type="text" inputmode="decimal" class="member-add-input" data-add-id="${m.id}" placeholder="Adicionar valor (R$)" />
+              <input type="text" inputmode="decimal" class="member-add-input" data-add-id="${m.id}" placeholder="Valor (R$)" />
               <button type="button" class="member-add-btn" data-add-id="${m.id}">Creditar</button>
+              <button type="button" class="member-sub-btn" data-sub-id="${m.id}">Retirar</button>
             </div>
             <button type="button" class="member-panel-action member-hist-btn" data-idx="${i}">Ver histórico ›</button>
             <div class="member-color-row">
@@ -3828,6 +3880,23 @@
           if (input) input.value = '';
         });
       });
+      document.querySelectorAll('.member-sub-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.subId;
+          const input = document.querySelector(`.member-add-input[data-add-id="${id}"]`);
+          const val = parseBRL(input ? input.value : '');
+          if (!val || val <= 0) { if (input) { input.focus(); input.style.borderColor = 'rgba(251,113,133,0.6)'; } return; }
+          const m = dbState.members.find(x => x.id === id);
+          if (!m) return;
+          const have = Number(m.pagoNum) || 0;
+          const taken = Math.min(have, Number(val.toFixed(2)));
+          if (taken <= 0) { alert(`${m.nome} não tem saldo para retirar.`); return; }
+          if (!confirm(`Retirar ${formatBRL(taken)} de ${m.nome}? O valor será descontado do total no ranking.`)) return;
+          debitPaymentAndAnimateRanking(id, taken);
+          if (input) input.value = '';
+        });
+      });
       document.querySelectorAll('.btn-del-member').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3839,17 +3908,28 @@
           const m = dbState.members[Number(btn.dataset.idx)];
           document.getElementById('memberHistTitle').textContent = `Histórico • ${m.nome}`;
           const listEl = document.getElementById('memberHistList');
-          listEl.innerHTML = m.historico.length
+          const histHtml = m.historico.length
             ? m.historico.map(h => `
               <div class="item-row">
-                <span>${h.data}${h.pixConjunto ? ' <small style="color:var(--cyan);">(conjunto)</small>' : ''}</span>
+                <span>${h.data}${h.pixConjunto ? ' <small style="color:var(--cyan);">(conjunto)</small>' : ''}${h.retirada ? ' <small style="color:var(--rose);">(retirada)</small>' : ''}</span>
                 <div style="display:flex;align-items:center;">
-                  <strong style="color:var(--emerald);">${h.valor}</strong>
+                  <strong style="color:${h.retirada ? 'var(--rose)' : 'var(--emerald)'};">${h.valor}</strong>
                   ${h.receiptId ? `<button type="button" class="btn-hist-plus" title="Ver comprovante" data-rec-id="${h.receiptId}">+</button>` : ''}
                 </div>
               </div>
             `).join('')
             : '<div style="font-size:12px;color:var(--muted);">Nenhuma transferência registrada.</div>';
+          const recColor = s => s === 'aprovado' ? 'var(--emerald)' : (s === 'revogado' || s === 'rejeitado') ? 'var(--rose)' : 'var(--amber)';
+          const memRecs = (dbState.receipts || []).filter(r => r.membroId === m.id);
+          const recHtml = memRecs.length
+            ? '<div style="margin-top:13px;margin-bottom:2px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);">Comprovantes enviados</div>'
+              + memRecs.map(r => `
+              <div class="item-row">
+                <div style="min-width:0;"><small style="color:var(--muted);">${r.arquivo}</small><br><strong style="color:${recColor(r.status)};">${r.valor}</strong> <small style="color:${recColor(r.status)};">(${r.status})</small></div>
+                <button type="button" class="btn-hist-plus" title="Ver comprovante" data-rec-id="${r.id}">+</button>
+              </div>`).join('')
+            : '';
+          listEl.innerHTML = histHtml + recHtml;
           listEl.querySelectorAll('.btn-hist-plus').forEach(pb => {
             pb.addEventListener('click', () => openReceiptPreviewById(pb.dataset.recId));
           });
@@ -3867,8 +3947,8 @@
       document.getElementById('adminReceiptsList').innerHTML = dbState.receipts.length
         ? dbState.receipts.map(r => `
           <div class="item-row">
-            <div style="min-width:0;"><strong>${r.membro}</strong> <small style="color:${r.status === 'revogado' ? 'var(--rose)' : r.status === 'aprovado' ? 'var(--emerald)' : 'var(--amber)'};">(${r.status})</small><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small>${r.motivo && r.status === 'pendente' ? `<br><span class="reason-badge">${r.motivo}</span>` : ''}</div>
-            <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver / Revogar' : r.status === 'revogado' ? 'Ver' : 'Analisar'}</button>
+            <div style="min-width:0;"><strong>${r.membro}</strong> <small style="color:${(r.status === 'revogado' || r.status === 'rejeitado') ? 'var(--rose)' : r.status === 'aprovado' ? 'var(--emerald)' : 'var(--amber)'};">(${r.status})</small><br><small style="color:var(--muted);">${r.arquivo} • ${r.valor}</small>${r.motivo && (r.status === 'pendente' || r.status === 'rejeitado') ? `<br><span class="reason-badge">${r.motivo}</span>` : ''}</div>
+            <button type="button" class="sim-boost-btn open-rec-btn" data-id="${r.id}">${r.status === 'aprovado' ? 'Ver / Revogar' : (r.status === 'revogado' || r.status === 'rejeitado') ? 'Ver' : 'Analisar'}</button>
           </div>
         `).join('')
         : '<div style="font-size:11.5px;color:var(--muted);">Nenhum comprovante aguardando análise.</div>';
@@ -3893,6 +3973,18 @@
       renderAdmin();
     });
     document.getElementById('revokeReceiptBtn').addEventListener('click', () => revokeReceipt(activeReceiptId));
+    document.getElementById('rejectReceiptBtn').addEventListener('click', () => {
+      const rec = dbState.receipts.find(x => x.id === activeReceiptId);
+      if (rec && rec.status === 'pendente') {
+        if (!confirm(`Rejeitar o comprovante de ${rec.membro} (${rec.valor})? Ele NÃO será creditado no ranking.`)) return;
+        const motivo = prompt('Motivo da rejeição (opcional):', rec.motivo || '');
+        rec.status = 'rejeitado';
+        if (motivo && motivo.trim()) rec.motivo = motivo.trim();
+        saveState();
+      }
+      document.getElementById('previewModal').classList.remove('open');
+      renderAdmin();
+    });
 
     function updateGoalSplitPreview() {
       const val = parseBRL(document.getElementById('totalGoalInput').value);
